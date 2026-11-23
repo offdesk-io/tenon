@@ -407,3 +407,102 @@ describe('BoardView holds', async () => {
     assert.deepEqual([...map.keys()], ['b']);
   });
 });
+
+describe('TableView', async () => {
+  const { TableView, sortItems, summarize, Sparkline } = await import('../dist/tenon-react.js');
+  const items = [
+    { id: 'a', name: 'beta', n: 10, g: 'x', st: 'Idea' },
+    { id: 'b', name: 'Alpha', n: null, g: 'y', st: { label: 'Done', tone: 'success' } },
+    { id: 'c', name: 'gamma', n: 30, g: 'x', st: null },
+    { id: 'd', name: 'alpha 2', n: 20, g: 'y', st: 'Idea' },
+  ];
+  const cols = [
+    { key: 'name', label: 'Name', value: (i) => i.name, summary: 'count' },
+    { key: 'n', label: 'Score', value: (i) => i.n, numeric: true, summary: 'average' },
+    { key: 'st', label: 'Status', status: (i) => i.st },
+    { key: 'act', label: 'Act', render: (i) => h('select', { 'aria-label': `act ${i.id}` }, h('option', null, 'x')) },
+  ];
+  const base = { items, getKey: (i) => i.id, columns: cols };
+  const render = (props = {}) => renderToStaticMarkup(h(TableView, { ...base, ...props }));
+  const order = (html) => [...html.matchAll(/<tr data-key="(\w+)">/g)].map((m) => m[1]).join('');
+
+  it('keeps the items\' order with no sort', () => {
+    assert.equal(order(render()), 'abcd');
+  });
+
+  it('sorts text A to Z without case, numbers in their order, blanks last either way', () => {
+    assert.equal(order(render({ defaultSort: { key: 'name', dir: 'ascending' } })), 'bdac');
+    assert.equal(order(render({ defaultSort: { key: 'n', dir: 'descending' } })), 'cdab');
+    assert.equal(order(render({ defaultSort: { key: 'n', dir: 'ascending' } })), 'adcb');
+  });
+
+  it('sorts a status column by its pill label, with no pill last', () => {
+    assert.equal(sortItems(items, cols, { key: 'st', dir: 'ascending' }).map((i) => i.id).join(''), 'badc');
+  });
+
+  it('holds a sort the app gives over its own', () => {
+    assert.equal(order(render({ sort: { key: 'n', dir: 'ascending' }, defaultSort: { key: 'name', dir: 'ascending' } })), 'adcb');
+  });
+
+  it('makes each sortable header a button and marks only the sorted one with aria-sort', () => {
+    const html = render({ defaultSort: { key: 'n', dir: 'descending' } });
+    assert.match(html, /<th scope="col" class="tenon-table-view__head"><button type="button" class="tenon-table-view__sort">Name<span class="tenon-table-view__arrow" aria-hidden="true"><\/span><\/button><\/th>/);
+    assert.match(html, /<th scope="col" aria-sort="descending" class="tenon-table-view__head tenon-table-view__cell--numeric"><button type="button" class="tenon-table-view__sort tenon-table-view__sort--on">Score<span class="tenon-table-view__arrow" aria-hidden="true">▼<\/span><\/button><\/th>/);
+    assert.equal([...html.matchAll(/aria-sort=/g)].length, 1);
+    assert.match(html, /<th scope="col" class="tenon-table-view__head">Act<\/th>/, 'a column with nothing to sort on is plain text');
+  });
+
+  it('writes numbers right-aligned, a blank as an en dash, a status as a pill, and keeps app controls', () => {
+    const html = render();
+    assert.match(html, /<td class="tenon-table-view__cell tenon-table-view__cell--numeric">10<\/td>/);
+    assert.match(html, /<tr data-key="b">.*?<td class="tenon-table-view__cell tenon-table-view__cell--numeric">–<\/td>/);
+    assert.match(html, /<span class="tenon-pill tenon-pill--success">Done<\/span>/);
+    assert.match(html, /<select aria-label="act c"><option>x<\/option><\/select>/);
+  });
+
+  it('draws a summary row per group, then one over all, with averages that leave blanks out', () => {
+    const html = render({ summary: true, summaryGroups: { by: (i) => i.g, label: (k) => `Group ${k}` } });
+    // The first column holds each row's label, so its own summary (a count) is not drawn.
+    const foot = [...html.matchAll(/<tr class="tenon-table-view__summary[^"]*"><th scope="row" class="tenon-table-view__cell">([^<]+)<\/th><td class="tenon-table-view__cell tenon-table-view__cell--numeric">([^<]+)<\/td>/g)]
+      .map((m) => `${m[1]}|${m[2]}`);
+    assert.deepEqual(foot, ['Group x|20', 'Group y|20', 'All|20']);
+    assert.match(html, /<tr class="tenon-table-view__summary tenon-table-view__summary--all">/);
+    const counted = render({ columns: [{ key: 'g', label: 'G', value: (i) => i.g }, { ...cols[0], format: (n) => `${n}!` }], summary: 'Total' });
+    assert.match(counted, /<th scope="row" class="tenon-table-view__cell">Total<\/th><td class="tenon-table-view__cell">4<\/td>/, 'a count is a plain number, not run through format');
+  });
+
+  it('works out sums, counts and the app\'s own summary', () => {
+    assert.equal(summarize({ ...cols[1], summary: 'sum' }, items), 60);
+    assert.equal(summarize({ ...cols[1], summary: 'count' }, items), 4);
+    assert.equal(summarize({ ...cols[1], summary: (xs) => `${xs.length} rows` }, items), '4 rows');
+    assert.equal(summarize({ ...cols[1], summary: 'average' }, [items[1]]), null, 'no figures, no average');
+  });
+
+  it('draws the empty state across every column and no foot', () => {
+    const html = render({ items: [], empty: 'No rows.', summary: true });
+    assert.match(html, /<tbody><tr><td colSpan="4" class="tenon-table-view__empty">No rows.<\/td><\/tr><\/tbody>/);
+    assert.doesNotMatch(html, /<tfoot>/);
+  });
+
+  it('caps its height on request, so the sticky header has a box to hold to', () => {
+    assert.match(render({ maxHeight: '300px' }), /^<div class="tenon-table-view tenon-table-view--capped" style="max-height:300px">/);
+    assert.match(css, /\.tenon-table-view__head\s*\{[^}]*position:\s*sticky[^}]*top:\s*0/);
+  });
+
+  describe('Sparkline', () => {
+    const spark = (props) => renderToStaticMarkup(h(Sparkline, { label: 'Views', ...props }));
+
+    it('draws a line, a dot per point with its label, and labels the picture', () => {
+      const html = spark({ points: [{ x: 0, y: 0 }, { x: 10, y: 5, label: '10h: 5' }], width: 100, height: 20 });
+      assert.match(html, /^<svg class="tenon-sparkline" viewBox="0 0 100 20" width="100" height="20" role="img" aria-label="Views">/);
+      assert.match(html, /<polyline class="tenon-sparkline__line" points="3,16 97,4" fill="none"><\/polyline>/);
+      assert.match(html, /<circle class="tenon-sparkline__dot" cx="97" cy="4" r="2.2"><title>10h: 5<\/title><\/circle>/);
+    });
+
+    it('draws to shared axes and a square-root x scale, with a mark at each reading time', () => {
+      const html = spark({ points: [{ x: 0, y: 0 }, { x: 25, y: 50 }], xMax: 100, yMax: 100, xScale: 'sqrt', marks: [25], width: 106, height: 108 });
+      assert.match(html, /points="3,104 53,54"/, 'x at sqrt(25)/sqrt(100) of the way, y at half');
+      assert.match(html, /<line class="tenon-sparkline__mark" x1="53" x2="53" y1="4" y2="104"><\/line>/);
+    });
+  });
+});

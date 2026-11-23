@@ -1,0 +1,7 @@
+/* The first chart colour for the line, the text's subtle grey for the reading
+   marks, dashed and faint so they sit behind the line rather than across it. */
+
+.tenon-sparkline { display: block; overflow: visible; }
+.tenon-sparkline__line { stroke: var(--tenon-chart-1); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.tenon-sparkline__dot { fill: var(--tenon-chart-1); }
+.tenon-sparkline__mark { stroke: var(--tenon-text-subtle); stroke-width: 0.5; stroke-dasharray: 2 2; opacity: 0.5; }

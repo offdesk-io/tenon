@@ -130,6 +130,12 @@ export { CalendarView, monthWeeks } from './components/CalendarView/CalendarView
 export type { CalendarViewProps, CalendarViewItemContext, CalendarViewLayout } from './components/CalendarView/CalendarView';
 export { ListView, groupItems } from './components/ListView/ListView';
 export type { ListViewProps, ListGroupConfig, ListRowContext } from './components/ListView/ListView';
+export { TableView, sortItems, summarize } from './components/TableView/TableView';
+export type {
+  TableViewProps, TableColumn, TableSort, TableSortDir, TableSummary, TableSummaryGroups, TableCellValue,
+} from './components/TableView/TableView';
+export { Sparkline } from './components/Sparkline/Sparkline';
+export type { SparklineProps, SparklinePoint } from './components/Sparkline/Sparkline';
 export type { ViewStatus } from './components/ViewStatus/ViewStatus';
 
 export { cx } from './utils';

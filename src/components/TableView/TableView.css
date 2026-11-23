@@ -1,0 +1,98 @@
+/* The posts dashboard's table, on tokens: a bordered box on the raised
+   surface, the header on the sunken fill in the subtle text, a subtle rule
+   under every row and none under the last, and figures right-aligned in
+   digits of one width. Summary rows sit in the foot on the sunken fill too,
+   with a heavier rule above them, so they read as the sum of what is above.
+
+   The header is sticky. It holds at the top of the box when the box scrolls,
+   which it does once the app caps its height with `maxHeight`; uncapped, the
+   box only scrolls sideways and the header scrolls with the page. */
+
+.tenon-table-view {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--tenon-stroke-default);
+  border-radius: var(--tenon-radius-md);
+  background: var(--tenon-background-raised);
+  color: var(--tenon-text-default);
+}
+.tenon-table-view--capped { overflow: auto; }
+
+.tenon-table-view__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--tenon-text-body-sm-size);
+  line-height: var(--tenon-text-body-sm-line-height);
+}
+
+.tenon-table-view__caption {
+  padding: var(--tenon-dimension-075) var(--tenon-dimension-100);
+  text-align: left;
+  color: var(--tenon-text-subtle);
+  font-size: var(--tenon-text-caption-size);
+  line-height: var(--tenon-text-caption-line-height);
+}
+
+.tenon-table-view__head,
+.tenon-table-view__cell {
+  padding: var(--tenon-dimension-075) var(--tenon-dimension-100);
+  border-bottom: 1px solid var(--tenon-stroke-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tenon-table-view__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--tenon-background-sunken);
+  color: var(--tenon-text-subtle);
+  font-weight: var(--tenon-text-label-weight);
+  white-space: nowrap;
+}
+.tenon-table-view__head[aria-sort] { color: var(--tenon-text-default); }
+
+/* The header's button: the header's own text, with nothing of a button
+   about it but the pointer and the focus ring. */
+.tenon-table-view__sort {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--tenon-dimension-050);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.tenon-table-view__sort:hover { color: var(--tenon-text-default); }
+.tenon-table-view__sort:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 2px; border-radius: var(--tenon-radius-sm); }
+.tenon-table-view__arrow { font-size: var(--tenon-text-caption-sm-size); }
+.tenon-table-view__arrow:empty { display: none; }
+
+.tenon-table-view__cell--numeric { text-align: right; font-variant-numeric: tabular-nums; }
+.tenon-table-view__cell--nowrap { white-space: nowrap; }
+
+.tenon-table-view tbody tr:last-child > .tenon-table-view__cell { border-bottom: 0; }
+.tenon-table-view tbody tr:hover > .tenon-table-view__cell { background: var(--tenon-background-hovered); }
+
+.tenon-table-view__cell a { color: var(--tenon-text-link); }
+.tenon-table-view__cell a:hover { color: var(--tenon-text-link-hovered); }
+
+.tenon-table-view__empty {
+  padding: var(--tenon-dimension-150) var(--tenon-dimension-100);
+  color: var(--tenon-text-faint);
+  text-align: left;
+}
+
+.tenon-table-view__summary > .tenon-table-view__cell {
+  background: var(--tenon-background-sunken);
+  font-weight: var(--tenon-text-label-weight);
+  color: var(--tenon-text-subtle);
+}
+.tenon-table-view__summary:first-child > .tenon-table-view__cell { border-top: 1px solid var(--tenon-stroke-default); }
+.tenon-table-view__summary--all > .tenon-table-view__cell { color: var(--tenon-text-default); }
+.tenon-table-view__summary:last-child > .tenon-table-view__cell { border-bottom: 0; }

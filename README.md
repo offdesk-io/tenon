@@ -263,7 +263,8 @@ Thirty-three: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, th
 `useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`. `LinkButton` is `Button`'s anchor form and is not counted
 separately. Over them sit the page-level views, counted apart because each is a
 whole screen built from the components rather than one more of them: `BoardView`,
-`CalendarView` and `ListView`. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
+`CalendarView`, `ListView` and `TableView`, with `Sparkline` as the one small chart
+`TableView` needed. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
 JavaScript app too.
 
 ```jsx
@@ -758,6 +759,35 @@ meta line under it and a status `Pill` at the end, with the title a button when 
 is an `onOpen`; `renderRow(item, { group, index })` draws the app's own. It draws no
 panel, because the same list sits in a `Column`, a `Drawer` or straight on the page,
 and the frame is whatever it is in. `groupItems` is the grouping on its own.
+
+**`TableView` is a table with sortable columns**, the posts dashboard's Posts tab
+made generic. The app defines the columns, `{ key, label, value?, render?, status?,
+numeric?, sortable?, format?, summary?, nowrap? }`: `value` is what a column sorts on
+and what it draws when there is no `render`, `render` draws anything at all, a link or
+a `Select` that changes a row's status included, and `status` draws a `ViewStatus`
+pill. A sortable header is a button, so Tab reaches it and Enter or Space sorts, and
+the sorted header carries `aria-sort`. A figure column sorts largest first on its
+first press, a text column A to Z, and pressing again turns it round. A cell with no
+value goes last whichever way it is sorted, because a post with no figures yet is not
+the one that did worst, and it is written as an en dash. Text sorts without regard to
+case and with numbers in their order. `defaultSort` starts it; `sort` and
+`onSortChange` hold it in the app.
+
+Summary rows sit in the table's foot, in the same columns as the rows they sum, so an
+average lines up under the figures it came from. A column's `summary` is `'average'`
+or `'sum'` over its values, blanks left out, `'count'` for the rows, or the app's own
+function. `summary` draws one row over everything and `summaryGroups={{ by, order?,
+label? }}` one per group above it, which is how the dashboard's averages per category
+come across; the first column holds each row's label. The header is sticky, and holds
+at the top once `maxHeight` caps the table and it scrolls inside its box. Uncapped, it
+only scrolls sideways. `empty` is what a table with no rows says, across every column.
+
+`Sparkline` is the dashboard's chart of a post's views against the hours since it went
+out, as its own component so any cell can draw one. `xMax` and `yMax` put every row on
+the same axes so the lines compare, `xScale="sqrt"` keeps readings at 24, 48 and 72
+hours apart from one at a week, and `marks` draws a dashed upright at each reading
+time. Each dot carries its label as a tooltip, and `label` says what the line shows in
+place of the picture.
 
 ## Using it
 

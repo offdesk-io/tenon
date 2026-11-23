@@ -2475,4 +2475,173 @@ function kt({ items: e, getKey: t, groupBy: n, groups: r, sortGroups: i, sort: a
 	});
 }
 //#endregion
-export { ie as Alert, Ee as AppHeader, x as Badge, xt as BoardView, _ as Button, le as Calendar, Dt as CalendarView, b as Card, C as Column, w as ColumnEmpty, ue as DateButton, Ke as Disclosure, st as DragHandle, Ae as Drawer, lt as DropLine, de as Dropdown, Ge as EditableText, O as Field, P as Input, v as LinkButton, kt as ListView, We as Markdown, pe as Menu, te as Modal, M as ModalPane, V as Pill, U as SegmentedControl, D as Select, B as Spinner, T as Stat, J as StepSlider, H as Switch, S as Tag, ae as TagChip, oe as TagChipAdd, N as Textarea, Ce as Toaster, G as ToggleChip, W as ToggleGroup, Le as Window, it as applySavedOrder, ot as bindReorder, g as cx, ct as dragHandleHTML, Ot as groupItems, He as inlineNodes, Tt as monthWeeks, gt as moveBoardItem, rt as reorderKeys, X as toIsoDate, be as toast, Oe as useDrawerTools, at as useReorder };
+//#region src/components/TableView/TableView.tsx
+var At = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }), jt = new Intl.Collator("en", {
+	numeric: !0,
+	sensitivity: "base"
+}), Mt = (e) => e == null || e === "" || typeof e == "number" && Number.isNaN(e);
+function Nt(e, t) {
+	if (e.value) return e.value(t);
+	if (e.status) {
+		let n = e.status(t);
+		return n == null ? null : typeof n == "string" ? n : dt(n.label, "");
+	}
+	return null;
+}
+var Pt = (e) => e.sortable ?? !!(e.value || e.status);
+function Ft(e, t, n) {
+	let r = n && t.find((e) => e.key === n.key);
+	if (!n || !r) return e;
+	let i = n.dir === "ascending" ? 1 : -1;
+	return e.map((e, t) => ({
+		item: e,
+		i: t,
+		v: Nt(r, e)
+	})).sort((e, t) => {
+		let n = Mt(e.v), r = Mt(t.v);
+		return n || r ? n === r ? e.i - t.i : n ? 1 : -1 : (typeof e.v == "number" && typeof t.v == "number" ? e.v - t.v : jt.compare(String(e.v), String(t.v))) * i || e.i - t.i;
+	}).map((e) => e.item);
+}
+function It(e, t) {
+	let n = e.summary;
+	if (!n) return null;
+	if (typeof n == "function") return n(t);
+	if (n === "count") return t.length;
+	let r = t.map((t) => Nt(e, t)).filter((e) => typeof e == "number" && !Number.isNaN(e));
+	if (!r.length) return null;
+	let i = r.reduce((e, t) => e + t, 0);
+	return n === "sum" ? i : i / r.length;
+}
+function Lt({ items: e, getKey: t, columns: n, caption: r, defaultSort: i, sort: a, onSortChange: o, summary: s, summaryGroups: c, empty: u, blank: d = "–", maxHeight: m, className: h, style: _, ...v }) {
+	let [y, b] = l(i ?? null), x = a === void 0 ? y : a, S = Ft(e, n, x), C = (e) => {
+		let t = x?.key === e.key ? x.dir === "ascending" ? "descending" : "ascending" : e.numeric ? "descending" : "ascending", n = {
+			key: e.key,
+			dir: t
+		};
+		a === void 0 && b(n), o?.(n);
+	}, w = (e, t) => t == null || t === "" ? d : typeof t == "number" ? e.format ? e.format(t) : At.format(t) : t, T = (e, t) => {
+		if (e.render) return e.render(t);
+		if (e.status) {
+			let n = e.status(t);
+			return n == null || n === "" ? d : /* @__PURE__ */ f(ut, { status: n });
+		}
+		return w(e, e.value?.(t));
+	}, E = (e, t) => g(t, e.numeric && "tenon-table-view__cell--numeric", e.nowrap && "tenon-table-view__cell--nowrap", e.className), D = [];
+	if (c) {
+		let t = new Map((c.order ?? []).map((e) => [e, []]));
+		for (let n of e) {
+			let e = c.by(n);
+			t.has(e) || t.set(e, []), t.get(e).push(n);
+		}
+		t.forEach((e, t) => {
+			e.length && D.push({
+				key: `g:${t}`,
+				label: c.label ? c.label(t) : t,
+				items: e,
+				overall: !1
+			});
+		});
+	}
+	s && D.push({
+		key: "all",
+		label: s === !0 ? "All" : s,
+		items: e,
+		overall: !0
+	});
+	let O = m ? {
+		maxHeight: m,
+		..._
+	} : _;
+	return /* @__PURE__ */ f("div", {
+		className: g("tenon-table-view", m && "tenon-table-view--capped", h),
+		style: O,
+		...v,
+		children: /* @__PURE__ */ p("table", {
+			className: "tenon-table-view__table",
+			children: [
+				r && /* @__PURE__ */ f("caption", {
+					className: "tenon-table-view__caption",
+					children: r
+				}),
+				/* @__PURE__ */ f("thead", { children: /* @__PURE__ */ f("tr", { children: n.map((e) => {
+					let t = x?.key === e.key ? x.dir : void 0;
+					return /* @__PURE__ */ f("th", {
+						scope: "col",
+						"aria-sort": t,
+						className: E(e, "tenon-table-view__head"),
+						children: Pt(e) ? /* @__PURE__ */ p("button", {
+							type: "button",
+							className: g("tenon-table-view__sort", t && "tenon-table-view__sort--on"),
+							onClick: () => C(e),
+							children: [e.label, /* @__PURE__ */ f("span", {
+								className: "tenon-table-view__arrow",
+								"aria-hidden": "true",
+								children: t === "ascending" ? "▲" : t === "descending" ? "▼" : ""
+							})]
+						}) : e.label
+					}, e.key);
+				}) }) }),
+				/* @__PURE__ */ f("tbody", { children: S.length ? S.map((e) => /* @__PURE__ */ f("tr", {
+					"data-key": t(e),
+					children: n.map((t) => /* @__PURE__ */ f("td", {
+						className: E(t, "tenon-table-view__cell"),
+						children: T(t, e)
+					}, t.key))
+				}, t(e))) : /* @__PURE__ */ f("tr", { children: /* @__PURE__ */ f("td", {
+					colSpan: n.length,
+					className: "tenon-table-view__empty",
+					children: u ?? "Nothing here"
+				}) }) }),
+				D.length > 0 && S.length > 0 && /* @__PURE__ */ f("tfoot", { children: D.map((e) => /* @__PURE__ */ f("tr", {
+					className: g("tenon-table-view__summary", e.overall && "tenon-table-view__summary--all"),
+					children: n.map((t, n) => n === 0 ? /* @__PURE__ */ f("th", {
+						scope: "row",
+						className: E(t, "tenon-table-view__cell"),
+						children: e.label
+					}, t.key) : /* @__PURE__ */ f("td", {
+						className: E(t, "tenon-table-view__cell"),
+						children: t.summary === "count" ? At.format(e.items.length) : t.summary ? w(t, It(t, e.items)) : null
+					}, t.key))
+				}, e.key)) })
+			]
+		})
+	});
+}
+//#endregion
+//#region src/components/Sparkline/Sparkline.tsx
+var Rt = 3, zt = 4, Bt = (e) => Math.round(e * 10) / 10;
+function Vt({ points: e, width: t = 150, height: n = 40, xMax: r, yMax: i, xScale: a = "linear", marks: o = [], dots: s = !0, label: c, className: l, ...u }) {
+	let d = a === "sqrt" ? (e) => Math.sqrt(Math.max(0, e)) : (e) => e, m = d(r ?? Math.max(0, ...e.map((e) => e.x))) || 1, h = (i ?? Math.max(0, ...e.map((e) => e.y))) || 1, _ = (e) => Bt(Rt + (t - 6) * d(Math.min(e, r ?? e)) / m), v = (e) => Bt(n - zt - (n - 8) * e / h);
+	return /* @__PURE__ */ p("svg", {
+		className: g("tenon-sparkline", l),
+		viewBox: `0 0 ${t} ${n}`,
+		width: t,
+		height: n,
+		role: "img",
+		"aria-label": c,
+		...u,
+		children: [
+			o.map((e) => /* @__PURE__ */ f("line", {
+				className: "tenon-sparkline__mark",
+				x1: _(e),
+				x2: _(e),
+				y1: zt,
+				y2: n - zt
+			}, e)),
+			e.length > 1 && /* @__PURE__ */ f("polyline", {
+				className: "tenon-sparkline__line",
+				points: e.map((e) => `${_(e.x)},${v(e.y)}`).join(" "),
+				fill: "none"
+			}),
+			s && e.map((e, t) => /* @__PURE__ */ f("circle", {
+				className: "tenon-sparkline__dot",
+				cx: _(e.x),
+				cy: v(e.y),
+				r: 2.2,
+				children: e.label && /* @__PURE__ */ f("title", { children: e.label })
+			}, t))
+		]
+	});
+}
+//#endregion
+export { ie as Alert, Ee as AppHeader, x as Badge, xt as BoardView, _ as Button, le as Calendar, Dt as CalendarView, b as Card, C as Column, w as ColumnEmpty, ue as DateButton, Ke as Disclosure, st as DragHandle, Ae as Drawer, lt as DropLine, de as Dropdown, Ge as EditableText, O as Field, P as Input, v as LinkButton, kt as ListView, We as Markdown, pe as Menu, te as Modal, M as ModalPane, V as Pill, U as SegmentedControl, D as Select, Vt as Sparkline, B as Spinner, T as Stat, J as StepSlider, H as Switch, Lt as TableView, S as Tag, ae as TagChip, oe as TagChipAdd, N as Textarea, Ce as Toaster, G as ToggleChip, W as ToggleGroup, Le as Window, it as applySavedOrder, ot as bindReorder, g as cx, ct as dragHandleHTML, Ot as groupItems, He as inlineNodes, Tt as monthWeeks, gt as moveBoardItem, rt as reorderKeys, Ft as sortItems, It as summarize, X as toIsoDate, be as toast, Oe as useDrawerTools, at as useReorder };
