@@ -67,4 +67,7 @@ export type { BindReorderOptions } from './components/Reorder/bindReorder';
 export { DragHandle, dragHandleHTML } from './components/Reorder/DragHandle';
 export type { DragHandleProps } from './components/Reorder/DragHandle';
 export { DropLine } from './components/Reorder/DropLine';
+export { BoardView, moveBoardItem } from './components/BoardView/BoardView';
+export type { BoardViewProps, BoardColumnConfig, BoardMove, BoardMoveAnswer, BoardCardContext, } from './components/BoardView/BoardView';
+export type { ViewStatus } from './components/ViewStatus/ViewStatus';
 export { cx } from './utils';

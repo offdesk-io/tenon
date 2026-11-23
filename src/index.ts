@@ -118,4 +118,14 @@ export { DragHandle, dragHandleHTML } from './components/Reorder/DragHandle';
 export type { DragHandleProps } from './components/Reorder/DragHandle';
 export { DropLine } from './components/Reorder/DropLine';
 
+/* Page-level views, drawn out of what three apps had each built for
+   themselves: the task board's tiers, Binder's pipeline and lists, and the
+   posts dashboard's calendar. They take generic items and a config, and know
+   nothing about any app's data. */
+export { BoardView, moveBoardItem } from './components/BoardView/BoardView';
+export type {
+  BoardViewProps, BoardColumnConfig, BoardMove, BoardMoveAnswer, BoardCardContext,
+} from './components/BoardView/BoardView';
+export type { ViewStatus } from './components/ViewStatus/ViewStatus';
+
 export { cx } from './utils';

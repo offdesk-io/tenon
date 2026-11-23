@@ -1,0 +1,76 @@
+import { ElementType, HTMLAttributes, ReactNode } from 'react';
+import { ColumnTone } from '../Column/Column';
+import { ViewStatus } from '../ViewStatus/ViewStatus';
+export interface BoardColumnConfig {
+    key: string;
+    label: ReactNode;
+    /** One line under the title: what the column is for. */
+    description?: ReactNode;
+    /** Undefined counts the cards in it; null draws no count. */
+    count?: ReactNode;
+    tone?: ColumnTone;
+    muted?: boolean;
+    dashed?: boolean;
+    /** In the head's right-hand group, after the count. */
+    action?: ReactNode;
+    footer?: ReactNode;
+    /** What the column says when nothing is in it. */
+    empty?: ReactNode;
+}
+export interface BoardMove<T> {
+    item: T;
+    key: string;
+    from: string;
+    to: string;
+    /** The key of the card it now sits just before in `to`, or null for last. */
+    before: string | null;
+    /** Its position in `to` once moved, counting from 0. */
+    index: number;
+    via: 'drag' | 'keyboard';
+}
+/** True or nothing keeps the move, false puts the card back, and a promise
+ *  holds it where it was dropped until it settles. A rejected promise is a no. */
+export type BoardMoveAnswer = boolean | void | Promise<boolean | void>;
+export interface BoardCardContext {
+    column: string;
+    /** Being dragged, so drawn faded. */
+    dragging: boolean;
+    /** Dropped and waiting on the app's answer. */
+    pending: boolean;
+    /** Picked up from the keyboard. */
+    held: boolean;
+}
+export interface BoardViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+    columns: BoardColumnConfig[];
+    /** In the order each column shows them. An item whose column is not in
+     *  `columns` is not drawn. */
+    items: T[];
+    getKey: (item: T) => string;
+    getColumn: (item: T) => string;
+    onMove: (move: BoardMove<T>) => BoardMoveAnswer;
+    /** Asked while a card is over a column. False draws the deny state and the
+     *  drop does nothing. Undefined lets every column take every card. */
+    canDrop?: (item: T, to: string, from: string) => boolean;
+    /** Draws a card. Without it the board draws a Tenon Card from getTitle,
+     *  getMeta and getStatus. */
+    renderCard?: (item: T, ctx: BoardCardContext) => ReactNode;
+    /** The default card's title, and the name a screen reader hears. */
+    getTitle?: (item: T) => ReactNode;
+    getMeta?: (item: T) => ReactNode;
+    getStatus?: (item: T) => ViewStatus | null | undefined;
+    /** Enter on a focused card, or a click on the default card. */
+    onOpen?: (item: T) => void;
+    /** Whether a card can be put in a chosen place inside a column. False is for
+     *  a board whose columns are sorted: a drop goes last and the app's sort
+     *  places it, and a drop back into its own column does nothing. */
+    reorder?: boolean;
+    /** Nothing can be picked up. For a preview or a read-only share. */
+    locked?: boolean;
+    /** The column titles' element. h2 for a board that is the page's content. */
+    columnTitleAs?: ElementType;
+}
+/** The items once `move` is made: the one item taken out, given its new
+ *  column by `setColumn`, and put back before `move.before`, or after the last
+ *  item already in `move.to`. The sum an app does in its `onMove`. */
+export declare function moveBoardItem<T>(items: T[], move: Pick<BoardMove<T>, 'key' | 'to' | 'before'>, getKey: (item: T) => string, getColumn: (item: T) => string, setColumn: (item: T, column: string) => T): T[];
+export declare function BoardView<T>({ columns, items, getKey, getColumn, onMove, canDrop, renderCard, getTitle, getMeta, getStatus, onOpen, reorder, locked, columnTitleAs, className, ...rest }: BoardViewProps<T>): import("react").JSX.Element;

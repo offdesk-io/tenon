@@ -99,3 +99,111 @@ describe('the bar height', () => {
     assert.equal(decl(phone, 'flex-wrap'), 'wrap');
   });
 });
+
+/* BoardView. The drag and the keys need a browser and are checked in
+   Storybook; what a server render can hold is the markup each column and
+   card is drawn with, and the sum an app runs in its onMove. */
+describe('BoardView', async () => {
+  const { BoardView, moveBoardItem } = await import('../dist/tenon-react.js');
+  const columns = [
+    { key: 'todo', label: 'To do', description: 'Next up.' },
+    { key: 'doing', label: 'Doing', count: null },
+    { key: 'done', label: 'Done', empty: 'Nothing finished' },
+  ];
+  const items = [
+    { id: 'a', col: 'todo', title: 'First' },
+    { id: 'b', col: 'doing', title: 'Second' },
+    { id: 'c', col: 'todo', title: 'Third' },
+    { id: 'x', col: 'gone', title: 'Not drawn' },
+  ];
+  const base = {
+    columns, items, getKey: (i) => i.id, getColumn: (i) => i.col, getTitle: (i) => i.title,
+    getMeta: (i) => `meta ${i.id}`, getStatus: (i) => (i.id === 'a' ? { label: 'Late', tone: 'warning' } : null),
+    onMove: () => true,
+  };
+  const render = (props = {}) => renderToStaticMarkup(h(BoardView, { ...base, ...props }));
+
+  it('draws a Column per config entry, in order, each named by its key', () => {
+    const html = render();
+    const keys = [...html.matchAll(/data-board-column="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(keys, ['todo', 'doing', 'done']);
+    assert.match(html, /^<div class="tenon-board">/);
+    assert.match(html, /<h2 class="tenon-column__title">To do<\/h2>/);
+    assert.match(html, /<p class="tenon-column__desc">Next up.<\/p>/);
+  });
+
+  it('counts the cards unless the column says otherwise', () => {
+    const html = render();
+    const counts = [...html.matchAll(/<span class="tenon-column__count">(\d+)<\/span>/g)].map((m) => m[1]);
+    assert.deepEqual(counts, ['2', '0'], 'To do 2, Doing hidden by count: null, Done 0');
+  });
+
+  it('keeps the order of items inside a column and leaves out an unknown column', () => {
+    const html = render();
+    const order = [...html.matchAll(/data-tenon-board-item="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(order, ['a', 'c', 'b']);
+    assert.doesNotMatch(html, /Not drawn/);
+  });
+
+  it('draws the empty state the column names', () => {
+    assert.match(render(), /<div class="tenon-column-empty">Nothing finished<\/div>/);
+  });
+
+  it('draws a default Card with title, meta and the status pill', () => {
+    const html = render();
+    assert.match(html, /<div class="tenon-card__title">First<\/div>/);
+    assert.match(html, /<div class="tenon-card__meta">meta a<\/div>/);
+    assert.match(html, /<span class="tenon-pill tenon-pill--warning">Late<\/span>/);
+  });
+
+  it('makes every card a focusable, draggable list item described by the key hint', () => {
+    const html = render();
+    const card = html.match(/<div[^>]*data-tenon-board-item="a"[^>]*>/)[0];
+    assert.match(card, /draggable="true"/);
+    assert.match(card, /tabindex="0"/);
+    assert.match(card, /role="listitem"/);
+    const hint = card.match(/aria-describedby="([^"]+)"/)[1];
+    assert.match(html, new RegExp(`<span id="${hint}" class="tenon-board__hint" hidden="">Space picks the card up`));
+    assert.match(html, /<div class="tenon-board__live" role="status" aria-live="polite"><\/div>/);
+  });
+
+  it('draws nothing draggable or focusable when locked', () => {
+    const html = render({ locked: true });
+    assert.doesNotMatch(html, /draggable="true"/);
+    assert.doesNotMatch(html, /tabindex=/);
+    assert.doesNotMatch(html, /tenon-board__hint/);
+  });
+
+  it('hands the card to renderCard with its column', () => {
+    const html = render({ renderCard: (i, ctx) => h('b', { className: 'own' }, `${i.title}@${ctx.column}`) });
+    assert.match(html, /<b class="own">Second@doing<\/b>/);
+    assert.doesNotMatch(html, /tenon-card/);
+  });
+
+  describe('moveBoardItem', () => {
+    const list = [{ id: 'a', c: 'x' }, { id: 'b', c: 'x' }, { id: 'c', c: 'y' }, { id: 'd', c: 'z' }];
+    const move = (key, to, before) => moveBoardItem(list, { key, to, before }, (i) => i.id, (i) => i.c, (i, c) => ({ ...i, c }))
+      .map((i) => `${i.id}${i.c}`).join(' ');
+
+    it('puts the item before the named card, in its new column', () => {
+      assert.equal(move('d', 'x', 'b'), 'ax dx bx cy');
+    });
+    it('puts it after the last card already in the column when before is null', () => {
+      assert.equal(move('a', 'y', null), 'bx cy ay dz');
+    });
+    it('appends it when the column is empty', () => {
+      assert.equal(move('a', 'w', null), 'bx cy dz aw');
+    });
+    it('reorders inside one column', () => {
+      assert.equal(move('a', 'x', null), 'bx ax cy dz');
+    });
+    it('returns the list untouched for a key it does not hold', () => {
+      assert.equal(moveBoardItem(list, { key: 'q', to: 'x', before: null }, (i) => i.id, (i) => i.c, (i) => i), list);
+    });
+  });
+
+  it('ships its layout in tenon-react.css', () => {
+    assert.match(css, /\.tenon-board\s*\{[^}]*display:\s*flex/);
+    assert.match(css, /--tenon-board-column-width/);
+  });
+});

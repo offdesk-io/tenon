@@ -1,0 +1,60 @@
+/* The board: columns side by side at one width, scrolling sideways when
+   there are more than fit, as Binder's pipeline and the task board both do.
+   Below 768px they stack, since a sideways scroll on a phone hides every
+   column but one with no sign the others are there.
+
+   288px, the pipeline's 18rem, as the default column width. An app with
+   wider cards sets --tenon-board-column-width on the board. */
+
+.tenon-board {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tenon-dimension-200);
+  overflow-x: auto;
+  padding-bottom: var(--tenon-dimension-100);
+}
+.tenon-board > .tenon-column {
+  flex: 0 0 var(--tenon-board-column-width, calc(var(--tenon-dimension-1400) * 2 + var(--tenon-dimension-800)));
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .tenon-board { flex-direction: column; align-items: stretch; overflow-x: visible; }
+  .tenon-board > .tenon-column { flex: none; }
+}
+
+/* The wrapper each card sits in. It is what is dragged and what takes
+   focus, so a card the app draws needs no drag or key handling of its own. */
+.tenon-board__item {
+  position: relative;
+  border-radius: var(--tenon-radius-md);
+}
+.tenon-board__item--draggable { cursor: grab; }
+.tenon-board__item--draggable:active { cursor: grabbing; }
+.tenon-board__item:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 2px; }
+
+/* Picked up from the keyboard: lifted, and outlined in the accent rather
+   than the focus ring, so it reads as carried and not just focused. */
+.tenon-board__item--held {
+  outline: 2px solid var(--tenon-stroke-accent);
+  outline-offset: 2px;
+  box-shadow: var(--tenon-elevation-popover);
+}
+.tenon-board__item--held:focus-visible { outline-color: var(--tenon-stroke-accent); }
+
+/* Dropped and waiting for the app's answer. Faded like a dragged card, and
+   not draggable again until the answer comes. */
+.tenon-board__item--pending { opacity: 0.55; cursor: progress; }
+
+/* Heard and not seen. */
+.tenon-board__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

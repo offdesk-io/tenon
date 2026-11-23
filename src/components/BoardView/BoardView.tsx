@@ -1,0 +1,508 @@
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type { DragEvent, ElementType, FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
+import { cx } from '../../utils';
+import { Card } from '../Card/Card';
+import { Column, ColumnEmpty } from '../Column/Column';
+import type { ColumnDropState, ColumnTone } from '../Column/Column';
+import { DropLine } from '../Reorder/DropLine';
+import { afterPicture, claim, startDrag } from '../Reorder/reorderCore';
+import { ViewStatusPill, plainText } from '../ViewStatus/ViewStatus';
+import type { ViewStatus } from '../ViewStatus/ViewStatus';
+import './BoardView.css';
+
+/* A board of columns, each a stack of cards, that cards are dragged between.
+
+   Three apps had drawn one by now: the task board's tiers, Binder's pipeline
+   and the posts dashboard's status columns. Each had a Column per key, its
+   own drag code and its own idea of what a drop may do. The shape is the same
+   in all three, so it lives here; what a drop means stays with the app.
+
+   The drag carries what the task board and Binder's useColumnDrag learnt,
+   through the same reorderCore that useReorder runs on: the fade waits a tick
+   for the browser's picture, the picture is the whole card, the column body
+   claims the drop so nothing above handles it twice, and the drop is the real
+   end of the drag, since a card redrawn in another column may never get its
+   dragend. Where it lands is the task board's DropLine, placed by which card
+   midpoints the pointer is below.
+
+   The app answers every drop. `canDrop` is asked while the card is still in
+   the air, so a column that will refuse it says so before it lands. `onMove`
+   answers the drop itself: true or nothing keeps it, false puts it back, and a
+   promise holds the card where it was dropped, faded, until the app has asked
+   whatever it needed to ask. The board never moves an item itself. It draws
+   the app's `items`, plus the one card it is holding for an answer.
+
+   Space picks a focused card up, the arrows carry it between columns and up
+   and down one, Space or Enter puts it down through the same `onMove`, and
+   Escape puts it back. A live region says each step aloud. */
+
+export interface BoardColumnConfig {
+  key: string;
+  label: ReactNode;
+  /** One line under the title: what the column is for. */
+  description?: ReactNode;
+  /** Undefined counts the cards in it; null draws no count. */
+  count?: ReactNode;
+  tone?: ColumnTone;
+  muted?: boolean;
+  dashed?: boolean;
+  /** In the head's right-hand group, after the count. */
+  action?: ReactNode;
+  footer?: ReactNode;
+  /** What the column says when nothing is in it. */
+  empty?: ReactNode;
+}
+
+export interface BoardMove<T> {
+  item: T;
+  key: string;
+  from: string;
+  to: string;
+  /** The key of the card it now sits just before in `to`, or null for last. */
+  before: string | null;
+  /** Its position in `to` once moved, counting from 0. */
+  index: number;
+  via: 'drag' | 'keyboard';
+}
+
+/** True or nothing keeps the move, false puts the card back, and a promise
+ *  holds it where it was dropped until it settles. A rejected promise is a no. */
+export type BoardMoveAnswer = boolean | void | Promise<boolean | void>;
+
+export interface BoardCardContext {
+  column: string;
+  /** Being dragged, so drawn faded. */
+  dragging: boolean;
+  /** Dropped and waiting on the app's answer. */
+  pending: boolean;
+  /** Picked up from the keyboard. */
+  held: boolean;
+}
+
+export interface BoardViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  columns: BoardColumnConfig[];
+  /** In the order each column shows them. An item whose column is not in
+   *  `columns` is not drawn. */
+  items: T[];
+  getKey: (item: T) => string;
+  getColumn: (item: T) => string;
+  onMove: (move: BoardMove<T>) => BoardMoveAnswer;
+  /** Asked while a card is over a column. False draws the deny state and the
+   *  drop does nothing. Undefined lets every column take every card. */
+  canDrop?: (item: T, to: string, from: string) => boolean;
+  /** Draws a card. Without it the board draws a Tenon Card from getTitle,
+   *  getMeta and getStatus. */
+  renderCard?: (item: T, ctx: BoardCardContext) => ReactNode;
+  /** The default card's title, and the name a screen reader hears. */
+  getTitle?: (item: T) => ReactNode;
+  getMeta?: (item: T) => ReactNode;
+  getStatus?: (item: T) => ViewStatus | null | undefined;
+  /** Enter on a focused card, or a click on the default card. */
+  onOpen?: (item: T) => void;
+  /** Whether a card can be put in a chosen place inside a column. False is for
+   *  a board whose columns are sorted: a drop goes last and the app's sort
+   *  places it, and a drop back into its own column does nothing. */
+  reorder?: boolean;
+  /** Nothing can be picked up. For a preview or a read-only share. */
+  locked?: boolean;
+  /** The column titles' element. h2 for a board that is the page's content. */
+  columnTitleAs?: ElementType;
+}
+
+type Place = { to: string; index: number };
+type Pending = Place & { settled: boolean; via: BoardMove<unknown>['via'] };
+type Held = Place & { key: string; from: string };
+type Over = { column: string; index: number; allowed: boolean };
+
+/** Lay the items into their columns, then put each card the board is holding
+ *  (a keyboard pick-up, a drop awaiting its answer) where it is held. */
+function layout<T>(
+  columns: BoardColumnConfig[], items: T[], getKey: (i: T) => string, getColumn: (i: T) => string,
+  holds: Map<string, Place>,
+): Map<string, T[]> {
+  const out = new Map<string, T[]>(columns.map((c) => [c.key, []]));
+  const moved: [T, Place][] = [];
+  for (const item of items) {
+    const h = holds.get(getKey(item));
+    if (h && out.has(h.to)) moved.push([item, h]);
+    else out.get(getColumn(item))?.push(item);
+  }
+  for (const [item, h] of moved) {
+    const list = out.get(h.to)!;
+    list.splice(Math.max(0, Math.min(h.index, list.length)), 0, item);
+  }
+  return out;
+}
+
+/** The items once `move` is made: the one item taken out, given its new
+ *  column by `setColumn`, and put back before `move.before`, or after the last
+ *  item already in `move.to`. The sum an app does in its `onMove`. */
+export function moveBoardItem<T>(
+  items: T[], move: Pick<BoardMove<T>, 'key' | 'to' | 'before'>,
+  getKey: (item: T) => string, getColumn: (item: T) => string, setColumn: (item: T, column: string) => T,
+): T[] {
+  const at = items.findIndex((i) => getKey(i) === move.key);
+  if (at < 0) return items;
+  const item = setColumn(items[at], move.to);
+  const rest = items.filter((_, i) => i !== at);
+  let to = move.before == null ? -1 : rest.findIndex((i) => getKey(i) === move.before);
+  if (to < 0) {
+    let last = -1;
+    rest.forEach((i, n) => { if (getColumn(i) === move.to) last = n; });
+    to = last < 0 ? rest.length : last + 1;
+  }
+  rest.splice(to, 0, item);
+  return rest;
+}
+
+/** How many of the body's cards, the dragged one aside, sit above the pointer. */
+function indexAt(body: HTMLElement, y: number, skip: string): number {
+  let n = 0;
+  body.querySelectorAll<HTMLElement>(':scope > [data-tenon-board-item]').forEach((el) => {
+    if (el.dataset.tenonBoardItem === skip) return;
+    const r = el.getBoundingClientRect();
+    if (y > r.top + r.height / 2) n += 1;
+  });
+  return n;
+}
+
+const isPromise = (v: unknown): v is Promise<boolean | void> =>
+  !!v && typeof (v as Promise<unknown>).then === 'function';
+
+export function BoardView<T>({
+  columns, items, getKey, getColumn, onMove, canDrop, renderCard, getTitle, getMeta, getStatus, onOpen,
+  reorder = true, locked = false, columnTitleAs = 'h2', className, ...rest
+}: BoardViewProps<T>) {
+  const hintId = useId();
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [over, setOverState] = useState<Over | null>(null);
+  const [pending, setPending] = useState<Map<string, Pending>>(() => new Map());
+  const [held, setHeld] = useState<Held | null>(null);
+  const [said, setSaid] = useState('');
+
+  /* Refs beside the state: the handlers need the drag at once, and the state
+     behind `dragging` is held back a tick on purpose. */
+  const drag = useRef<{ key: string; from: string } | null>(null);
+  const overRef = useRef<Over | null>(null);
+  const latest = useRef({ items, getKey, getColumn });
+  latest.current = { items, getKey, getColumn };
+  const nodes = useRef(new Map<string, HTMLElement>());
+  /* A card moved into another column is a new element there, so focus is put
+     back on it by key after the render that moved it. */
+  const refocus = useRef<string | null>(null);
+
+  const holds = new Map<string, Place>(pending);
+  if (held) holds.set(held.key, held);
+  const placed = layout(columns, items, getKey, getColumn, holds);
+  const byKey = new Map(items.map((i) => [getKey(i), i]));
+  const columnOf = new Map<string, string>();
+  placed.forEach((list, col) => list.forEach((i) => columnOf.set(getKey(i), col)));
+
+  const nameOf = (key: string) => {
+    const item = byKey.get(key);
+    return item && getTitle ? plainText(getTitle(item), key) : key;
+  };
+  const labelOf = (col: string) => plainText(columns.find((c) => c.key === col)?.label, col);
+  /** The column's cards, without `skip`. */
+  const others = (col: string, skip: string) => (placed.get(col) ?? []).filter((i) => getKey(i) !== skip);
+  const allowed = (key: string, from: string, to: string) => {
+    const item = byKey.get(key);
+    return !!item && (!canDrop || to === from || canDrop(item, to, from));
+  };
+
+  /* An accepted move keeps its card held where it was dropped until the app's
+     items say the same, which they do on the render the app updates them. */
+  useEffect(() => {
+    setPending((prev) => {
+      if (![...prev.values()].some((p) => p.settled)) return prev;
+      return new Map([...prev].filter(([, p]) => !p.settled));
+    });
+  }, [items]);
+
+  useLayoutEffect(() => {
+    const key = refocus.current;
+    if (!key) return;
+    const el = nodes.current.get(key);
+    if (el && el.isConnected) {
+      if (document.activeElement !== el) el.focus();
+      refocus.current = null;
+    }
+  });
+
+  const setOver = (o: Over | null) => {
+    const a = overRef.current;
+    if (a === o || (a && o && a.column === o.column && a.index === o.index && a.allowed === o.allowed)) return;
+    overRef.current = o;
+    setOverState(o);
+  };
+
+  const end = () => {
+    drag.current = null;
+    overRef.current = null;
+    setDragging(null);
+    setOverState(null);
+  };
+
+  const commit = (key: string, from: string, to: string, index: number, via: BoardMove<T>['via']) => {
+    const item = byKey.get(key);
+    if (!item) return;
+    const list = others(to, key);
+    const at = Math.max(0, Math.min(index, list.length));
+    const now = (placed.get(from) ?? []).findIndex((i) => getKey(i) === key);
+    if (to === from && at === now) {
+      if (via === 'keyboard') setSaid(`${nameOf(key)} stayed in ${labelOf(from)}.`);
+      return;
+    }
+    const before = list[at] ? getKey(list[at]) : null;
+    let answer: BoardMoveAnswer;
+    try {
+      answer = onMove({ item, key, from, to, before, index: at, via });
+    } catch {
+      answer = false;
+    }
+    if (answer === false) {
+      if (via === 'keyboard') refocus.current = key;
+      setSaid(`${nameOf(key)} stayed in ${labelOf(from)}.`);
+      return;
+    }
+    if (!isPromise(answer)) {
+      if (via === 'keyboard') refocus.current = key;
+      setSaid(`${nameOf(key)} moved to ${labelOf(to)}.`);
+      return;
+    }
+    setPending((prev) => new Map(prev).set(key, { to, index: at, settled: false, via }));
+    if (via === 'keyboard') refocus.current = key;
+    setSaid(`${nameOf(key)} dropped on ${labelOf(to)}, waiting.`);
+    const done = (ok: boolean) => {
+      const { items: nowItems, getKey: k, getColumn: c } = latest.current;
+      const there = nowItems.some((i) => k(i) === key && c(i) === to);
+      setPending((prev) => {
+        const next = new Map(prev);
+        if (!ok || there) next.delete(key);
+        else next.set(key, { to, index: at, settled: true, via });
+        return next;
+      });
+      if (via === 'keyboard') refocus.current = key;
+      setSaid(ok ? `${nameOf(key)} moved to ${labelOf(to)}.` : `${nameOf(key)} went back to ${labelOf(from)}.`);
+    };
+    answer.then((ok) => done(ok !== false), () => done(false));
+  };
+
+  /* ---- pointer drag ---- */
+
+  const cardDrag = (key: string, col: string) => ({
+    draggable: true as const,
+    onDragStart: (ev: DragEvent<HTMLElement>) => {
+      ev.stopPropagation();
+      startDrag(ev, key, ev.currentTarget);
+      drag.current = { key, from: col };
+      afterPicture(() => { if (drag.current?.key === key) setDragging(key); });
+    },
+    onDragEnd: end,
+  });
+
+  const bodyDrop = (col: string) => ({
+    onDragOver: (ev: DragEvent<HTMLElement>) => {
+      const d = drag.current;
+      if (!d) return;
+      claim(ev);
+      const ok = allowed(d.key, d.from, col) && (reorder || col !== d.from);
+      if (!ok && ev.dataTransfer) ev.dataTransfer.dropEffect = 'none';
+      const index = !ok ? -1 : reorder ? indexAt(ev.currentTarget, ev.clientY, d.key) : others(col, d.key).length;
+      setOver({ column: col, index, allowed: ok });
+    },
+    onDragLeave: (ev: DragEvent<HTMLElement>) => {
+      // Moving onto a card inside the body is not leaving it.
+      if (ev.relatedTarget instanceof Node && ev.currentTarget.contains(ev.relatedTarget)) return;
+      if (overRef.current?.column === col) setOver(null);
+    },
+    onDrop: (ev: DragEvent<HTMLElement>) => {
+      const d = drag.current;
+      if (!d) return;
+      claim(ev);
+      const o = overRef.current;
+      end();
+      if (o && o.column === col && o.allowed) commit(d.key, d.from, col, o.index, 'drag');
+    },
+  });
+
+  /* ---- keyboard ---- */
+
+  const position = (key: string, col: string, index: number) =>
+    `${labelOf(col)}, ${index + 1} of ${others(col, key).length + 1}`;
+
+  const onKey = (ev: KeyboardEvent<HTMLElement>, key: string, col: string) => {
+    if (ev.target !== ev.currentTarget) return; // a key meant for a control inside the card
+    const item = byKey.get(key);
+    if (!item) return;
+    if (!held || held.key !== key) {
+      if (ev.key === 'Enter' && onOpen) { ev.preventDefault(); onOpen(item); return; }
+      if (ev.key !== ' ' || locked || pending.has(key)) return;
+      ev.preventDefault();
+      const index = (placed.get(col) ?? []).findIndex((i) => getKey(i) === key);
+      setHeld({ key, from: col, to: col, index });
+      setSaid(`Picked up ${nameOf(key)}. ${position(key, col, index)}. Arrow keys move it, Space puts it down, Escape puts it back.`);
+      return;
+    }
+    const keys = columns.map((c) => c.key);
+    const step = (to: string, index: number) => {
+      refocus.current = key;
+      setHeld({ ...held, to, index });
+      const no = !allowed(key, held.from, to);
+      setSaid(no ? `${labelOf(to)} does not take ${nameOf(key)}.` : position(key, to, index));
+    };
+    switch (ev.key) {
+      case 'ArrowLeft':
+      case 'ArrowRight': {
+        ev.preventDefault();
+        const to = keys[keys.indexOf(held.to) + (ev.key === 'ArrowLeft' ? -1 : 1)];
+        if (!to) return;
+        const room = others(to, key).length;
+        const index = to === held.from && !reorder
+          ? (placed.get(held.from) ?? []).findIndex((i) => getKey(i) === key)
+          : reorder ? Math.min(held.index, room) : room;
+        step(to, Math.max(0, index));
+        return;
+      }
+      case 'ArrowUp':
+      case 'ArrowDown': {
+        ev.preventDefault();
+        if (!reorder) return;
+        const index = held.index + (ev.key === 'ArrowUp' ? -1 : 1);
+        if (index < 0 || index > others(held.to, key).length) return;
+        step(held.to, index);
+        return;
+      }
+      case ' ':
+      case 'Enter': {
+        ev.preventDefault();
+        if (!allowed(key, held.from, held.to)) { setSaid(`${labelOf(held.to)} does not take ${nameOf(key)}.`); return; }
+        const h = held;
+        setHeld(null);
+        refocus.current = key;
+        if (h.to === h.from && !reorder) { setSaid(`${nameOf(key)} stayed in ${labelOf(h.from)}.`); return; }
+        commit(key, h.from, h.to, h.index, 'keyboard');
+        return;
+      }
+      case 'Escape':
+        ev.preventDefault();
+        ev.stopPropagation();
+        refocus.current = key;
+        setHeld(null);
+        setSaid(`${nameOf(key)} put back in ${labelOf(held.from)}.`);
+        return;
+      default:
+    }
+  };
+
+  /* Tabbing away from a card that is held puts it back. A blur with nowhere
+     to go is the card itself being moved to another column, and is ignored. */
+  const onBlur = (ev: FocusEvent<HTMLElement>, key: string) => {
+    if (!held || held.key !== key || !ev.relatedTarget) return;
+    if (ev.currentTarget.contains(ev.relatedTarget as Node)) return;
+    setHeld(null);
+    setSaid(`${nameOf(key)} put back in ${labelOf(held.from)}.`);
+  };
+
+  const defaultCard = (item: T) => (
+    <Card
+      title={getTitle ? getTitle(item) : getKey(item)}
+      meta={getMeta?.(item)}
+      footer={getStatus ? <ViewStatusPill status={getStatus(item)} /> : undefined}
+      interactive={!!onOpen}
+      onClick={onOpen ? () => onOpen(item) : undefined}
+    />
+  );
+
+  return (
+    <div className={cx('tenon-board', className)} {...rest}>
+      {columns.map((col) => {
+        const list = placed.get(col.key) ?? [];
+        const k = held?.to === col.key ? held : null;
+        let dropState: ColumnDropState | undefined;
+        if (over?.column === col.key && drag.current) {
+          dropState = !over.allowed ? (drag.current.from === col.key ? undefined : 'deny')
+            : drag.current.from === col.key ? undefined : 'accept';
+        } else if (k && k.to !== k.from) {
+          dropState = allowed(k.key, k.from, col.key) ? 'accept' : 'deny';
+        }
+
+        /* The line goes among the cards that are not being dragged, and not at
+           the place the dragged card already sits, where a drop moves nothing.
+           It counts from the ref rather than `dragging`, which is a tick late. */
+        const carried = drag.current?.key ?? null;
+        let line = over?.column === col.key && over.allowed && reorder ? over.index : -1;
+        if (line >= 0 && drag.current?.from === col.key && list.findIndex((i) => getKey(i) === carried) === line) line = -1;
+
+        const body: ReactNode[] = [];
+        let n = 0;
+        for (const item of list) {
+          const key = getKey(item);
+          if (key !== carried) {
+            if (n === line) body.push(<DropLine key="tenon-board-dropline" />);
+            n += 1;
+          }
+          const ctx: BoardCardContext = {
+            column: col.key, dragging: key === dragging, pending: pending.has(key), held: held?.key === key,
+          };
+          const canPick = !locked && !ctx.pending;
+          body.push(
+            <div
+              key={key}
+              ref={(el) => { if (el) nodes.current.set(key, el); }}
+              className={cx(
+                'tenon-board__item',
+                canPick && 'tenon-board__item--draggable',
+                ctx.pending && 'tenon-board__item--pending',
+                ctx.held && 'tenon-board__item--held',
+              )}
+              data-tenon-board-item={key}
+              data-tenon-dragging={ctx.dragging ? '' : undefined}
+              role="listitem"
+              tabIndex={locked && !onOpen ? undefined : 0}
+              aria-describedby={locked ? undefined : hintId}
+              aria-busy={ctx.pending || undefined}
+              onKeyDown={(ev) => onKey(ev, key, col.key)}
+              onBlur={(ev) => onBlur(ev, key)}
+              {...(canPick ? cardDrag(key, col.key) : {})}
+            >
+              {renderCard ? renderCard(item, ctx) : defaultCard(item)}
+            </div>,
+          );
+        }
+        if (line >= 0 && n === line) body.push(<DropLine key="tenon-board-dropline" />);
+
+        return (
+          <Column
+            key={col.key}
+            title={col.label}
+            titleAs={columnTitleAs}
+            desc={col.description}
+            count={col.count === undefined ? list.length : col.count}
+            action={col.action}
+            footer={col.footer}
+            tone={col.tone}
+            muted={col.muted}
+            dashed={col.dashed}
+            dropState={dropState}
+            data-board-column={col.key}
+            bodyProps={{ role: list.length ? 'list' : undefined, ...(locked ? {} : bodyDrop(col.key)) }}
+          >
+            {list.length ? body : (
+              <>
+                {line === 0 && <DropLine key="tenon-board-dropline" />}
+                <ColumnEmpty>{col.empty ?? 'Nothing here'}</ColumnEmpty>
+              </>
+            )}
+          </Column>
+        );
+      })}
+      {!locked && (
+        <span id={hintId} className="tenon-board__hint" hidden>
+          Space picks the card up. Arrow keys move it, Space puts it down, Escape puts it back.
+        </span>
+      )}
+      <div className="tenon-board__live" role="status" aria-live="polite">{said}</div>
+    </div>
+  );
+}

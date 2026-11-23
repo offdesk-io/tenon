@@ -261,7 +261,8 @@ Thirty-three: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, th
 `Input`, `Select`, `Spinner`, `Pill`, `Alert`, `Switch` and `SegmentedControl`, then `ToggleGroup`, `ToggleChip`, `StepSlider`, `TagChip`, `Calendar` with its `DateButton`, and `Dropdown` (the task board's bucket tabs, filter chip, Impact slider, task tags, date pickers and Delegate to field), then `Window`, `Markdown`,
 `EditableText` and `Disclosure`, then `DragHandle` and `DropLine`, which come with the
 `useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`. `LinkButton` is `Button`'s anchor form and is not counted
-separately. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
+separately. Over them sit the page-level views, counted apart because each is a
+whole screen built from the components rather than one more of them: `BoardView`. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
 JavaScript app too.
 
 ```jsx
@@ -633,7 +634,9 @@ the list to the gap between its items and the line sits in the middle of it.
 `reorderKeys` and `applySavedOrder` are the two sums around it: where a key goes after
 a drop, and how a saved order sorts a list that has grown since. The hook reorders one
 list. Moving between lists, like the task board's columns, stays with the app, because the
-rules for what may go where are the app's. There is no keyboard way to reorder yet.
+rules for what may go where are the app's. `BoardView`, below, is the board built on the
+same rules, where the app still answers every drop. The hook itself has no keyboard way to
+reorder yet.
 
 **`bindReorder` is the same thing for a list built as an HTML string**, added in
 v0.9.0 because plenty of apps are plain JavaScript that a React hook cannot
@@ -650,6 +653,65 @@ Storybook and the token preview both carry no hard-coded values, so
 anything that looks wrong on either is a token that is wrong or missing. That
 is how the `--tenon-color-background-default` naming mistake was caught: the
 preview had been rendering on browser defaults and looked plausible.
+
+## Page views
+
+The components above are the parts of a screen. Three apps here had each
+assembled the same few screens out of them by hand: the task board's tiers,
+Binder's pipeline and its lists, and the posts dashboard's calendar and status
+columns. The views are those screens, written once. Each takes the app's items as
+they are, plus a few functions that read them (`getKey`, `getColumn`,
+`getDate`), and never sees the app's data model. A render prop draws the card, the
+entry or the row when the app wants its own, and a default drawn from Tenon's own
+components covers the rest. `ViewStatus` is the one shape they share for the default:
+a string for a neutral `Pill`, or `{ label, tone }`.
+
+**`BoardView` is a row of `Column`s that cards are dragged between.** Columns come
+from config, `{ key, label, description?, count?, tone?, muted?, dashed?, action?,
+footer?, empty? }`, and the count is the number of cards unless the config gives one
+(`null` hides it). The drag is the task board's and Binder's `useColumnDrag`, run on
+the same core as `useReorder`: the whole card is the picture, the fade waits a tick,
+the column body claims the drop, and the drop rather than `dragend` ends the drag,
+because a card redrawn in another column may never see its `dragend`. Where it will
+land is a `DropLine` between the cards, placed by which card midpoints the pointer is
+below, and dropping a card where it already sits does nothing.
+
+The board never moves anything itself, because what a drop means is the app's.
+`canDrop(item, to, from)` is asked while the card is still in the air, and a no
+draws the column's deny state before it lands. `onMove({ item, key, from, to,
+before, index, via })` answers the drop: true or nothing keeps it, false puts it
+back, and a promise holds the card where it was dropped, faded, while the app asks
+for whatever it needs, a link or a reason in a `Modal` say. Update `items` before
+the promise resolves to true and the card stays; resolve false and it goes back.
+`moveBoardItem(items, move, getKey, getColumn, setColumn)` is the sum most apps do
+in `onMove`. `reorder={false}` is for columns the app sorts: a drop goes last and
+the sort places it. `locked` stops every pick-up.
+
+The keyboard way exists because the task board never had one and Binder sent
+keyboard users to the drawer to change a status. A card is focusable; Space picks
+it up, the arrows carry it between columns and up and down one, Space or Enter puts
+it down through the same `onMove`, and Escape or tabbing away puts it back. Each
+step is said in a live region, so a screen reader hears where the card is and
+whether that column will take it. Enter on a card that is not held calls `onOpen`.
+
+```ts
+interface BoardViewProps<T> {
+  columns: BoardColumnConfig[];
+  items: T[];
+  getKey: (item: T) => string;
+  getColumn: (item: T) => string;
+  onMove: (move: BoardMove<T>) => boolean | void | Promise<boolean | void>;
+  canDrop?: (item: T, to: string, from: string) => boolean;
+  renderCard?: (item: T, ctx: { column; dragging; pending; held }) => ReactNode;
+  getTitle?, getMeta?, getStatus?, onOpen?;   // the default card
+  reorder?: boolean;   // default true
+  locked?: boolean;
+  columnTitleAs?: ElementType;   // default h2
+}
+```
+
+Columns are 288px, Binder's 18rem, side by side and scrolling sideways; set
+`--tenon-board-column-width` on the board for wider cards. Below 768px they stack.
 
 ## Using it
 
