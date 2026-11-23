@@ -262,8 +262,8 @@ Thirty-three: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, th
 `EditableText` and `Disclosure`, then `DragHandle` and `DropLine`, which come with the
 `useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`. `LinkButton` is `Button`'s anchor form and is not counted
 separately. Over them sit the page-level views, counted apart because each is a
-whole screen built from the components rather than one more of them: `BoardView` and
-`CalendarView`. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
+whole screen built from the components rather than one more of them: `BoardView`,
+`CalendarView` and `ListView`. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
 JavaScript app too.
 
 ```jsx
@@ -734,6 +734,21 @@ month is a table, weeks as rows and weekdays as column heads, because a screen r
 can walk that by row and column. `Calendar` stays the date picker: one small month you
 choose a day from. The two share `toIsoDate` and the Monday-first arithmetic, and
 `monthWeeks(year, month)` is exported for an app that needs the same weeks.
+
+**`ListView` is the divided list for app screens** that Binder noted Tenon lacked
+and drew three times by hand, for activity, search hits and a timeline: rows with a
+1px rule between them and none above the first, under group headings set in the
+overline with a count beside each. `groupBy` gives an item's group, and `groups`
+names them, `{ key, label, description? }`, in the order they are drawn; a group the
+items bring that `groups` does not name follows, labelled by its key and ordered by
+`sortGroups` if there is one. `sort` orders the rows inside each group and leaves the
+app's array alone. Without `groupBy` it is one list with no headings. `showEmptyGroups`
+draws a named group with nothing in it, with a 0 and an `emptyGroup` line, for a
+status list where an empty stage is news. The default row is the title, a quieter
+meta line under it and a status `Pill` at the end, with the title a button when there
+is an `onOpen`; `renderRow(item, { group, index })` draws the app's own. It draws no
+panel, because the same list sits in a `Column`, a `Drawer` or straight on the page,
+and the frame is whatever it is in. `groupItems` is the grouping on its own.
 
 ## Using it
 

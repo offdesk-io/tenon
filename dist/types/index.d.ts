@@ -71,5 +71,7 @@ export { BoardView, moveBoardItem } from './components/BoardView/BoardView';
 export type { BoardViewProps, BoardColumnConfig, BoardMove, BoardMoveAnswer, BoardCardContext, } from './components/BoardView/BoardView';
 export { CalendarView, monthWeeks } from './components/CalendarView/CalendarView';
 export type { CalendarViewProps, CalendarViewItemContext, CalendarViewLayout } from './components/CalendarView/CalendarView';
+export { ListView, groupItems } from './components/ListView/ListView';
+export type { ListViewProps, ListGroupConfig, ListRowContext } from './components/ListView/ListView';
 export type { ViewStatus } from './components/ViewStatus/ViewStatus';
 export { cx } from './utils';

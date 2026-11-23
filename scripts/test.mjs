@@ -282,3 +282,74 @@ describe('CalendarView', async () => {
     assert.match(html, new RegExp(`<table class="tenon-calendar-view__table" aria-labelledby="${id}">`));
   });
 });
+
+describe('ListView', async () => {
+  const { ListView, groupItems } = await import('../dist/tenon-react.js');
+  const items = [
+    { id: 'a', g: 'later', t: 'Alpha', n: 2 },
+    { id: 'b', g: 'now', t: 'Bravo', n: 9 },
+    { id: 'c', g: 'odd', t: 'Charlie', n: 1 },
+    { id: 'd', g: 'now', t: 'Delta', n: 5 },
+    { id: 'e', g: 'extra', t: 'Echo', n: 3 },
+  ];
+  const groups = [{ key: 'now', label: 'Now', description: 'Today.' }, { key: 'later', label: 'Later' }, { key: 'never', label: 'Never' }];
+  const base = { items, getKey: (i) => i.id, getTitle: (i) => i.t, getMeta: (i) => `n${i.n}`, getStatus: (i) => (i.n > 4 ? { label: 'Big', tone: 'error' } : null) };
+  const render = (props = {}) => renderToStaticMarkup(h(ListView, { ...base, ...props }));
+  const heads = (html) => [...html.matchAll(/<h2 id="[^"]+" class="tenon-list-view__heading">([^<]*)<span class="tenon-list-view__count">(\d+)<\/span><\/h2>/g)].map((m) => `${m[1]}:${m[2]}`);
+
+  it('groups in the order given, then the rest as first met, labelled by key', () => {
+    assert.deepEqual(heads(render({ groupBy: (i) => i.g, groups })), ['Now:2', 'Later:1', 'odd:1', 'extra:1']);
+  });
+
+  it('orders the unnamed groups with sortGroups', () => {
+    assert.deepEqual(heads(render({ groupBy: (i) => i.g, groups, sortGroups: (a, b) => a.localeCompare(b) })), ['Now:2', 'Later:1', 'extra:1', 'odd:1']);
+  });
+
+  it('draws a named empty group only when asked, with its own empty line', () => {
+    assert.ok(!heads(render({ groupBy: (i) => i.g, groups })).includes('Never:0'));
+    const html = render({ groupBy: (i) => i.g, groups, showEmptyGroups: true, emptyGroup: 'None.' });
+    assert.ok(heads(html).includes('Never:0'));
+    assert.match(html, /data-group="never"><div class="tenon-list-view__head">.*?<\/div><p class="tenon-list-view__empty">None.<\/p><\/section>/);
+  });
+
+  it('sorts rows inside each group, leaving the input alone', () => {
+    const before = items.map((i) => i.id).join('');
+    const html = render({ groupBy: (i) => i.g, groups, sort: (a, b) => a.n - b.n });
+    const now = html.match(/data-group="now">(.*?)<\/section>/)[1];
+    assert.deepEqual([...now.matchAll(/tenon-list-view__title">(\w+)</g)].map((m) => m[1]), ['Delta', 'Bravo']);
+    assert.equal(items.map((i) => i.id).join(''), before);
+  });
+
+  it('labels each group section by its heading and puts the description under it', () => {
+    const html = render({ groupBy: (i) => i.g, groups });
+    const id = html.match(/<section class="tenon-list-view__group" aria-labelledby="([^"]+)" data-group="now">/)[1];
+    assert.match(html, new RegExp(`<h2 id="${id}" class="tenon-list-view__heading">Now`));
+    assert.match(html, /<p class="tenon-list-view__desc">Today.<\/p>/);
+  });
+
+  it('draws one list with no headings when there is no groupBy', () => {
+    const html = render();
+    assert.doesNotMatch(html, /<section|<h2/);
+    assert.equal([...html.matchAll(/<li class="tenon-list-view__row">/g)].length, 5);
+  });
+
+  it('draws the default row: title, meta, and the status pill at the end', () => {
+    const html = render();
+    assert.match(html, /<span class="tenon-list-view__title">Bravo<\/span><span class="tenon-list-view__meta">n9<\/span><\/div><span class="tenon-list-view__end"><span class="tenon-pill tenon-pill--error">Big<\/span><\/span>/);
+    assert.match(render({ onOpen: () => {} }), /<button type="button" class="tenon-list-view__title tenon-list-view__title--button">Alpha<\/button>/);
+  });
+
+  it('hands the row to renderRow with its group and index', () => {
+    const html = render({ groupBy: (i) => i.g, groups, renderRow: (i, ctx) => h('i', null, `${i.id}:${ctx.group}:${ctx.index}`) });
+    assert.match(html, /<i>d:now:1<\/i>/);
+  });
+
+  it('says so when there is nothing at all', () => {
+    assert.match(render({ items: [], empty: 'No rows.' }), /^<div class="tenon-list-view"><p class="tenon-list-view__empty">No rows.<\/p><\/div>$/);
+  });
+
+  it('groupItems is the same arithmetic, exported', () => {
+    const g = groupItems(items, (i) => i.g, groups);
+    assert.deepEqual(g.map((x) => [x.key, x.rows.length]), [['now', 2], ['later', 1], ['odd', 1], ['extra', 1]]);
+  });
+});

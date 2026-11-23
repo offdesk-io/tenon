@@ -1,0 +1,110 @@
+/* The divided list Binder wrote as .tn-custom-rows: a 1px subtle rule
+   between rows, none above the first or below the last, and the row's own
+   padding as the space between them. The group heading is the overline,
+   the one style Tenon gives a label that names what sits under it, with the
+   count beside it in the count's own case. */
+
+.tenon-list-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tenon-dimension-300);
+  min-width: 0;
+  color: var(--tenon-text-default);
+}
+
+.tenon-list-view__group { min-width: 0; }
+
+.tenon-list-view__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tenon-dimension-025);
+  padding-bottom: var(--tenon-dimension-100);
+  border-bottom: var(--tenon-dimension-012) solid var(--tenon-stroke-default);
+}
+.tenon-list-view__heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tenon-dimension-100);
+  margin: 0;
+  font-family: var(--tenon-text-overline-family);
+  font-size: var(--tenon-text-overline-size);
+  font-weight: var(--tenon-text-overline-weight);
+  line-height: var(--tenon-text-overline-line-height);
+  letter-spacing: var(--tenon-text-overline-letter-spacing);
+  text-transform: var(--tenon-text-overline-case);
+  color: var(--tenon-text-subtle);
+}
+.tenon-list-view__count {
+  font-size: var(--tenon-text-label-size);
+  font-weight: var(--tenon-text-heading-5-weight);
+  letter-spacing: var(--tenon-text-body-letter-spacing);
+  text-transform: none;
+  color: var(--tenon-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.tenon-list-view__desc {
+  margin: 0;
+  font-size: var(--tenon-text-label-size);
+  line-height: var(--tenon-text-body-line-height);
+  color: var(--tenon-text-faint);
+}
+
+.tenon-list-view__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tenon-list-view__row {
+  padding-block: var(--tenon-dimension-150);
+  border-top: var(--tenon-dimension-012) solid var(--tenon-stroke-subtle);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tenon-list-view__row:first-child { border-top: 0; }
+/* Ungrouped, nothing sits above the first row, so it needs no top padding. */
+.tenon-list-view > .tenon-list-view__rows > .tenon-list-view__row:first-child { padding-top: 0; }
+.tenon-list-view__row:last-child { padding-bottom: 0; }
+
+/* The default row: title over meta on the left, the status pushed right. */
+.tenon-list-view__line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tenon-dimension-150);
+}
+.tenon-list-view__main { display: flex; flex-direction: column; gap: var(--tenon-dimension-025); min-width: 0; }
+.tenon-list-view__title {
+  font-size: var(--tenon-text-body-size);
+  line-height: var(--tenon-text-body-line-height);
+  font-weight: var(--tenon-text-label-weight);
+  color: var(--tenon-text-default);
+}
+.tenon-list-view__title--button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--tenon-text-label-weight);
+  color: var(--tenon-text-link);
+  text-align: left;
+  cursor: pointer;
+}
+.tenon-list-view__title--button:hover { color: var(--tenon-text-link-hovered); text-decoration: underline; }
+.tenon-list-view__title--button:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 2px; border-radius: var(--tenon-radius-sm); }
+.tenon-list-view__meta {
+  font-size: var(--tenon-text-body-sm-size);
+  line-height: var(--tenon-text-body-sm-line-height);
+  color: var(--tenon-text-subtle);
+}
+.tenon-list-view__end { flex: none; }
+
+.tenon-list-view__empty {
+  margin: 0;
+  padding-block: var(--tenon-dimension-150);
+  font-size: var(--tenon-text-label-size);
+  color: var(--tenon-text-faint);
+}
+.tenon-list-view > .tenon-list-view__empty { padding-top: 0; }
