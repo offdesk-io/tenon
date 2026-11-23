@@ -693,12 +693,16 @@ in `onMove`. `reorder={false}` is for columns the app sorts: a drop goes last an
 the sort places it. `locked` stops every pick-up.
 
 The keyboard way exists because the task board never had one and Binder sent
-keyboard users to the drawer to change a status. A card is one Tab stop, whatever
-the app draws in it, since anything focusable inside leaves the tab order; Space picks
-it up, the arrows carry it between columns and up and down one, Space or Enter puts
-it down through the same `onMove`, and Escape or tabbing away puts it back. Each
-step is said in a live region, so a screen reader hears where the card is and
-whether that column will take it. Enter on a card that is not held calls `onOpen`.
+keyboard users to the drawer to change a status. Tab goes to the card, then to each
+link or button the app drew inside it, then to the next card, so nothing on a card is
+out of reach. Space on the card picks it up, the arrows carry it between columns and
+up and down one, Space or Enter puts it down through the same `onMove`, and Escape or
+tabbing away, into the card's own controls included, puts it back. Each step is said
+in a live region, so a screen reader hears where the card is and whether that column
+will take it. Enter on a card that is not held calls `onOpen`. A card whose own root
+is focusable, a `Card` given a `tabIndex` or a card drawn as one link, would be a
+second stop on the same card, so the board takes that root out of the tab order and
+Enter on the card clicks it when there is no `onOpen`.
 
 ```ts
 interface BoardViewProps<T> {

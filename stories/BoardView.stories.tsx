@@ -127,12 +127,14 @@ function Sorted() {
 
 export const SortedColumns: Story = { name: 'Sorted columns, no reorder', render: () => <Sorted /> };
 
-/* The app draws its own card, here with a link in it. The board still owns
-   the drag and the keys, and the card is one Tab stop: the link leaves the tab
-   order, and Enter on the card opens it. */
+/* The app draws its own card, here with a link and a button in it. The board
+   still owns the drag and the keys. Tab goes to the card, then to Details and
+   Snooze, then to the next card; Enter on the card opens it, Space picks it up.
+   The Card is drawn focusable, as an app's own card often already is, and the
+   board keeps that to one stop rather than two. */
 function OwnCard() {
   const [items, setItems] = useState(START);
-  const [opened, setOpened] = useState('');
+  const [said, setSaid] = useState('');
   return (
     <>
       <BoardView
@@ -142,23 +144,29 @@ function OwnCard() {
         getKey={(c) => c.id}
         getColumn={(c) => c.stage}
         getTitle={(c) => c.title}
-        onOpen={(c) => setOpened(c.title)}
+        onOpen={(c) => setSaid(`Opened: ${c.title}`)}
         onMove={(m) => { setItems((prev) => moveBoardItem(prev, m, (c) => c.id, (c) => c.stage, setStage)); }}
         renderCard={(c) => (
           <Card
+            tabIndex={0}
             accent="var(--tenon-chart-3)"
             title={c.title}
             tags={<Tag chart={3}>{c.area}</Tag>}
-            meta={<a href={`#${c.id}`}>Details</a>}
+            meta={(
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <a href={`#${c.id}`} onClick={(e) => { e.preventDefault(); setSaid(`Details: ${c.title}`); }}>Details</a>
+                <Button size="sm" variant="ghost" onClick={() => setSaid(`Snoozed: ${c.title}`)}>Snooze</Button>
+              </span>
+            )}
           />
         )}
       />
-      <p className="tenon-body-sm">{opened ? `Opened: ${opened}` : 'Tab to a card and press Enter to open it.'}</p>
+      <p className="tenon-body-sm" data-said>{said || 'Tab to a card, then to its controls. Enter on the card opens it.'}</p>
     </>
   );
 }
 
-export const CustomCard: Story = { name: 'Own card, one Tab stop each', render: () => <OwnCard /> };
+export const CustomCard: Story = { name: 'Own card with controls', render: () => <OwnCard /> };
 
 export const Locked: Story = {
   name: 'Locked',

@@ -39,10 +39,13 @@ import './BoardView.css';
 
    Space picks a focused card up, the arrows carry it between columns and up
    and down one, Space or Enter puts it down through the same `onMove`, and
-   Escape puts it back. A live region says each step aloud. Each card is one
-   stop for Tab: the wrapper takes focus, and anything focusable the app drew
-   inside it is taken out of the tab order, since Enter opens the card and the
-   keys move it. */
+   Escape puts it back. A live region says each step aloud. Tab goes to the
+   card, then to each link or button the app drew inside it, then to the next
+   card, so nothing in a card is out of a keyboard's reach. The one thing taken
+   out of the tab order is a card whose own root is focusable, a Card given a
+   tabIndex or drawn as a link, because the wrapper already is that card and a
+   second stop on it would say the same thing twice. Enter on the wrapper then
+   does what the root would have: onOpen, or the root's own click. */
 
 export interface BoardColumnConfig {
   key: string;
@@ -175,6 +178,8 @@ function indexAt(body: HTMLElement, y: number, skip: string): number {
 
 const FOCUSABLE =
   'a[href], button, input, select, textarea, summary, iframe, [contenteditable=""], [contenteditable="true"], [tabindex]';
+/** A root that stands for the whole card and that Enter can stand in for. */
+const ACTIONABLE = 'a[href], button, [role="button"], [role="link"]';
 
 const isPromise = (v: unknown): v is Promise<boolean | void> =>
   !!v && typeof (v as Promise<unknown>).then === 'function';
@@ -196,8 +201,9 @@ export function BoardView<T>({
   const overRef = useRef<Over | null>(null);
   const nodes = useRef(new Map<string, HTMLElement>());
   /* A card moved into another column is a new element there, so focus is put
-     back on it by key after the render that moved it. */
-  const refocus = useRef<string | null>(null);
+     back on it by key after the render that moved it: on the card, or on the
+     nth focusable thing inside it when the focus was heading there. */
+  const refocus = useRef<{ key: string; inner?: number } | null>(null);
 
   /* Holds the items have caught up with are dropped here, as the render
      reads them, and cleared from state by the effect below. */
@@ -236,24 +242,32 @@ export function BoardView<T>({
     });
   }, [staleKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* After every render, since a card's content can change without the card
-     being remounted. First, one tab stop per card: whatever the app drew
-     inside a focusable wrapper leaves the tab order. Then focus goes back to a
-     card a key just moved, which is a new element if it changed column. */
-  useLayoutEffect(() => {
+  /* A card whose root is focusable would be a second stop on the same card,
+     so the root leaves the tab order; the controls inside it keep theirs. Run
+     when the cards change (which, where, whether they take focus), not on
+     every render, since a mounted card's root does not change by itself. */
+  const tabbable = !locked || !!onOpen;
+  const cardSig = [...placed].map(([c, l]) => `${c}:${l.map(getKey).join(',')}`).join('|');
+  useEffect(() => {
+    if (!tabbable) return;
     nodes.current.forEach((el) => {
-      if (el.tabIndex !== 0) return;
-      el.querySelectorAll<HTMLElement>(FOCUSABLE).forEach((inner) => {
-        if (inner.getAttribute('tabindex') !== '-1') inner.setAttribute('tabindex', '-1');
-      });
+      const root = el.firstElementChild;
+      if (root instanceof HTMLElement && root.matches(FOCUSABLE) && root.getAttribute('tabindex') !== '-1') {
+        root.setAttribute('tabindex', '-1');
+      }
     });
-    const key = refocus.current;
-    if (!key) return;
-    const el = nodes.current.get(key);
-    if (el && el.isConnected) {
-      if (document.activeElement !== el) el.focus();
-      refocus.current = null;
-    }
+  }, [cardSig, tabbable]);
+
+  /* Focus goes back to a card a key just moved, which is a new element if it
+     changed column. */
+  useLayoutEffect(() => {
+    const r = refocus.current;
+    if (!r) return;
+    const card = nodes.current.get(r.key);
+    if (!card || !card.isConnected) return;
+    const el = r.inner == null ? card : card.querySelectorAll<HTMLElement>(FOCUSABLE)[r.inner] ?? card;
+    if (document.activeElement !== el) el.focus();
+    refocus.current = null;
   });
 
   const setOver = (o: Over | null) => {
@@ -288,7 +302,7 @@ export function BoardView<T>({
       answer = false;
     }
     if (answer === false) {
-      if (via === 'keyboard') refocus.current = key;
+      if (via === 'keyboard') refocus.current = { key };
       setSaid(`${nameOf(key)} stayed in ${labelOf(from)}.`);
       return;
     }
@@ -298,7 +312,7 @@ export function BoardView<T>({
     const was = getColumn(item);
     const hold: BoardHold = { to, index: at, settled: !isPromise(answer), via, was, order: columnKeys(items, was, getKey, getColumn) };
     setHolds((prev) => new Map(prev).set(key, hold));
-    if (via === 'keyboard') refocus.current = key;
+    if (via === 'keyboard') refocus.current = { key };
     if (!isPromise(answer)) {
       setSaid(`${nameOf(key)} moved to ${labelOf(to)}.`);
       return;
@@ -312,7 +326,7 @@ export function BoardView<T>({
         else next.delete(key);
         return next;
       });
-      if (via === 'keyboard') refocus.current = key;
+      if (via === 'keyboard') refocus.current = { key };
       setSaid(ok ? `${nameOf(key)} moved to ${labelOf(to)}.` : `${nameOf(key)} went back to ${labelOf(from)}.`);
     };
     answer.then((ok) => done(ok !== false), () => done(false));
@@ -366,7 +380,12 @@ export function BoardView<T>({
     const item = byKey.get(key);
     if (!item) return;
     if (!held || held.key !== key) {
-      if (ev.key === 'Enter' && onOpen) { ev.preventDefault(); onOpen(item); return; }
+      if (ev.key === 'Enter') {
+        const root = ev.currentTarget.firstElementChild;
+        if (onOpen) { ev.preventDefault(); onOpen(item); }
+        else if (root instanceof HTMLElement && root.matches(ACTIONABLE)) { ev.preventDefault(); root.click(); }
+        return;
+      }
       if (ev.key !== ' ' || locked || waiting(key)) return;
       ev.preventDefault();
       const index = (placed.get(col) ?? []).findIndex((i) => getKey(i) === key);
@@ -376,7 +395,7 @@ export function BoardView<T>({
     }
     const keys = columns.map((c) => c.key);
     const step = (to: string, index: number) => {
-      refocus.current = key;
+      refocus.current = { key };
       setHeld({ ...held, to, index });
       const no = !allowed(key, held.from, to);
       setSaid(no ? `${labelOf(to)} does not take ${nameOf(key)}.` : position(key, to, index));
@@ -409,7 +428,7 @@ export function BoardView<T>({
         if (!allowed(key, held.from, held.to)) { setSaid(`${labelOf(held.to)} does not take ${nameOf(key)}.`); return; }
         const h = held;
         setHeld(null);
-        refocus.current = key;
+        refocus.current = { key };
         if (h.to === h.from && !reorder) { setSaid(`${nameOf(key)} stayed in ${labelOf(h.from)}.`); return; }
         commit(key, h.from, h.to, h.index, 'keyboard');
         return;
@@ -417,7 +436,7 @@ export function BoardView<T>({
       case 'Escape':
         ev.preventDefault();
         ev.stopPropagation();
-        refocus.current = key;
+        refocus.current = { key };
         setHeld(null);
         setSaid(`${nameOf(key)} put back in ${labelOf(held.from)}.`);
         return;
@@ -425,11 +444,20 @@ export function BoardView<T>({
     }
   };
 
-  /* Tabbing away from a card that is held puts it back. A blur with nowhere
-     to go is the card itself being moved to another column, and is ignored. */
+  /* Tabbing away from a card that is held puts it back, into one of its own
+     controls included, since the keys only move it from the card. A blur with
+     nowhere to go is the card itself being moved to another column, and is
+     ignored, and so is a blur from a control inside the card. */
   const onBlur = (ev: FocusEvent<HTMLElement>, key: string) => {
+    if (ev.target !== ev.currentTarget) return;
     if (!held || held.key !== key || !ev.relatedTarget) return;
-    if (ev.currentTarget.contains(ev.relatedTarget as Node)) return;
+    /* Into one of its own controls: putting the card back redraws it in its
+       own column, a new element if it had been carried to another, so the
+       focus follows to the same control there. */
+    const to = ev.relatedTarget as HTMLElement;
+    if (ev.currentTarget.contains(to)) {
+      refocus.current = { key, inner: [...ev.currentTarget.querySelectorAll(FOCUSABLE)].indexOf(to) };
+    }
     setHeld(null);
     setSaid(`${nameOf(key)} put back in ${labelOf(held.from)}.`);
   };
