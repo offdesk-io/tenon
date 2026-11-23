@@ -1,0 +1,119 @@
+/* The posts dashboard's calendar, on tokens. Months sit side by side once
+   two fit at 680px each, as the dashboard's did, and stack below that. A day
+   is at least 128px tall so three entries fit before it grows. Today is the
+   selected fill; days of the months either side sit on the subtle fill with a
+   faint number, which reads as "not this month" without hiding the date. */
+
+.tenon-calendar-view { min-width: 0; }
+.tenon-calendar-view--grid {
+  display: grid;
+  gap: var(--tenon-dimension-400);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(var(--tenon-dimension-800) * 10 + var(--tenon-dimension-500)), 40%)), 1fr));
+}
+.tenon-calendar-view--stack { display: flex; flex-direction: column; gap: var(--tenon-dimension-400); }
+
+.tenon-calendar-view__month { min-width: 0; }
+.tenon-calendar-view__title {
+  margin: 0 0 var(--tenon-dimension-100);
+  font-family: var(--tenon-text-heading-4-family);
+  font-size: var(--tenon-text-heading-4-size);
+  font-weight: var(--tenon-text-heading-4-weight);
+  line-height: var(--tenon-text-heading-4-line-height);
+  letter-spacing: var(--tenon-text-heading-4-letter-spacing);
+  color: var(--tenon-text-default);
+}
+
+/* Fixed layout, so seven equal columns whatever is in them. The rules are
+   drawn as each cell's right and bottom edge, with the table's own top and
+   left, which keeps every line 1px where cells meet. */
+.tenon-calendar-view__table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid var(--tenon-stroke-subtle);
+  border-left: 1px solid var(--tenon-stroke-subtle);
+}
+.tenon-calendar-view__table th {
+  padding: var(--tenon-dimension-050) 0;
+  border-right: 1px solid var(--tenon-stroke-subtle);
+  border-bottom: 1px solid var(--tenon-stroke-subtle);
+  font-size: var(--tenon-text-body-sm-size);
+  line-height: var(--tenon-text-body-sm-line-height);
+  font-weight: var(--tenon-text-label-weight);
+  color: var(--tenon-text-subtle);
+  text-align: center;
+}
+
+.tenon-calendar-view__day {
+  height: calc(var(--tenon-dimension-1200) + var(--tenon-dimension-400));
+  padding: var(--tenon-dimension-075);
+  border-right: 1px solid var(--tenon-stroke-subtle);
+  border-bottom: 1px solid var(--tenon-stroke-subtle);
+  background: var(--tenon-background-raised);
+  vertical-align: top;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tenon-calendar-view__day--outside { background: var(--tenon-background-subtle); }
+.tenon-calendar-view__day--today { background: var(--tenon-background-selected); }
+
+.tenon-calendar-view__date {
+  display: block;
+  font-size: var(--tenon-text-body-sm-size);
+  line-height: var(--tenon-text-body-sm-line-height);
+  color: var(--tenon-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.tenon-calendar-view__day--outside .tenon-calendar-view__date { color: var(--tenon-text-faint); }
+.tenon-calendar-view__day--today .tenon-calendar-view__date { color: var(--tenon-text-accent); font-weight: 700; }
+
+.tenon-calendar-view__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tenon-dimension-075);
+  margin-top: var(--tenon-dimension-050);
+}
+
+/* The default entry: time, title in bold, the pill on its own line under. A
+   button when the app can open it, drawn as text until hovered. */
+.tenon-calendar-view__entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tenon-dimension-025) var(--tenon-dimension-050);
+  font-size: var(--tenon-text-body-size);
+  line-height: var(--tenon-text-body-line-height);
+  color: var(--tenon-text-default);
+  text-align: left;
+}
+.tenon-calendar-view__entry--button {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tenon-radius-sm);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.tenon-calendar-view__entry--button:hover .tenon-calendar-view__entry-title { text-decoration: underline; }
+.tenon-calendar-view__entry--button:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 2px; }
+
+.tenon-calendar-view__time {
+  color: var(--tenon-text-subtle);
+  font-size: var(--tenon-text-body-sm-size);
+  font-variant-numeric: tabular-nums;
+}
+.tenon-calendar-view__entry-title { font-weight: 700; min-width: 0; }
+/* The pill takes its own line, under the time and title. */
+.tenon-calendar-view__entry .tenon-pill { order: 3; }
+.tenon-calendar-view__entry::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
+
+@media (max-width: 600px) {
+  .tenon-calendar-view__day { padding: var(--tenon-dimension-025); }
+  .tenon-calendar-view__entry .tenon-pill { white-space: normal; overflow-wrap: anywhere; border-radius: var(--tenon-radius-md); }
+}

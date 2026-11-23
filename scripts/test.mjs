@@ -207,3 +207,78 @@ describe('BoardView', async () => {
     assert.match(css, /--tenon-board-column-width/);
   });
 });
+
+describe('CalendarView', async () => {
+  const { CalendarView, monthWeeks } = await import('../dist/tenon-react.js');
+  const items = [
+    { id: 'a', on: '2026-11-03T09:30', title: 'Morning', st: { label: 'Booked', tone: 'success' } },
+    { id: 'b', on: '2026-11-03', title: 'All day', st: 'Idea' },
+    { id: 'c', on: '2026-11-03T08:00', title: 'Early' },
+    { id: 'd', on: '2027-01-20', title: 'Later' },
+    { id: 'e', on: 'soon', title: 'Unparsed' },
+  ];
+  const base = { items, getKey: (i) => i.id, getDate: (i) => i.on, getTitle: (i) => i.title, getStatus: (i) => i.st, today: '2026-11-18' };
+  const render = (props = {}) => renderToStaticMarkup(h(CalendarView, { ...base, ...props }));
+  const cell = (html, day) => html.match(new RegExp(`<td data-day="${day}"[^>]*>(.*?)</td>`))?.[0] ?? '';
+
+  it('lays a month out in weeks from Monday, padded with the days either side', () => {
+    const weeks = monthWeeks(2026, 10); // November 2026 starts on a Sunday
+    assert.equal(weeks[0][0], '2026-10-26');
+    assert.equal(weeks[0][6], '2026-11-01');
+    assert.equal(weeks.at(-1)[6], '2026-12-06');
+    assert.ok(weeks.every((w) => w.length === 7));
+    assert.equal(monthWeeks(2027, 1).length, 4, 'February 2027 starts on a Monday and fills four weeks');
+  });
+
+  it('draws every month from the first item to the last, gaps included', () => {
+    const months = [...render().matchAll(/data-month="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(months, ['2026-11', '2026-12', '2027-01']);
+  });
+
+  it('draws only the months it is given, and this month when there is nothing', () => {
+    assert.deepEqual([...render({ months: ['2026-12'] }).matchAll(/data-month="([^"]+)"/g)].map((m) => m[1]), ['2026-12']);
+    assert.match(render({ items: [] }), /data-month="2026-11"/);
+  });
+
+  it('heads the columns Monday to Sunday, abbreviated', () => {
+    const heads = [...render().matchAll(/<th scope="col" abbr="(\w+)">(\w+)<\/th>/g)].slice(0, 7).map((m) => m[2]);
+    assert.deepEqual(heads, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+  });
+
+  it('marks today and mutes the days outside the month', () => {
+    const html = render();
+    assert.match(cell(html, '2026-11-18'), /aria-current="date" class="tenon-calendar-view__day tenon-calendar-view__day--today"/);
+    assert.match(cell(html, '2026-10-26'), /tenon-calendar-view__day--outside/);
+    assert.match(cell(html, '2026-10-26'), /<time class="tenon-calendar-view__date" dateTime="2026-10-26">26<\/time>/);
+    assert.doesNotMatch(cell(render({ outsideDays: 'blank' }), '2026-10-26'), /<time/);
+  });
+
+  it('puts untimed items first, then by the clock, with the default time, title and pill', () => {
+    const day = cell(render(), '2026-11-03');
+    const order = [...day.matchAll(/tenon-calendar-view__entry-title">(\w[\w ]*)</g)].map((m) => m[1]);
+    assert.deepEqual(order, ['All day', 'Early', 'Morning']);
+    assert.match(day, /<time class="tenon-calendar-view__time" dateTime="2026-11-03T09:30">09:30<\/time>/);
+    assert.match(day, /<span class="tenon-pill tenon-pill--success">Booked<\/span>/);
+    assert.match(day, /<span class="tenon-pill tenon-pill--neutral">Idea<\/span>/);
+  });
+
+  it('never draws an item twice, on the edge of a neighbouring month', () => {
+    const html = render({ months: ['2026-10', '2026-11'] });
+    assert.equal([...html.matchAll(/>Morning</g)].length, 1);
+    assert.doesNotMatch(render(), /Unparsed/);
+  });
+
+  it('makes the entry a button with onOpen, and hands over to renderItem', () => {
+    assert.match(render({ onOpen: () => {} }), /<button type="button" class="tenon-calendar-view__entry tenon-calendar-view__entry--button">/);
+    const own = render({ renderItem: (i, ctx) => h('i', null, `${i.id}:${ctx.date}:${ctx.time}`) });
+    assert.match(own, /<i>a:2026-11-03:09:30<\/i>/);
+    assert.match(own, /<i>b:2026-11-03:<\/i>/);
+  });
+
+  it('labels each month\'s table by its title', () => {
+    const html = render({ months: ['2026-11'] });
+    const id = html.match(/<h2 id="([^"]+)" class="tenon-calendar-view__title">November 2026<\/h2>/)?.[1];
+    assert.ok(id);
+    assert.match(html, new RegExp(`<table class="tenon-calendar-view__table" aria-labelledby="${id}">`));
+  });
+});

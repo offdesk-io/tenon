@@ -69,5 +69,7 @@ export type { DragHandleProps } from './components/Reorder/DragHandle';
 export { DropLine } from './components/Reorder/DropLine';
 export { BoardView, moveBoardItem } from './components/BoardView/BoardView';
 export type { BoardViewProps, BoardColumnConfig, BoardMove, BoardMoveAnswer, BoardCardContext, } from './components/BoardView/BoardView';
+export { CalendarView, monthWeeks } from './components/CalendarView/CalendarView';
+export type { CalendarViewProps, CalendarViewItemContext, CalendarViewLayout } from './components/CalendarView/CalendarView';
 export type { ViewStatus } from './components/ViewStatus/ViewStatus';
 export { cx } from './utils';

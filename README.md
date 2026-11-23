@@ -262,7 +262,8 @@ Thirty-three: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, th
 `EditableText` and `Disclosure`, then `DragHandle` and `DropLine`, which come with the
 `useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`. `LinkButton` is `Button`'s anchor form and is not counted
 separately. Over them sit the page-level views, counted apart because each is a
-whole screen built from the components rather than one more of them: `BoardView`. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
+whole screen built from the components rather than one more of them: `BoardView` and
+`CalendarView`. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
 JavaScript app too.
 
 ```jsx
@@ -712,6 +713,27 @@ interface BoardViewProps<T> {
 
 Columns are 288px, Binder's 18rem, side by side and scrolling sideways; set
 `--tenon-board-column-width` on the board for wider cards. Below 768px they stack.
+
+**`CalendarView` is month grids with the app's items on their days**, the posts
+dashboard's calendar on tokens. `getDate` gives `YYYY-MM-DD`, or a date and time as
+`YYYY-MM-DDTHH:MM`, and `getTime` is there for an app that keeps the time apart.
+Weeks start on Monday, today sits on the selected fill, and the days of the weeks
+either side of a month are drawn on the subtle fill with a faint number
+(`outsideDays="blank"` leaves them empty). An item is drawn in its own month only, so
+one on the 1st never turns up again in the previous month's last row. Inside a day the
+untimed items come first, as the day's standing ones, then the rest by the clock. The
+default entry is the dashboard's: the time, the title in bold and a status `Pill` under
+them, and a button when there is an `onOpen`. `renderItem(item, { date, time })` draws
+the app's own.
+
+`months` takes the months to draw as `YYYY-MM`; left unset it is every month from the
+first item's to the last's, gaps included, so an empty month reads as empty rather than
+missing, and this month when there is nothing dated. `layout="grid"` puts months side
+by side once two fit at 680px each, and `"stack"` puts them one under another. Each
+month is a table, weeks as rows and weekdays as column heads, because a screen reader
+can walk that by row and column. `Calendar` stays the date picker: one small month you
+choose a day from. The two share `toIsoDate` and the Monday-first arithmetic, and
+`monthWeeks(year, month)` is exported for an app that needs the same weeks.
 
 ## Using it
 
