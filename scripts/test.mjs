@@ -353,3 +353,57 @@ describe('ListView', async () => {
     assert.deepEqual(g.map((x) => [x.key, x.rows.length]), [['now', 2], ['later', 1], ['odd', 1], ['extra', 1]]);
   });
 });
+
+/* BoardView's holds and its map of card elements. These are the parts of its
+   state that decide what is drawn after a drop, and they run with no React
+   and no DOM, so they are read from source: Node strips the types. */
+describe('BoardView holds', async () => {
+  const { holdStands, columnKeys, trackNode } = await import('../src/components/BoardView/boardState.ts');
+  const key = (i) => i.id;
+  const col = (i) => i.c;
+  const start = () => [{ id: 'a', c: 'x' }, { id: 'b', c: 'x' }, { id: 'c', c: 'y' }];
+  const across = { to: 'y', index: 0, settled: true, via: 'drag', was: 'x', order: ['a', 'b'] };
+  const within = { to: 'x', index: 1, settled: true, via: 'drag', was: 'x', order: ['a', 'b'] };
+
+  it('reads a column\'s keys in the items\' order', () => {
+    assert.deepEqual(columnKeys(start(), 'x', key, col), ['a', 'b']);
+  });
+
+  it('keeps a settled hold across a new array with the same contents', () => {
+    // A caller that builds `items` afresh every render, same ids, same columns.
+    for (let n = 0; n < 3; n += 1) {
+      assert.equal(holdStands('a', across, start(), key, col), true);
+      assert.equal(holdStands('a', within, start(), key, col), true);
+    }
+  });
+
+  it('keeps a synchronous yes in its new column until the items move it, then lets go', () => {
+    // onMove said true; the app's state update lands a render later.
+    const before = start();
+    assert.equal(holdStands('a', across, before, key, col), true, 'still in x: the board keeps drawing it in y');
+    const after = before.map((i) => (i.id === 'a' ? { ...i, c: 'y' } : i));
+    assert.equal(holdStands('a', across, after, key, col), false, 'now in y: the items say it, the hold goes');
+  });
+
+  it('lets a reorder go once the column\'s order changes', () => {
+    const after = [{ id: 'b', c: 'x' }, { id: 'a', c: 'x' }, { id: 'c', c: 'y' }];
+    assert.equal(holdStands('a', within, after, key, col), false);
+  });
+
+  it('lets go when the card leaves the items, and never drops an unsettled hold', () => {
+    assert.equal(holdStands('a', across, start().slice(1), key, col), false);
+    const waiting = { ...across, settled: false };
+    assert.equal(holdStands('a', waiting, start().map((i) => ({ ...i, c: 'z' })), key, col), true);
+  });
+
+  it('forgets a card element when the card unmounts', () => {
+    const map = new Map();
+    const el = { tag: 'div' };
+    trackNode(map, 'a')(el);
+    trackNode(map, 'b')({ tag: 'div' });
+    assert.equal(map.get('a'), el);
+    trackNode(map, 'a')(null); // React calls a ref with null on unmount
+    assert.equal(map.has('a'), false);
+    assert.deepEqual([...map.keys()], ['b']);
+  });
+});

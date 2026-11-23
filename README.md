@@ -682,14 +682,19 @@ The board never moves anything itself, because what a drop means is the app's.
 draws the column's deny state before it lands. `onMove({ item, key, from, to,
 before, index, via })` answers the drop: true or nothing keeps it, false puts it
 back, and a promise holds the card where it was dropped, faded, while the app asks
-for whatever it needs, a link or a reason in a `Modal` say. Update `items` before
-the promise resolves to true and the card stays; resolve false and it goes back.
+for whatever it needs, a link or a reason in a `Modal` say; resolve false and it
+goes back. After a yes, sync or async, the board keeps drawing the card where it
+landed until the app's `items` show the move, so a state update that lands a render
+later never shows the card snapping back and jumping. It checks keys and columns
+rather than the array, so an `items` rebuilt every render is fine. A yes the app
+never acts on leaves the card where it was dropped.
 `moveBoardItem(items, move, getKey, getColumn, setColumn)` is the sum most apps do
 in `onMove`. `reorder={false}` is for columns the app sorts: a drop goes last and
 the sort places it. `locked` stops every pick-up.
 
 The keyboard way exists because the task board never had one and Binder sent
-keyboard users to the drawer to change a status. A card is focusable; Space picks
+keyboard users to the drawer to change a status. A card is one Tab stop, whatever
+the app draws in it, since anything focusable inside leaves the tab order; Space picks
 it up, the arrows carry it between columns and up and down one, Space or Enter puts
 it down through the same `onMove`, and Escape or tabbing away puts it back. Each
 step is said in a live region, so a screen reader hears where the card is and

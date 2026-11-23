@@ -127,9 +127,41 @@ function Sorted() {
 
 export const SortedColumns: Story = { name: 'Sorted columns, no reorder', render: () => <Sorted /> };
 
-/* The app draws its own card. The board still owns the drag and the keys. */
-export const CustomCard: Story = {
-  name: 'Own card, locked',
+/* The app draws its own card, here with a link in it. The board still owns
+   the drag and the keys, and the card is one Tab stop: the link leaves the tab
+   order, and Enter on the card opens it. */
+function OwnCard() {
+  const [items, setItems] = useState(START);
+  const [opened, setOpened] = useState('');
+  return (
+    <>
+      <BoardView
+        aria-label="Chores, own cards"
+        columns={COLUMNS.map((c) => ({ ...c, description: undefined }))}
+        items={items}
+        getKey={(c) => c.id}
+        getColumn={(c) => c.stage}
+        getTitle={(c) => c.title}
+        onOpen={(c) => setOpened(c.title)}
+        onMove={(m) => { setItems((prev) => moveBoardItem(prev, m, (c) => c.id, (c) => c.stage, setStage)); }}
+        renderCard={(c) => (
+          <Card
+            accent="var(--tenon-chart-3)"
+            title={c.title}
+            tags={<Tag chart={3}>{c.area}</Tag>}
+            meta={<a href={`#${c.id}`}>Details</a>}
+          />
+        )}
+      />
+      <p className="tenon-body-sm">{opened ? `Opened: ${opened}` : 'Tab to a card and press Enter to open it.'}</p>
+    </>
+  );
+}
+
+export const CustomCard: Story = { name: 'Own card, one Tab stop each', render: () => <OwnCard /> };
+
+export const Locked: Story = {
+  name: 'Locked',
   render: () => (
     <BoardView
       aria-label="Chores, read only"
@@ -138,10 +170,9 @@ export const CustomCard: Story = {
       items={START}
       getKey={(c) => c.id}
       getColumn={(c) => c.stage}
+      getTitle={(c) => c.title}
+      getMeta={(c) => c.area}
       onMove={() => false}
-      renderCard={(c) => (
-        <Card accent="var(--tenon-chart-3)" title={c.title} tags={<Tag chart={3}>{c.area}</Tag>} />
-      )}
     />
   ),
 };

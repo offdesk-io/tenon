@@ -7,6 +7,8 @@ import type { ColumnDropState, ColumnTone } from '../Column/Column';
 import { DropLine } from '../Reorder/DropLine';
 import { afterPicture, claim, startDrag } from '../Reorder/reorderCore';
 import { ViewStatusPill, plainText } from '../ViewStatus/ViewStatus';
+import { columnKeys, holdStands, trackNode } from './boardState';
+import type { BoardHold } from './boardState';
 import type { ViewStatus } from '../ViewStatus/ViewStatus';
 import './BoardView.css';
 
@@ -30,11 +32,17 @@ import './BoardView.css';
    answers the drop itself: true or nothing keeps it, false puts it back, and a
    promise holds the card where it was dropped, faded, until the app has asked
    whatever it needed to ask. The board never moves an item itself. It draws
-   the app's `items`, plus the one card it is holding for an answer.
+   the app's `items`, plus the cards it is holding: one waiting for an answer,
+   or one the app has said yes to and not yet moved in its items, which a
+   state update that lands a render later would otherwise show snapping back
+   and then jumping. A hold lets go once the items show the move.
 
    Space picks a focused card up, the arrows carry it between columns and up
    and down one, Space or Enter puts it down through the same `onMove`, and
-   Escape puts it back. A live region says each step aloud. */
+   Escape puts it back. A live region says each step aloud. Each card is one
+   stop for Tab: the wrapper takes focus, and anything focusable the app drew
+   inside it is taken out of the tab order, since Enter opens the card and the
+   keys move it. */
 
 export interface BoardColumnConfig {
   key: string;
@@ -110,7 +118,6 @@ export interface BoardViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 
 }
 
 type Place = { to: string; index: number };
-type Pending = Place & { settled: boolean; via: BoardMove<unknown>['via'] };
 type Held = Place & { key: string; from: string };
 type Over = { column: string; index: number; allowed: boolean };
 
@@ -166,6 +173,9 @@ function indexAt(body: HTMLElement, y: number, skip: string): number {
   return n;
 }
 
+const FOCUSABLE =
+  'a[href], button, input, select, textarea, summary, iframe, [contenteditable=""], [contenteditable="true"], [tabindex]';
+
 const isPromise = (v: unknown): v is Promise<boolean | void> =>
   !!v && typeof (v as Promise<unknown>).then === 'function';
 
@@ -176,7 +186,7 @@ export function BoardView<T>({
   const hintId = useId();
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOverState] = useState<Over | null>(null);
-  const [pending, setPending] = useState<Map<string, Pending>>(() => new Map());
+  const [holdState, setHolds] = useState<Map<string, BoardHold>>(() => new Map());
   const [held, setHeld] = useState<Held | null>(null);
   const [said, setSaid] = useState('');
 
@@ -184,19 +194,24 @@ export function BoardView<T>({
      behind `dragging` is held back a tick on purpose. */
   const drag = useRef<{ key: string; from: string } | null>(null);
   const overRef = useRef<Over | null>(null);
-  const latest = useRef({ items, getKey, getColumn });
-  latest.current = { items, getKey, getColumn };
   const nodes = useRef(new Map<string, HTMLElement>());
   /* A card moved into another column is a new element there, so focus is put
      back on it by key after the render that moved it. */
   const refocus = useRef<string | null>(null);
 
+  /* Holds the items have caught up with are dropped here, as the render
+     reads them, and cleared from state by the effect below. */
+  const stale: string[] = [];
+  const pending = new Map<string, BoardHold>();
+  holdState.forEach((h, key) => {
+    if (holdStands(key, h, items, getKey, getColumn)) pending.set(key, h);
+    else stale.push(key);
+  });
+  const waiting = (key: string) => pending.get(key)?.settled === false;
   const holds = new Map<string, Place>(pending);
   if (held) holds.set(held.key, held);
   const placed = layout(columns, items, getKey, getColumn, holds);
   const byKey = new Map(items.map((i) => [getKey(i), i]));
-  const columnOf = new Map<string, string>();
-  placed.forEach((list, col) => list.forEach((i) => columnOf.set(getKey(i), col)));
 
   const nameOf = (key: string) => {
     const item = byKey.get(key);
@@ -210,16 +225,28 @@ export function BoardView<T>({
     return !!item && (!canDrop || to === from || canDrop(item, to, from));
   };
 
-  /* An accepted move keeps its card held where it was dropped until the app's
-     items say the same, which they do on the render the app updates them. */
+  /* Checked again rather than deleted by key, so a hold made for the same card
+     since this render is not swept out with the old one. */
+  const staleKey = stale.join('\u0000');
   useEffect(() => {
-    setPending((prev) => {
-      if (![...prev.values()].some((p) => p.settled)) return prev;
-      return new Map([...prev].filter(([, p]) => !p.settled));
+    if (!staleKey) return;
+    setHolds((prev) => {
+      const next = [...prev].filter(([k, h]) => holdStands(k, h, items, getKey, getColumn));
+      return next.length === prev.size ? prev : new Map(next);
     });
-  }, [items]);
+  }, [staleKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* After every render, since a card's content can change without the card
+     being remounted. First, one tab stop per card: whatever the app drew
+     inside a focusable wrapper leaves the tab order. Then focus goes back to a
+     card a key just moved, which is a new element if it changed column. */
   useLayoutEffect(() => {
+    nodes.current.forEach((el) => {
+      if (el.tabIndex !== 0) return;
+      el.querySelectorAll<HTMLElement>(FOCUSABLE).forEach((inner) => {
+        if (inner.getAttribute('tabindex') !== '-1') inner.setAttribute('tabindex', '-1');
+      });
+    });
     const key = refocus.current;
     if (!key) return;
     const el = nodes.current.get(key);
@@ -265,21 +292,24 @@ export function BoardView<T>({
       setSaid(`${nameOf(key)} stayed in ${labelOf(from)}.`);
       return;
     }
+    /* What the app's items said before the move, which is what a hold waits
+       to see change. Read from the items, not from where the card was drawn,
+       since a card can be drawn where an earlier hold put it. */
+    const was = getColumn(item);
+    const hold: BoardHold = { to, index: at, settled: !isPromise(answer), via, was, order: columnKeys(items, was, getKey, getColumn) };
+    setHolds((prev) => new Map(prev).set(key, hold));
+    if (via === 'keyboard') refocus.current = key;
     if (!isPromise(answer)) {
-      if (via === 'keyboard') refocus.current = key;
       setSaid(`${nameOf(key)} moved to ${labelOf(to)}.`);
       return;
     }
-    setPending((prev) => new Map(prev).set(key, { to, index: at, settled: false, via }));
-    if (via === 'keyboard') refocus.current = key;
     setSaid(`${nameOf(key)} dropped on ${labelOf(to)}, waiting.`);
     const done = (ok: boolean) => {
-      const { items: nowItems, getKey: k, getColumn: c } = latest.current;
-      const there = nowItems.some((i) => k(i) === key && c(i) === to);
-      setPending((prev) => {
+      setHolds((prev) => {
+        if (prev.get(key) !== hold) return prev; // moved again since
         const next = new Map(prev);
-        if (!ok || there) next.delete(key);
-        else next.set(key, { to, index: at, settled: true, via });
+        if (ok) next.set(key, { ...hold, settled: true });
+        else next.delete(key);
         return next;
       });
       if (via === 'keyboard') refocus.current = key;
@@ -337,7 +367,7 @@ export function BoardView<T>({
     if (!item) return;
     if (!held || held.key !== key) {
       if (ev.key === 'Enter' && onOpen) { ev.preventDefault(); onOpen(item); return; }
-      if (ev.key !== ' ' || locked || pending.has(key)) return;
+      if (ev.key !== ' ' || locked || waiting(key)) return;
       ev.preventDefault();
       const index = (placed.get(col) ?? []).findIndex((i) => getKey(i) === key);
       setHeld({ key, from: col, to: col, index });
@@ -443,13 +473,13 @@ export function BoardView<T>({
             n += 1;
           }
           const ctx: BoardCardContext = {
-            column: col.key, dragging: key === dragging, pending: pending.has(key), held: held?.key === key,
+            column: col.key, dragging: key === dragging, pending: waiting(key), held: held?.key === key,
           };
           const canPick = !locked && !ctx.pending;
           body.push(
             <div
               key={key}
-              ref={(el) => { if (el) nodes.current.set(key, el); }}
+              ref={trackNode(nodes.current, key)}
               className={cx(
                 'tenon-board__item',
                 canPick && 'tenon-board__item--draggable',
