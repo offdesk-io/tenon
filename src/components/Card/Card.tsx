@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { CSSProperties, ReactNode, HTMLAttributes, ElementType } from 'react';
 import { cx } from '../../utils';
 import './Card.css';
@@ -40,6 +41,27 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | '
   /** Outlined in the accent, for a card picked out for an action that is
    *  about to happen to it, such as a bulk move. */
   selected?: boolean;
+  /** Dims the card and strikes the title through, for a thing that is done.
+   *  The card stays full strength while hovered or focused, so it can still be
+   *  read and undone. */
+  done?: boolean;
+  /** Draws a tick box before the title that shows `done` and calls this when
+   *  ticked or unticked. */
+  onDoneChange?: (done: boolean) => void;
+  /** The tick box's name, read with the card's title. 'Done' unless set. */
+  doneLabel?: string;
+  /** Draws a quiet button at the end of the head, shown on hover or focus,
+   *  that takes the card off the list. What that means is the app's. */
+  onDismiss?: () => void;
+  /** The dismiss button's words: 'Dismiss' unless set, 'Not this week' say. */
+  dismissLabel?: ReactNode;
+  /** Draws the card as its title alone, faint and with no tick box, for one
+   *  dismissed and left in place. With `onRestore` its button reads Restore
+   *  rather than Dismiss. */
+  dismissed?: boolean;
+  onRestore?: () => void;
+  /** The restore button's words: 'Restore' unless set. */
+  restoreLabel?: ReactNode;
   /** 'article' unless a caller needs the card to be something else. */
   as?: ElementType;
   /** The title's element. A div by default, because a card in a list of cards
@@ -62,6 +84,8 @@ function row(className: string, value: CardSlot) {
 export function Card({
   title, eyebrow, eyebrowEnd, lead, action, tags, meta, summary, body, footer,
   accent, elevation = 'flat', draggable, dragging, interactive, selected,
+  done, onDoneChange, doneLabel = 'Done', onDismiss, dismissLabel = 'Dismiss',
+  dismissed, onRestore, restoreLabel = 'Restore',
   as: Tag = 'article', titleAs: Title = 'div', className, style, children, ...rest
 }: CardProps) {
   /* React types `style` as CSSProperties and a custom property is not one,
@@ -70,6 +94,35 @@ export function Card({
   const withAccent = accent
     ? ({ ['--tenon-card-accent' as string]: accent, ...style } as CSSProperties)
     : style;
+
+  /* The two buttons sit inside a card that may be clickable or draggable as a
+     whole, so a click on one stops there rather than also opening the card. */
+  const quiet = dismissed && onRestore ? (
+    <button
+      type="button"
+      className="tenon-card__restore"
+      onClick={(ev) => { ev.stopPropagation(); onRestore(); }}
+    >
+      {restoreLabel}
+    </button>
+  ) : !dismissed && onDismiss ? (
+    <button
+      type="button"
+      className="tenon-card__dismiss"
+      onClick={(ev) => { ev.stopPropagation(); onDismiss(); }}
+    >
+      {dismissLabel}
+    </button>
+  ) : null;
+
+  const head = (titleId?: string) => (
+    <>
+      {lead ? <span className="tenon-card__lead">{lead}</span> : null}
+      {title ? <Title className="tenon-card__title" id={titleId}>{title}</Title> : null}
+      {action ? <span className="tenon-card__action">{action}</span> : null}
+      {quiet}
+    </>
+  );
 
   return (
     <Tag
@@ -81,13 +134,15 @@ export function Card({
         dragging && 'tenon-card--dragging',
         interactive && 'tenon-card--interactive',
         selected && 'tenon-card--selected',
+        done && 'tenon-card--done',
+        dismissed && 'tenon-card--dismissed',
         className,
       )}
       style={withAccent}
       draggable={draggable}
       {...rest}
     >
-      {(eyebrow || eyebrowEnd) && (
+      {!dismissed && (eyebrow || eyebrowEnd) && (
         <div className="tenon-card__eyebrow">
           {eyebrow && typeof eyebrow === 'object' && '__html' in eyebrow
             ? <span dangerouslySetInnerHTML={eyebrow as { __html: string }} />
@@ -95,19 +150,51 @@ export function Card({
           {eyebrowEnd ? <span className="tenon-card__eyebrow-end">{eyebrowEnd}</span> : null}
         </div>
       )}
-      {(lead || title || action) && (
-        <div className="tenon-card__head">
-          {lead ? <span className="tenon-card__lead">{lead}</span> : null}
-          {title ? <Title className="tenon-card__title">{title}</Title> : null}
-          {action ? <span className="tenon-card__action">{action}</span> : null}
-        </div>
+      {onDoneChange && !dismissed ? (
+        <TickedHead done={!!done} onDoneChange={onDoneChange} label={doneLabel} hasTitle={!!title}>
+          {(titleId) => head(titleId)}
+        </TickedHead>
+      ) : (lead || title || action || quiet) && (
+        <div className="tenon-card__head">{head()}</div>
       )}
-      {row('tenon-card__summary', summary)}
-      {row('tenon-card__tags', tags)}
-      {row('tenon-card__meta', meta)}
-      {body ? <div className="tenon-card__body">{body}</div> : null}
-      {row('tenon-card__footer', footer)}
-      {children}
+      {!dismissed && (
+        <>
+          {row('tenon-card__summary', summary)}
+          {row('tenon-card__tags', tags)}
+          {row('tenon-card__meta', meta)}
+          {body ? <div className="tenon-card__body">{body}</div> : null}
+          {row('tenon-card__footer', footer)}
+          {children}
+        </>
+      )}
     </Tag>
+  );
+}
+
+/* The head with a tick box at its start. Its own component so the id that
+   ties the box to the title is only made for a card that has one: Card itself
+   calls no hook, as it did not before, which keeps it renderable by a server
+   or a test that has a second copy of React in reach. */
+function TickedHead({ done, onDoneChange, label, hasTitle, children }: {
+  done: boolean;
+  onDoneChange: (done: boolean) => void;
+  label: string;
+  hasTitle: boolean;
+  children: (titleId: string) => ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <div className="tenon-card__head">
+      <input
+        type="checkbox"
+        className="tenon-card__tick"
+        checked={done}
+        aria-label={label}
+        aria-describedby={hasTitle ? titleId : undefined}
+        onClick={(ev) => ev.stopPropagation()}
+        onChange={(ev) => onDoneChange(ev.target.checked)}
+      />
+      {children(titleId)}
+    </div>
   );
 }

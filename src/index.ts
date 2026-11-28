@@ -26,6 +26,9 @@ export type { ColumnFilterProps, ColumnFilterOption } from './components/Column/
 export { Stat } from './components/Stat/Stat';
 export type { StatProps, StatTone, StatSize } from './components/Stat/Stat';
 
+export { Progress } from './components/Progress/Progress';
+export type { ProgressProps, ProgressTone } from './components/Progress/Progress';
+
 export { Field } from './components/Field/Field';
 export type { FieldProps } from './components/Field/Field';
 

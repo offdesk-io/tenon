@@ -295,6 +295,75 @@ describe('ColumnSort and ColumnFilter', async () => {
   });
 });
 
+describe('Card extras', async () => {
+  const { Card } = await import('../dist/tenon-react.js');
+  const card = (props) => renderToStaticMarkup(h(Card, { title: 'Book the van', meta: 'Garden', ...props }));
+
+  it('leaves a card\'s markup as it was when none is set', () => {
+    assert.equal(card(), '<article class="tenon-card tenon-card--flat"><div class="tenon-card__head"><div class="tenon-card__title">Book the van</div></div><div class="tenon-card__meta">Garden</div></article>');
+  });
+
+  it('draws a tick box before the title, named Done and described by the title', () => {
+    const html = card({ onDoneChange: () => {} });
+    const box = html.match(/<input type="checkbox" class="tenon-card__tick"[^>]*\/>/)?.[0];
+    assert.ok(box, 'a checkbox');
+    assert.match(box, /aria-label="Done"/);
+    assert.doesNotMatch(box, /checked/);
+    const id = box.match(/aria-describedby="([^"]+)"/)[1];
+    assert.match(html, new RegExp(`<div class="tenon-card__title" id="${id}">Book the van</div>`));
+    assert.ok(html.indexOf('tenon-card__tick') < html.indexOf('tenon-card__title'), 'tick before title');
+  });
+
+  it('dims a done card and ticks its box', () => {
+    const html = card({ done: true, onDoneChange: () => {} });
+    assert.match(html, /^<article class="tenon-card tenon-card--flat tenon-card--done">/);
+    assert.match(html.match(/<input type="checkbox" class="tenon-card__tick"[^>]*\/>/)?.[0] ?? '', /checked=""/);
+    assert.match(css, /\.tenon-card--done \.tenon-card__title\s*\{[^}]*line-through/);
+  });
+
+  it('draws Dismiss at the end of the head, in its own words when given', () => {
+    assert.match(card({ onDismiss: () => {}, action: 'x' }), /<span class="tenon-card__action">x<\/span><button type="button" class="tenon-card__dismiss">Dismiss<\/button><\/div>/);
+    assert.match(card({ onDismiss: () => {}, dismissLabel: 'Not this week' }), />Not this week<\/button>/);
+  });
+
+  it('draws a dismissed card as its head alone, with Restore in place of Dismiss', () => {
+    const html = card({ dismissed: true, onDismiss: () => {}, onRestore: () => {}, onDoneChange: () => {}, summary: 'gone', eyebrow: 'e' });
+    assert.match(html, /tenon-card--dismissed/);
+    assert.match(html, /<button type="button" class="tenon-card__restore">Restore<\/button>/);
+    assert.doesNotMatch(html, /tenon-card__dismiss|tenon-card__tick|tenon-card__meta|tenon-card__summary|tenon-card__eyebrow/);
+  });
+});
+
+describe('Progress', async () => {
+  const { Progress } = await import('../dist/tenon-react.js');
+  const bar = (props) => renderToStaticMarkup(h(Progress, { value: 3, max: 5, ...props }));
+
+  it('writes 3/5 before a bar filled to 60%, named by the words', () => {
+    const html = bar();
+    const id = html.match(/<span id="([^"]+)" class="tenon-progress__label">3\/5<\/span>/)?.[1];
+    assert.ok(id, 'the label');
+    assert.match(html, new RegExp(`role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3" aria-valuetext="3 of 5" aria-labelledby="${id}"`));
+    assert.match(html, /<span class="tenon-progress__fill" style="width:60%"><\/span>/);
+  });
+
+  it('takes its own words, or none with an aria-label', () => {
+    assert.match(bar({ label: '3/5 steps' }), />3\/5 steps<\/span>/);
+    const alone = bar({ label: null, 'aria-label': 'Steps' });
+    assert.doesNotMatch(alone, /tenon-progress__label|aria-labelledby/);
+    assert.match(alone, /aria-label="Steps"/);
+  });
+
+  it('keeps the fill between empty and full', () => {
+    assert.match(bar({ value: 9 }), /width:100%/);
+    assert.match(bar({ value: 0, max: 0 }), /width:0%/);
+  });
+
+  it('fills green by default and in the accent on request', () => {
+    assert.match(bar(), /^<div class="tenon-progress">/);
+    assert.match(bar({ tone: 'accent' }), /^<div class="tenon-progress tenon-progress--accent">/);
+  });
+});
+
 describe('CalendarView', async () => {
   const { CalendarView, monthWeeks } = await import('../dist/tenon-react.js');
   const items = [

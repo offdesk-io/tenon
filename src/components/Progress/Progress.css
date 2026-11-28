@@ -1,0 +1,28 @@
+/* The task board's .prog: the count, then a thin bar taking the rest of the
+   line. Quiet, because it sits on a card under the title and is read in
+   passing. No margin of its own; whatever holds it spaces it, as a card's
+   body slot does. */
+
+.tenon-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--tenon-dimension-075);
+  font-family: var(--tenon-text-label-family);
+  font-size: var(--tenon-text-label-size);
+  line-height: var(--tenon-text-label-line-height);
+  color: var(--tenon-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tenon-progress__label { flex: none; white-space: nowrap; }
+
+.tenon-progress__bar {
+  flex: 1;
+  min-width: var(--tenon-dimension-400);
+  height: var(--tenon-dimension-037);
+  border-radius: var(--tenon-radius-full);
+  background: var(--tenon-stroke-subtle);
+  overflow: hidden;
+}
+.tenon-progress__fill { display: block; height: 100%; background: var(--tenon-background-success); }
+.tenon-progress--accent .tenon-progress__fill { background: var(--tenon-background-accent); }

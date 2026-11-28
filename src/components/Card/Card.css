@@ -151,3 +151,80 @@
   font-size: var(--tenon-text-label-size);
   color: var(--tenon-text-faint);
 }
+
+/* ---- done, dismissed, and the controls for them ----
+
+   For a card on a reference list, the task board's Overview: a tick box to
+   mark it done, and a quiet button that takes it off the list. */
+
+/* Done, and left in the list to be seen as done. Dimmed rather than hidden,
+   and back to full strength under the pointer or the focus, so it can still
+   be read and unticked. */
+.tenon-card--done { opacity: 0.42; transition: opacity 120ms ease; }
+.tenon-card--done:hover, .tenon-card--done:focus-within { opacity: 1; }
+.tenon-card--done .tenon-card__title { text-decoration: line-through; }
+
+/* Dismissed and left in place: the head alone, off its panel, with the title
+   faint. Not dimmed as a whole, so the Restore button keeps its strength. */
+.tenon-card--dismissed { background: transparent; box-shadow: none; }
+.tenon-card--dismissed::before { display: none; }
+.tenon-card--dismissed .tenon-card__title { color: var(--tenon-text-faint); }
+
+.tenon-card__tick {
+  appearance: none;
+  flex: none;
+  align-self: flex-start;
+  display: grid;
+  place-content: center;
+  box-sizing: border-box;
+  width: var(--tenon-dimension-200);
+  height: var(--tenon-dimension-200);
+  margin: var(--tenon-dimension-012) 0 0;
+  border: 1px solid var(--tenon-stroke-default);
+  border-radius: var(--tenon-radius-sm);
+  background: var(--tenon-background-default);
+  cursor: pointer;
+}
+.tenon-card__tick:hover { border-color: var(--tenon-text-faint); }
+.tenon-card__tick:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 1px; }
+.tenon-card__tick:checked { border-color: var(--tenon-text-success); }
+.tenon-card__tick:checked::before {
+  content: '\2713';
+  color: var(--tenon-text-success);
+  font-size: var(--tenon-text-label-size);
+  font-weight: var(--tenon-text-heading-6-weight);
+  line-height: 1;
+}
+
+/* Dismiss is the task board's refdrop: hidden until the card is hovered or
+   it has the focus, since a reference list of cards each shouting Dismiss
+   reads as a list of things to throw away. A touch screen never hovers, so
+   there it is always drawn. Restore is always drawn, and bordered, since it
+   is the one thing to do with a dismissed card. */
+.tenon-card__dismiss, .tenon-card__restore {
+  flex: none;
+  align-self: flex-start;
+  margin-left: auto;
+  border: 1px solid transparent;
+  border-radius: var(--tenon-radius-default);
+  background: transparent;
+  padding: var(--tenon-dimension-025) var(--tenon-dimension-075);
+  font-family: var(--tenon-text-label-family);
+  font-size: var(--tenon-text-label-size);
+  font-weight: var(--tenon-text-heading-6-weight);
+  line-height: var(--tenon-text-label-line-height);
+  color: var(--tenon-text-faint);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tenon-card__action + .tenon-card__dismiss, .tenon-card__action + .tenon-card__restore { margin-left: 0; }
+.tenon-card__dismiss { opacity: 0; transition: opacity 120ms ease; }
+.tenon-card:hover .tenon-card__dismiss, .tenon-card__dismiss:focus-visible { opacity: 1; }
+@media (hover: none) { .tenon-card__dismiss { opacity: 1; } }
+.tenon-card__dismiss:hover {
+  color: var(--tenon-text-warning);
+  border-color: color-mix(in srgb, var(--tenon-text-warning) 45%, transparent);
+}
+.tenon-card__restore { border-color: var(--tenon-stroke-default); }
+.tenon-card__restore:hover { color: var(--tenon-text-default); border-color: var(--tenon-text-faint); background: var(--tenon-background-default); }
+.tenon-card__dismiss:focus-visible, .tenon-card__restore:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 1px; }

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Badge, Card, Tag } from '../src';
+import { useState } from 'react';
+import { Badge, Card, Progress, Tag } from '../src';
 
 const meta = {
   title: 'Components/Card',
@@ -54,7 +55,63 @@ export const RaisedAndInteractive: Story = {
     tabIndex: 0,
     title: 'Raised and interactive',
     summary: 'Hover it, then tab to it.',
-    body: <div className="sb-bar"><span style={{ width: '62%' }} /></div>,
-    footer: '5 of 8 steps',
+    body: <Progress value={5} max={8} label="5/8 steps" />,
   },
 };
+
+function Ticking() {
+  const [done, setDone] = useState(false);
+  return (
+    <div style={{ display: 'grid', gap: 8, maxWidth: 320 }}>
+      <Card
+        accent="var(--tenon-chart-4)"
+        title="Book the van"
+        meta="Garden · this week"
+        done={done}
+        onDoneChange={setDone}
+      />
+      <Card
+        accent="var(--tenon-chart-2)"
+        title="Already done, dimmed until hovered"
+        meta="Shed"
+        done
+        onDoneChange={() => {}}
+      />
+    </div>
+  );
+}
+
+export const TickAndDone: Story = { name: 'Tick box and done', render: () => <Ticking /> };
+
+/* A reference list, as the task board's Overview draws one: a tick, a quiet
+   Dismiss that shows on hover, and a dismissed card left in place with
+   Restore. Made-up chores. */
+function Dismissing() {
+  const [gone, setGone] = useState<Record<string, boolean>>({ c: true });
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const cards = [
+    { id: 'a', title: 'Oil the gate hinges', meta: 'Yard · quick win' },
+    { id: 'b', title: 'Sort the seed tins', meta: 'Shed · quick win', label: 'Not this week' },
+    { id: 'c', title: 'Sweep the porch', meta: 'Yard · quick win' },
+  ];
+  return (
+    <div style={{ display: 'grid', gap: 8, maxWidth: 340 }}>
+      {cards.map((c) => (
+        <Card
+          key={c.id}
+          accent="var(--tenon-chart-6)"
+          title={c.title}
+          meta={c.meta}
+          done={done[c.id]}
+          onDoneChange={(v) => setDone((d) => ({ ...d, [c.id]: v }))}
+          onDismiss={() => setGone((g) => ({ ...g, [c.id]: true }))}
+          dismissLabel={c.label}
+          dismissed={gone[c.id]}
+          onRestore={() => setGone((g) => ({ ...g, [c.id]: false }))}
+        />
+      ))}
+    </div>
+  );
+}
+
+export const DismissAndRestore: Story = { name: 'Dismiss and restore', render: () => <Dismissing /> };

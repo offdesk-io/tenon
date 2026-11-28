@@ -257,11 +257,11 @@ rows it prints, in light and dark.
 
 ## Components
 
-Thirty-three: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, then `Modal`, `Textarea`,
+Thirty-four: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, then `Modal`, `Textarea`,
 `Input`, `Select`, `Spinner`, `Pill`, `Alert`, `Switch` and `SegmentedControl`, then `ToggleGroup`, `ToggleChip`, `StepSlider`, `TagChip`, `Calendar` with its `DateButton`, and `Dropdown` (the task board's bucket tabs, filter chip, Impact slider, task tags, date pickers and Delegate to field), then `Window`, `Markdown`,
 `EditableText` and `Disclosure`, then `DragHandle` and `DropLine`, which come with the
-`useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`. `LinkButton` is `Button`'s anchor form and is not counted
-separately. Over them sit the page-level views, counted apart because each is a
+`useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`, then `Progress`. `LinkButton` is `Button`'s anchor form and is not counted
+separately, and nor are `ColumnEmpty`, `ColumnAdd`, `ColumnSort` and `ColumnFilter`, which are parts of a `Column`. Over them sit the page-level views, counted apart because each is a
 whole screen built from the components rather than one more of them: `BoardView`,
 `CalendarView`, `ListView` and `TableView`, with `Sparkline` as the one small chart
 `TableView` needed. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
@@ -354,6 +354,26 @@ end of the eyebrow row, where the plan card puts how far the agent got.
 `titleAs` sets the title's element, a div by default, because a card in a list
 of cards is usually not a section of the document — pass a heading where it
 is. Nothing is styled off it; the page outline is what cares.
+
+Five more are for a card on a reference list, the task board's Overview, where a card
+is a pointer to a task rather than the task. `onDoneChange` draws a tick box before the
+title, a native checkbox named `doneLabel` ('Done') and described by the title, and
+`done` dims the card and strikes the title through, back to full strength under the
+pointer or the focus so it can still be read and unticked. `onDismiss` draws a quiet
+button at the end of the head, hidden until the card is hovered or the button has the
+focus, and always drawn on a touch screen; `dismissLabel` changes its words, to the
+task board's "Not this week" say. `dismissed` draws the card as its head alone, off its
+panel with the title faint and no tick box, for an app that leaves a dismissed card in place, and with
+`onRestore` its button reads Restore. The task board itself hides dismissed cards and
+writes one "Show them again" line under the section, which is prose and stays the
+app's. A click on the tick or either button stops there, so it never also opens a
+clickable card. Left unset, none of them changes a card's markup.
+
+`Progress` is the task board's steps line, a count and a thin bar after it, made its own
+component so any card's `body`, or anything else, can draw one: `value` and `max`, a
+`label` that defaults to "3/5" and takes "3/5 steps" or `null` for the bar alone, and a
+`tone`, green by default, or the accent. The bar is the progressbar, with its value
+and "3 of 5" as its text, named by the label or by an `aria-label` when there is none.
 
 A `Card` with `interactive` and a control inside it needs the control to call
 `stopPropagation`, or the card's own click fires too. The task board's plan card
