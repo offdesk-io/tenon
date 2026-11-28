@@ -206,6 +206,36 @@ describe('BoardView', async () => {
     assert.match(css, /\.tenon-board\s*\{[^}]*display:\s*flex/);
     assert.match(css, /--tenon-board-column-width/);
   });
+
+  /* The narrow rule, read out of the built CSS: every 767px block that names
+     the board. The build writes max-width: 767px as width<=767px. */
+  const narrow = [...css.matchAll(/@media\s*\((?:max-width:\s*|width\s*<=\s*)767px\)\s*\{((?:[^{}]*\{[^}]*\})*[^{}]*)\}/g)]
+    .map((m) => m[1]).filter((b) => b.includes('tenon-board')).join('\n');
+
+  it('scrolls sideways and snaps below 768px rather than stacking', () => {
+    assert.ok(narrow, 'a 767px block for the board');
+    assert.doesNotMatch(narrow, /flex-direction:\s*column/);
+    assert.match(narrow, /\.tenon-board\s*\{[^}]*scroll-snap-type:\s*x mandatory/);
+    assert.match(narrow, /\.tenon-board\s*>\s*\.tenon-column\s*\{[^}]*scroll-snap-align:\s*start/);
+  });
+
+  it('draws no strip of names without columnTabs', () => {
+    assert.doesNotMatch(render(), /tenon-board__tabs|tenon-board-frame/);
+  });
+
+  it('draws a name per column above the board with columnTabs, the first lit', () => {
+    const html = render({ columnTabs: true });
+    assert.match(html, /^<div class="tenon-board-frame"><div class="tenon-board__tabs" role="group" aria-label="Columns">/);
+    const tabs = [...html.matchAll(/<button type="button" class="tenon-board__tab"([^>]*)>([^<]*)<\/button>/g)];
+    assert.deepEqual(tabs.map((m) => m[2]), ['To do', 'Doing', 'Done']);
+    assert.deepEqual(tabs.map((m) => /aria-current="true"/.test(m[1])), [true, false, false]);
+    assert.ok(html.indexOf('tenon-board__tabs') < html.indexOf('class="tenon-board"'), 'strip before the board');
+  });
+
+  it('hides the strip above 768px and shows it below', () => {
+    assert.match(css, /\.tenon-board__tabs\s*\{\s*display:\s*none/);
+    assert.match(narrow, /\.tenon-board__tabs\s*\{[^}]*display:\s*flex/);
+  });
 });
 
 describe('CalendarView', async () => {

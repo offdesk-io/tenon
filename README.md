@@ -718,11 +718,20 @@ interface BoardViewProps<T> {
   reorder?: boolean;   // default true
   locked?: boolean;
   columnTitleAs?: ElementType;   // default h2
+  columnTabs?: boolean;   // the strip of names below 768px
 }
 ```
 
 Columns are 288px, Binder's 18rem, side by side and scrolling sideways; set
-`--tenon-board-column-width` on the board for wider cards. Below 768px they stack.
+`--tenon-board-column-width` on the board for wider cards. Below 768px they stay side
+by side, each the board's width less 32px so the edge of the next one shows, and the
+board snaps to a column as it scrolls, as the task board does on a phone. They used to
+stack there, which put the sixth column of a board six screens down and turned every
+board in Storybook's narrow canvas into a list. `columnTabs` adds the task board's strip
+of column names above the board, drawn below 768px only, with the column on screen lit
+(`aria-current`) and each name scrolling the board to its column. It wraps the board in
+a `div.tenon-board-frame`, and the strip is sticky at `top: 0`, so an app with its own bar
+pinned above sets a `top` on `.tenon-board__tabs`.
 
 **`CalendarView` is month grids with the app's items on their days**, the posts
 dashboard's calendar on tokens. `getDate` gives `YYYY-MM-DD`, or a date and time as

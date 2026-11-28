@@ -295,7 +295,7 @@ function ee(e) {
 	} catch {}
 	return null;
 }
-function te({ open: e, onClose: t, title: n, subtitle: r, headEnd: i, footer: s, size: l = "md", layout: u = "stack", resizable: d = !1, resizeKey: h, closeButton: v = !0, bare: y = !1, initialFocus: b = "box", onSubmit: x, className: S, children: C }) {
+function M({ open: e, onClose: t, title: n, subtitle: r, headEnd: i, footer: s, size: l = "md", layout: u = "stack", resizable: d = !1, resizeKey: h, closeButton: v = !0, bare: y = !1, initialFocus: b = "box", onSubmit: x, className: S, children: C }) {
 	let w = c(null), T = o(), E = c(t);
 	E.current = t;
 	let D = c(x);
@@ -393,7 +393,7 @@ function te({ open: e, onClose: t, title: n, subtitle: r, headEnd: i, footer: s,
 		})]
 	}), document.body) : null;
 }
-function M({ aside: e = !1, className: t, children: n }) {
+function te({ aside: e = !1, className: t, children: n }) {
 	return /* @__PURE__ */ f("div", {
 		className: g("tenon-modal__pane", e && "tenon-modal__pane--aside", t),
 		children: n
@@ -401,7 +401,7 @@ function M({ aside: e = !1, className: t, children: n }) {
 }
 //#endregion
 //#region src/components/Textarea/Textarea.tsx
-var N = n(function({ autoGrow: e = !1, invalid: t, className: n, onChange: i, value: a, rows: o = 1, ...l }, u) {
+var ne = n(function({ autoGrow: e = !1, invalid: t, className: n, onChange: i, value: a, rows: o = 1, ...l }, u) {
 	let d = c(null), p = r(() => {
 		let t = d.current;
 		t && e && (t.style.height = "auto", t.style.height = `${t.scrollHeight + (t.offsetHeight - t.clientHeight)}px`);
@@ -419,7 +419,7 @@ var N = n(function({ autoGrow: e = !1, invalid: t, className: n, onChange: i, va
 		},
 		...l
 	});
-}), P = n(function({ type: e = "text", invalid: t, size: n = "md", className: r, ...i }, a) {
+}), re = n(function({ type: e = "text", invalid: t, size: n = "md", className: r, ...i }, a) {
 	return /* @__PURE__ */ f("input", {
 		ref: a,
 		type: e,
@@ -427,7 +427,7 @@ var N = n(function({ autoGrow: e = !1, invalid: t, className: n, onChange: i, va
 		className: g("tenon-input", n === "sm" && "tenon-input--sm", t && "tenon-input--invalid", r),
 		...i
 	});
-}), ne = [
+}), N = [
 	"·",
 	"✢",
 	"✳",
@@ -438,27 +438,27 @@ var N = n(function({ autoGrow: e = !1, invalid: t, className: n, onChange: i, va
 	"∗",
 	"✳",
 	"✢"
-], F = 110, I = {
+], ie = 110, ae = {
 	sm: 20,
 	md: 20,
 	lg: 64
 };
-function L() {
+function P() {
 	return typeof matchMedia == "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-function R(e) {
+function F(e) {
 	let t = e.trim().match(/^#([0-9a-f]{6})$/i);
 	if (!t) return null;
 	let n = parseInt(t[1], 16);
 	return (.2126 * (n >> 16 & 255) + .7152 * (n >> 8 & 255) + .0722 * (n & 255)) / 255;
 }
-function z(e, t) {
+function I(e, t) {
 	let [n, r] = l({ theme: "auto" });
 	return a(() => {
 		let n = e.current;
 		if (!t || !n || typeof getComputedStyle != "function") return;
 		let i = () => {
-			let e = getComputedStyle(n), t = R(e.getPropertyValue("--tenon-background-default")), i = t === null ? "auto" : t < .5 ? "dark" : "light", a = t === null ? void 0 : e.color;
+			let e = getComputedStyle(n), t = F(e.getPropertyValue("--tenon-background-default")), i = t === null ? "auto" : t < .5 ? "dark" : "light", a = t === null ? void 0 : e.color;
 			r((e) => e.color === a && e.theme === i ? e : {
 				color: a,
 				theme: i
@@ -477,11 +477,11 @@ function z(e, t) {
 		};
 	}, [e, t]), n;
 }
-function B({ size: e = "md", label: t = "Working", variant: n = "orb", state: r = "solving", className: i, ...o }) {
-	let s = c(null), u = z(s, n === "orb"), [d, m] = l(0);
+function L({ size: e = "md", label: t = "Working", variant: n = "orb", state: r = "solving", className: i, ...o }) {
+	let s = c(null), u = I(s, n === "orb"), [d, m] = l(0);
 	return a(() => {
-		if (n !== "glyph" || L()) return;
-		let e = setInterval(() => m((e) => (e + 1) % ne.length), F);
+		if (n !== "glyph" || P()) return;
+		let e = setInterval(() => m((e) => (e + 1) % N.length), ie);
 		return () => clearInterval(e);
 	}, [n]), /* @__PURE__ */ p("span", {
 		ref: s,
@@ -491,10 +491,10 @@ function B({ size: e = "md", label: t = "Working", variant: n = "orb", state: r 
 		...o,
 		children: [n === "glyph" && /* @__PURE__ */ f("span", {
 			"aria-hidden": "true",
-			children: ne[d]
+			children: N[d]
 		}), n === "orb" && /* @__PURE__ */ f(h, {
 			state: r,
-			size: I[e],
+			size: ae[e],
 			theme: u.theme,
 			color: u.color,
 			className: "tenon-spinner__orb",
@@ -508,7 +508,7 @@ function B({ size: e = "md", label: t = "Working", variant: n = "orb", state: r 
 }
 //#endregion
 //#region src/components/Pill/Pill.tsx
-function V({ tone: e = "neutral", dot: t = !1, caps: n = !1, className: r, children: i, ...a }) {
+function R({ tone: e = "neutral", dot: t = !1, caps: n = !1, className: r, children: i, ...a }) {
 	return /* @__PURE__ */ p("span", {
 		className: g("tenon-pill", `tenon-pill--${e}`, n && "tenon-pill--caps", r),
 		...a,
@@ -520,16 +520,16 @@ function V({ tone: e = "neutral", dot: t = !1, caps: n = !1, className: r, child
 }
 //#endregion
 //#region src/components/Alert/Alert.tsx
-var re = {
+var z = {
 	neutral: "status",
 	info: "status",
 	success: "status",
 	warning: "alert",
 	error: "alert"
 };
-function ie({ tone: e = "neutral", title: t, actions: n, className: r, children: i, ...a }) {
+function B({ tone: e = "neutral", title: t, actions: n, className: r, children: i, ...a }) {
 	return /* @__PURE__ */ p("div", {
-		role: re[e],
+		role: z[e],
 		className: g("tenon-alert", `tenon-alert--${e}`, r),
 		...a,
 		children: [
@@ -550,7 +550,7 @@ function ie({ tone: e = "neutral", title: t, actions: n, className: r, children:
 }
 //#endregion
 //#region src/components/Switch/Switch.tsx
-var H = n(function({ checked: e, onChange: t, className: n, onClick: r, type: i = "button", ...a }, o) {
+var oe = n(function({ checked: e, onChange: t, className: n, onClick: r, type: i = "button", ...a }, o) {
 	return /* @__PURE__ */ f("button", {
 		ref: o,
 		type: i,
@@ -565,7 +565,7 @@ var H = n(function({ checked: e, onChange: t, className: n, onClick: r, type: i 
 });
 //#endregion
 //#region src/components/SegmentedControl/SegmentedControl.tsx
-function U({ options: e, value: t, onChange: n, className: r, ...i }) {
+function V({ options: e, value: t, onChange: n, className: r, ...i }) {
 	let a = c(null), o = (t, r) => {
 		let i = t.key === "ArrowRight" || t.key === "ArrowDown" ? 1 : t.key === "ArrowLeft" || t.key === "ArrowUp" ? -1 : 0;
 		if (i) {
@@ -603,7 +603,7 @@ function U({ options: e, value: t, onChange: n, className: r, ...i }) {
 }
 //#endregion
 //#region src/components/ToggleGroup/ToggleGroup.tsx
-function W({ options: e, value: t, onToggle: n, className: r, ...i }) {
+function H({ options: e, value: t, onToggle: n, className: r, ...i }) {
 	return /* @__PURE__ */ f("div", {
 		role: "group",
 		className: g("tenon-toggle-group", r),
@@ -636,7 +636,7 @@ function W({ options: e, value: t, onToggle: n, className: r, ...i }) {
 }
 //#endregion
 //#region src/components/ToggleChip/ToggleChip.tsx
-function G({ pressed: e, className: t, type: n = "button", ...r }) {
+function se({ pressed: e, className: t, type: n = "button", ...r }) {
 	return /* @__PURE__ */ f("button", {
 		type: n,
 		"aria-pressed": e,
@@ -646,8 +646,8 @@ function G({ pressed: e, className: t, type: n = "button", ...r }) {
 }
 //#endregion
 //#region src/components/StepSlider/StepSlider.tsx
-var K = (e, t) => t < 2 ? "50%" : e === 0 ? "var(--step-inset)" : e === t - 1 ? "calc(100% - var(--step-inset))" : `${e / (t - 1) * 100}%`, q = (e, t) => t < 2 ? "50%" : `${e / (t - 1) * 100}%`;
-function J({ steps: e, value: t, onChange: n, disabled: r = !1, selectOnNarrow: i = !1, className: a, ...o }) {
+var U = (e, t) => t < 2 ? "50%" : e === 0 ? "var(--step-inset)" : e === t - 1 ? "calc(100% - var(--step-inset))" : `${e / (t - 1) * 100}%`, W = (e, t) => t < 2 ? "50%" : `${e / (t - 1) * 100}%`;
+function G({ steps: e, value: t, onChange: n, disabled: r = !1, selectOnNarrow: i = !1, className: a, ...o }) {
 	let s = e.length, u = e.findIndex((e) => e.value === t), d = u < 0 ? 0 : u, [m, h] = l(null), _ = c(null), v = (e) => {
 		_.current = e, h(e);
 	}, y = m ?? d, b = c(null), x = c(null), S = o["aria-label"], C = e[y]?.colour, w = C ? { "--step-color": C } : void 0, T = (t) => {
@@ -689,18 +689,18 @@ function J({ steps: e, value: t, onChange: n, disabled: r = !1, selectOnNarrow: 
 					className: "tenon-step-slider__fill",
 					style: {
 						...w,
-						width: y === 0 ? "0%" : `calc(${K(y, s)} + var(--step-cap))`
+						width: y === 0 ? "0%" : `calc(${U(y, s)} + var(--step-cap))`
 					}
 				}),
 				e.map((e, t) => /* @__PURE__ */ f("span", {
 					className: "tenon-step-slider__tick",
-					style: { left: q(t, s) }
+					style: { left: W(t, s) }
 				}, e.value)),
 				/* @__PURE__ */ f("div", {
 					className: "tenon-step-slider__handle",
 					style: {
 						...w,
-						left: K(y, s)
+						left: U(y, s)
 					}
 				})
 			]
@@ -710,7 +710,7 @@ function J({ steps: e, value: t, onChange: n, disabled: r = !1, selectOnNarrow: 
 				"data-i": t,
 				className: g("tenon-step-slider__stop", t === y && "tenon-step-slider__stop--on"),
 				style: {
-					left: q(t, s),
+					left: W(t, s),
 					maxWidth: `${(100 / s).toFixed(3)}%`
 				},
 				onClick: r ? void 0 : () => T(t),
@@ -737,7 +737,7 @@ function J({ steps: e, value: t, onChange: n, disabled: r = !1, selectOnNarrow: 
 }
 //#endregion
 //#region src/components/TagChip/TagChip.tsx
-function ae({ label: e, value: t = "", tone: n = "neutral", readOnly: r = !1, onCommit: i, className: o }) {
+function K({ label: e, value: t = "", tone: n = "neutral", readOnly: r = !1, onCommit: i, className: o }) {
 	let [s, u] = l(!1), d = c(null), m = c(!1);
 	a(() => {
 		s && (d.current?.focus(), d.current?.select());
@@ -777,7 +777,7 @@ function ae({ label: e, value: t = "", tone: n = "neutral", readOnly: r = !1, on
 		]
 	});
 }
-function oe({ onAdd: e, onRefuse: t, className: n }) {
+function q({ onAdd: e, onRefuse: t, className: n }) {
 	let [r, i] = l(!1), o = c(null), s = c(null), u = c(!1);
 	a(() => {
 		r && o.current?.focus();
@@ -842,7 +842,7 @@ function oe({ onAdd: e, onRefuse: t, className: n }) {
 }
 //#endregion
 //#region src/components/Calendar/Calendar.tsx
-var se = [
+var J = [
 	"Mon",
 	"Tue",
 	"Wed",
@@ -906,7 +906,7 @@ function le({ value: e, onChange: t, today: n, bare: r = !1, className: i, ...a 
 			/* @__PURE__ */ p("div", {
 				className: "tenon-calendar__grid",
 				children: [
-					se.map((e) => /* @__PURE__ */ f("span", {
+					J.map((e) => /* @__PURE__ */ f("span", {
 						className: "tenon-calendar__weekday",
 						title: e,
 						children: e[0]
@@ -1284,7 +1284,7 @@ function Q(e) {
 	return t.current = e, t;
 }
 function Le({ open: e, onClose: t, title: n, subtitle: i, headEnd: u, footer: d, rect: h, onRectLive: v, onRectChange: y, growFrom: b, zIndex: x, active: S = !0, peeked: C = !1, onFocus: w, closeButton: T = !0, bare: E = !1, minWidth: D = 420, maxWidth: O = 800, minHeight: k = 320, className: A, children: j, ...ee }) {
-	let te = c(null), M = o(), [N, P] = l(null), [ne, F] = l(!1), [I, L] = l(!1), [R, z] = l(!1), B = c(null), V = Q(t), re = Q(v), ie = Q(y), H = Q(w), U = Q(S), W = Q(b), G = Q(I), K = c({
+	let M = c(null), te = o(), [ne, re] = l(null), [N, ie] = l(!1), [ae, P] = l(!1), [F, I] = l(!1), L = c(null), R = Q(t), z = Q(v), B = Q(y), oe = Q(w), V = Q(S), H = Q(b), se = Q(ae), U = c({
 		title: n,
 		subtitle: i,
 		headEnd: u,
@@ -1295,7 +1295,7 @@ function Le({ open: e, onClose: t, title: n, subtitle: i, headEnd: u, footer: d,
 		className: A,
 		rest: ee
 	});
-	e && (K.current = {
+	e && (U.current = {
 		title: n,
 		subtitle: i,
 		headEnd: u,
@@ -1306,18 +1306,18 @@ function Le({ open: e, onClose: t, title: n, subtitle: i, headEnd: u, footer: d,
 		className: A,
 		rest: ee
 	});
-	let q = K.current, J = c({
+	let W = U.current, G = c({
 		minWidth: D,
 		maxWidth: O,
 		minHeight: k
 	});
-	J.current = {
+	G.current = {
 		minWidth: D,
 		maxWidth: O,
 		minHeight: k
 	};
-	let ae = r((e) => {
-		let t = J.current, n = Math.max(t.minWidth, Math.min(t.maxWidth, e.width)), r = Math.max(t.minHeight, e.height);
+	let K = r((e) => {
+		let t = G.current, n = Math.max(t.minWidth, Math.min(t.maxWidth, e.width)), r = Math.max(t.minHeight, e.height);
 		return {
 			width: n,
 			height: Math.min(r, window.innerHeight - je),
@@ -1326,10 +1326,10 @@ function Le({ open: e, onClose: t, title: n, subtitle: i, headEnd: u, footer: d,
 		};
 	}, []);
 	if (a(() => {
-		G.current || P(null);
-	}, [h]), e && !B.current) {
+		se.current || re(null);
+	}, [h]), e && !L.current) {
 		let e = Math.min(O, window.innerWidth - 48), t = Math.min(680, window.innerHeight - 48 - 40);
-		B.current = {
+		L.current = {
 			x: Math.round((window.innerWidth - e) / 2),
 			y: Math.round((window.innerHeight - t) / 2) + 12,
 			width: e,
@@ -1338,13 +1338,13 @@ function Le({ open: e, onClose: t, title: n, subtitle: i, headEnd: u, footer: d,
 	}
 	a(() => {
 		if (!e) {
-			F(!1);
+			ie(!1);
 			return;
 		}
-		let t = requestAnimationFrame(() => F(!0));
+		let t = requestAnimationFrame(() => ie(!0));
 		return () => cancelAnimationFrame(t);
 	}, [e]), s(() => {
-		let t = te.current, n = W.current;
+		let t = M.current, n = H.current;
 		if (!e || !t || !n || Ie()) return;
 		let r = t.getBoundingClientRect();
 		r.width && r.height && t.animate([{
@@ -1359,12 +1359,12 @@ function Le({ open: e, onClose: t, title: n, subtitle: i, headEnd: u, footer: d,
 			fill: "both"
 		});
 	}, [e]);
-	let [oe, se] = l(e);
-	e !== oe && (se(e), z(!e && !!W.current && !Ie())), s(() => {
-		let e = te.current, t = W.current;
-		if (!R || !e || !t) return;
+	let [q, J] = l(e);
+	e !== q && (J(e), I(!e && !!H.current && !Ie())), s(() => {
+		let e = M.current, t = H.current;
+		if (!F || !e || !t) return;
 		let n = e.getBoundingClientRect(), r = !1, i = () => {
-			r || (r = !0, z(!1));
+			r || (r = !0, I(!1));
 		}, a = e.animate([{
 			transform: "translate(0,0) scale(1,1)",
 			opacity: 1
@@ -1379,19 +1379,19 @@ function Le({ open: e, onClose: t, title: n, subtitle: i, headEnd: u, footer: d,
 		a.onfinish = i, a.oncancel = i;
 		let o = setTimeout(i, 410);
 		return () => clearTimeout(o);
-	}, [R]), a(() => {
-		!e && !R && (B.current = null);
-	}, [e, R]), a(() => {
+	}, [F]), a(() => {
+		!e && !F && (L.current = null);
+	}, [e, F]), a(() => {
 		if (!e) return;
 		let t = (e) => {
-			e.key === "Escape" && U.current && (e.target?.closest?.("[data-tenon-editing]") || (e.stopPropagation(), V.current()));
+			e.key === "Escape" && V.current && (e.target?.closest?.("[data-tenon-editing]") || (e.stopPropagation(), R.current()));
 		};
 		return window.addEventListener("keydown", t, !0), () => window.removeEventListener("keydown", t, !0);
 	}, [e]), a(() => {
-		let t = te.current;
+		let t = M.current;
 		e && t && !t.contains(document.activeElement) && t.focus({ preventScroll: !0 });
 	}, [e]);
-	let Y = N ?? q.rect ?? B.current ?? {
+	let Y = ne ?? W.rect ?? L.current ?? {
 		x: 0,
 		y: 0,
 		width: D,
@@ -1403,10 +1403,10 @@ function Le({ open: e, onClose: t, title: n, subtitle: i, headEnd: u, footer: d,
 			y: t.clientY,
 			rect: { ...X.current }
 		};
-		L(!0);
-		let r = n.rect, i = J.current, a = (t) => {
+		P(!0);
+		let r = n.rect, i = G.current, a = (t) => {
 			let a = t.clientX - n.x, o = t.clientY - n.y, s = n.rect, c;
-			if (e === "move") c = ae({
+			if (e === "move") c = K({
 				x: s.x + a,
 				y: s.y + o,
 				width: s.width,
@@ -1421,32 +1421,32 @@ function Le({ open: e, onClose: t, title: n, subtitle: i, headEnd: u, footer: d,
 					let e = Math.max(i.minHeight, s.height - o);
 					c.y = s.y + (s.height - e), c.height = e;
 				}
-				c = ae(c);
+				c = K(c);
 			}
-			r = c, P(c), re.current?.(c);
+			r = c, re(c), z.current?.(c);
 		}, o = () => {
-			window.removeEventListener("pointermove", a), window.removeEventListener("pointerup", o), r !== n.rect && ie.current?.(r), requestAnimationFrame(() => L(!1));
+			window.removeEventListener("pointermove", a), window.removeEventListener("pointerup", o), r !== n.rect && B.current?.(r), requestAnimationFrame(() => P(!1));
 		};
 		window.addEventListener("pointermove", a), window.addEventListener("pointerup", o);
 	};
-	return !e && !R ? null : m(/* @__PURE__ */ f("div", {
+	return !e && !F ? null : m(/* @__PURE__ */ f("div", {
 		className: "tenon-window-layer",
 		style: { zIndex: x },
 		children: /* @__PURE__ */ p("div", {
-			ref: te,
+			ref: M,
 			role: "dialog",
-			"aria-labelledby": M,
+			"aria-labelledby": te,
 			tabIndex: -1,
-			className: g("tenon-window", C && "tenon-window--peeked", q.className),
+			className: g("tenon-window", C && "tenon-window--peeked", W.className),
 			style: {
 				left: Y.x,
 				top: Y.y,
 				width: Y.width,
 				height: Y.height,
-				transition: I || !ne ? "none" : Pe
+				transition: ae || !N ? "none" : Pe
 			},
-			onPointerDownCapture: () => H.current?.(),
-			...q.rest,
+			onPointerDownCapture: () => oe.current?.(),
+			...W.rest,
 			children: [
 				/* @__PURE__ */ p("div", {
 					className: "tenon-modal__head tenon-window__head",
@@ -1457,32 +1457,32 @@ function Le({ open: e, onClose: t, title: n, subtitle: i, headEnd: u, footer: d,
 						/* @__PURE__ */ p("div", {
 							className: "tenon-modal__titles",
 							children: [/* @__PURE__ */ f("h2", {
-								id: M,
+								id: te,
 								className: "tenon-modal__title",
-								children: q.title
-							}), q.subtitle && /* @__PURE__ */ f("div", {
+								children: W.title
+							}), W.subtitle && /* @__PURE__ */ f("div", {
 								className: "tenon-modal__subtitle",
-								children: q.subtitle
+								children: W.subtitle
 							})]
 						}),
-						q.headEnd,
+						W.headEnd,
 						T && /* @__PURE__ */ f(_, {
 							variant: "ghost",
 							size: "sm",
 							iconOnly: !0,
 							"aria-label": "Close",
-							onClick: () => V.current(),
+							onClick: () => R.current(),
 							children: "×"
 						})
 					]
 				}),
 				/* @__PURE__ */ f("div", {
-					className: g("tenon-modal__body", q.bare && "tenon-modal__body--bare"),
-					children: q.children
+					className: g("tenon-modal__body", W.bare && "tenon-modal__body--bare"),
+					children: W.children
 				}),
-				q.footer && /* @__PURE__ */ f("div", {
-					className: g("tenon-modal__footer", q.bare && "tenon-modal__footer--bare"),
-					children: q.footer
+				W.footer && /* @__PURE__ */ f("div", {
+					className: g("tenon-modal__footer", W.bare && "tenon-modal__footer--bare"),
+					children: W.footer
 				}),
 				Fe.map((e) => /* @__PURE__ */ f("div", {
 					className: g("tenon-window__grip", `tenon-window__grip--${e}`),
@@ -1913,7 +1913,7 @@ function lt({ className: e, ...t }) {
 //#endregion
 //#region src/components/ViewStatus/ViewStatus.tsx
 function ut({ status: e }) {
-	return e == null || e === "" ? null : typeof e == "string" ? /* @__PURE__ */ f(V, { children: e }) : /* @__PURE__ */ f(V, {
+	return e == null || e === "" ? null : typeof e == "string" ? /* @__PURE__ */ f(R, { children: e }) : /* @__PURE__ */ f(R, {
 		tone: e.tone,
 		children: e.label
 	});
@@ -1976,51 +1976,51 @@ function _t(e, t, n) {
 	}), r;
 }
 var vt = "a[href], button, input, select, textarea, summary, iframe, [contenteditable=\"\"], [contenteditable=\"true\"], [tabindex]", yt = "a[href], button, [role=\"button\"], [role=\"link\"]", bt = (e) => !!e && typeof e.then == "function";
-function xt({ columns: e, items: t, getKey: n, getColumn: r, onMove: i, canDrop: u, renderCard: m, getTitle: h, getMeta: _, getStatus: v, onOpen: y, reorder: x = !0, locked: S = !1, columnTitleAs: T = "h2", className: E, ...D }) {
-	let O = o(), [k, A] = l(null), [j, ee] = l(null), [te, M] = l(() => /* @__PURE__ */ new Map()), [N, P] = l(null), [ne, F] = l(""), I = c(null), L = c(null), R = c(/* @__PURE__ */ new Map()), z = c(null), B = [], V = /* @__PURE__ */ new Map();
-	te.forEach((e, i) => {
-		pt(i, e, t, n, r) ? V.set(i, e) : B.push(i);
+function xt({ columns: e, items: t, getKey: n, getColumn: r, onMove: i, canDrop: u, renderCard: m, getTitle: h, getMeta: _, getStatus: v, onOpen: y, reorder: x = !0, locked: S = !1, columnTitleAs: T = "h2", columnTabs: E = !1, className: D, onScroll: O, ...k }) {
+	let A = o(), j = c(null), ee = c(null), [M, te] = l(0), [ne, re] = l(null), [N, ie] = l(null), [ae, P] = l(() => /* @__PURE__ */ new Map()), [F, I] = l(null), [L, R] = l(""), z = c(null), B = c(null), oe = c(/* @__PURE__ */ new Map()), V = c(null), H = [], se = /* @__PURE__ */ new Map();
+	ae.forEach((e, i) => {
+		pt(i, e, t, n, r) ? se.set(i, e) : H.push(i);
 	});
-	let re = (e) => V.get(e)?.settled === !1, ie = new Map(V);
-	N && ie.set(N.key, N);
-	let H = ht(e, t, n, r, ie), U = new Map(t.map((e) => [n(e), e])), W = (e) => {
-		let t = U.get(e);
+	let U = (e) => se.get(e)?.settled === !1, W = new Map(se);
+	F && W.set(F.key, F);
+	let G = ht(e, t, n, r, W), K = new Map(t.map((e) => [n(e), e])), q = (e) => {
+		let t = K.get(e);
 		return t && h ? dt(h(t), e) : e;
-	}, G = (t) => dt(e.find((e) => e.key === t)?.label, t), K = (e, t) => (H.get(e) ?? []).filter((e) => n(e) !== t), q = (e, t, n) => {
-		let r = U.get(e);
+	}, J = (t) => dt(e.find((e) => e.key === t)?.label, t), Y = (e, t) => (G.get(e) ?? []).filter((e) => n(e) !== t), X = (e, t, n) => {
+		let r = K.get(e);
 		return !!r && (!u || n === t || u(r, n, t));
-	}, J = B.join("\0");
+	}, ce = H.join("\0");
 	a(() => {
-		J && M((e) => {
+		ce && P((e) => {
 			let i = [...e].filter(([e, i]) => pt(e, i, t, n, r));
 			return i.length === e.size ? e : new Map(i);
 		});
-	}, [J]);
-	let ae = !S || !!y, oe = [...H].map(([e, t]) => `${e}:${t.map(n).join(",")}`).join("|");
+	}, [ce]);
+	let le = !S || !!y, ue = [...G].map(([e, t]) => `${e}:${t.map(n).join(",")}`).join("|");
 	a(() => {
-		ae && R.current.forEach((e) => {
+		le && oe.current.forEach((e) => {
 			let t = e.firstElementChild;
 			t instanceof HTMLElement && t.matches(vt) && t.getAttribute("tabindex") !== "-1" && t.setAttribute("tabindex", "-1");
 		});
-	}, [oe, ae]), s(() => {
-		let e = z.current;
+	}, [ue, le]), s(() => {
+		let e = V.current;
 		if (!e) return;
-		let t = R.current.get(e.key);
+		let t = oe.current.get(e.key);
 		if (!t || !t.isConnected) return;
 		let n = e.inner == null ? t : t.querySelectorAll(vt)[e.inner] ?? t;
-		document.activeElement !== n && n.focus(), z.current = null;
+		document.activeElement !== n && n.focus(), V.current = null;
 	});
-	let se = (e) => {
-		let t = L.current;
-		t === e || t && e && t.column === e.column && t.index === e.index && t.allowed === e.allowed || (L.current = e, ee(e));
-	}, Y = () => {
-		I.current = null, L.current = null, A(null), ee(null);
-	}, X = (e, a, o, s, c) => {
-		let l = U.get(e);
+	let de = (e) => {
+		let t = B.current;
+		t === e || t && e && t.column === e.column && t.index === e.index && t.allowed === e.allowed || (B.current = e, ie(e));
+	}, fe = () => {
+		z.current = null, B.current = null, re(null), ie(null);
+	}, pe = (e, a, o, s, c) => {
+		let l = K.get(e);
 		if (!l) return;
-		let u = K(o, e), d = Math.max(0, Math.min(s, u.length)), f = (H.get(a) ?? []).findIndex((t) => n(t) === e);
+		let u = Y(o, e), d = Math.max(0, Math.min(s, u.length)), f = (G.get(a) ?? []).findIndex((t) => n(t) === e);
 		if (o === a && d === f) {
-			c === "keyboard" && F(`${W(e)} stayed in ${G(a)}.`);
+			c === "keyboard" && R(`${q(e)} stayed in ${J(a)}.`);
 			return;
 		}
 		let p = u[d] ? n(u[d]) : null, m;
@@ -2038,7 +2038,7 @@ function xt({ columns: e, items: t, getKey: n, getColumn: r, onMove: i, canDrop:
 			m = !1;
 		}
 		if (m === !1) {
-			c === "keyboard" && (z.current = { key: e }), F(`${W(e)} stayed in ${G(a)}.`);
+			c === "keyboard" && (V.current = { key: e }), R(`${q(e)} stayed in ${J(a)}.`);
 			return;
 		}
 		let h = r(l), g = {
@@ -2049,169 +2049,195 @@ function xt({ columns: e, items: t, getKey: n, getColumn: r, onMove: i, canDrop:
 			was: h,
 			order: ft(t, h, n, r)
 		};
-		if (M((t) => new Map(t).set(e, g)), c === "keyboard" && (z.current = { key: e }), !bt(m)) {
-			F(`${W(e)} moved to ${G(o)}.`);
+		if (P((t) => new Map(t).set(e, g)), c === "keyboard" && (V.current = { key: e }), !bt(m)) {
+			R(`${q(e)} moved to ${J(o)}.`);
 			return;
 		}
-		F(`${W(e)} dropped on ${G(o)}, waiting.`);
+		R(`${q(e)} dropped on ${J(o)}, waiting.`);
 		let _ = (t) => {
-			M((n) => {
+			P((n) => {
 				if (n.get(e) !== g) return n;
 				let r = new Map(n);
 				return t ? r.set(e, {
 					...g,
 					settled: !0
 				}) : r.delete(e), r;
-			}), c === "keyboard" && (z.current = { key: e }), F(t ? `${W(e)} moved to ${G(o)}.` : `${W(e)} went back to ${G(a)}.`);
+			}), c === "keyboard" && (V.current = { key: e }), R(t ? `${q(e)} moved to ${J(o)}.` : `${q(e)} went back to ${J(a)}.`);
 		};
 		m.then((e) => _(e !== !1), () => _(!1));
-	}, ce = (e, t) => ({
+	}, me = (e, t) => ({
 		draggable: !0,
 		onDragStart: (n) => {
-			n.stopPropagation(), tt(n, e, n.currentTarget), I.current = {
+			n.stopPropagation(), tt(n, e, n.currentTarget), z.current = {
 				key: e,
 				from: t
 			}, nt(() => {
-				I.current?.key === e && A(e);
+				z.current?.key === e && re(e);
 			});
 		},
-		onDragEnd: Y
-	}), le = (e) => ({
+		onDragEnd: fe
+	}), he = (e) => ({
 		onDragOver: (t) => {
-			let n = I.current;
+			let n = z.current;
 			if (!n) return;
 			$(t);
-			let r = q(n.key, n.from, e) && (x || e !== n.from);
+			let r = X(n.key, n.from, e) && (x || e !== n.from);
 			!r && t.dataTransfer && (t.dataTransfer.dropEffect = "none");
-			let i = r ? x ? _t(t.currentTarget, t.clientY, n.key) : K(e, n.key).length : -1;
-			se({
+			let i = r ? x ? _t(t.currentTarget, t.clientY, n.key) : Y(e, n.key).length : -1;
+			de({
 				column: e,
 				index: i,
 				allowed: r
 			});
 		},
 		onDragLeave: (t) => {
-			t.relatedTarget instanceof Node && t.currentTarget.contains(t.relatedTarget) || L.current?.column === e && se(null);
+			t.relatedTarget instanceof Node && t.currentTarget.contains(t.relatedTarget) || B.current?.column === e && de(null);
 		},
 		onDrop: (t) => {
-			let n = I.current;
+			let n = z.current;
 			if (!n) return;
 			$(t);
-			let r = L.current;
-			Y(), r && r.column === e && r.allowed && X(n.key, n.from, e, r.index, "drag");
+			let r = B.current;
+			fe(), r && r.column === e && r.allowed && pe(n.key, n.from, e, r.index, "drag");
 		}
-	}), ue = (e, t, n) => `${G(t)}, ${n + 1} of ${K(t, e).length + 1}`, de = (t, r, i) => {
+	}), Z = (e, t, n) => `${J(t)}, ${n + 1} of ${Y(t, e).length + 1}`, ge = (t, r, i) => {
 		if (t.target !== t.currentTarget) return;
-		let a = U.get(r);
+		let a = K.get(r);
 		if (!a) return;
-		if (!N || N.key !== r) {
+		if (!F || F.key !== r) {
 			if (t.key === "Enter") {
 				let e = t.currentTarget.firstElementChild;
 				y ? (t.preventDefault(), y(a)) : e instanceof HTMLElement && e.matches(yt) && (t.preventDefault(), e.click());
 				return;
 			}
-			if (t.key !== " " || S || re(r)) return;
+			if (t.key !== " " || S || U(r)) return;
 			t.preventDefault();
-			let e = (H.get(i) ?? []).findIndex((e) => n(e) === r);
-			P({
+			let e = (G.get(i) ?? []).findIndex((e) => n(e) === r);
+			I({
 				key: r,
 				from: i,
 				to: i,
 				index: e
-			}), F(`Picked up ${W(r)}. ${ue(r, i, e)}. Arrow keys move it, Space puts it down, Escape puts it back.`);
+			}), R(`Picked up ${q(r)}. ${Z(r, i, e)}. Arrow keys move it, Space puts it down, Escape puts it back.`);
 			return;
 		}
 		let o = e.map((e) => e.key), s = (e, t) => {
-			z.current = { key: r }, P({
-				...N,
+			V.current = { key: r }, I({
+				...F,
 				to: e,
 				index: t
 			});
-			let n = !q(r, N.from, e);
-			F(n ? `${G(e)} does not take ${W(r)}.` : ue(r, e, t));
+			let n = !X(r, F.from, e);
+			R(n ? `${J(e)} does not take ${q(r)}.` : Z(r, e, t));
 		};
 		switch (t.key) {
 			case "ArrowLeft":
 			case "ArrowRight": {
 				t.preventDefault();
-				let e = o[o.indexOf(N.to) + (t.key === "ArrowLeft" ? -1 : 1)];
+				let e = o[o.indexOf(F.to) + (t.key === "ArrowLeft" ? -1 : 1)];
 				if (!e) return;
-				let i = K(e, r).length, a = e === N.from && !x ? (H.get(N.from) ?? []).findIndex((e) => n(e) === r) : x ? Math.min(N.index, i) : i;
+				let i = Y(e, r).length, a = e === F.from && !x ? (G.get(F.from) ?? []).findIndex((e) => n(e) === r) : x ? Math.min(F.index, i) : i;
 				s(e, Math.max(0, a));
 				return;
 			}
 			case "ArrowUp":
 			case "ArrowDown": {
 				if (t.preventDefault(), !x) return;
-				let e = N.index + (t.key === "ArrowUp" ? -1 : 1);
-				if (e < 0 || e > K(N.to, r).length) return;
-				s(N.to, e);
+				let e = F.index + (t.key === "ArrowUp" ? -1 : 1);
+				if (e < 0 || e > Y(F.to, r).length) return;
+				s(F.to, e);
 				return;
 			}
 			case " ":
 			case "Enter": {
-				if (t.preventDefault(), !q(r, N.from, N.to)) {
-					F(`${G(N.to)} does not take ${W(r)}.`);
+				if (t.preventDefault(), !X(r, F.from, F.to)) {
+					R(`${J(F.to)} does not take ${q(r)}.`);
 					return;
 				}
-				let e = N;
-				if (P(null), z.current = { key: r }, e.to === e.from && !x) {
-					F(`${W(r)} stayed in ${G(e.from)}.`);
+				let e = F;
+				if (I(null), V.current = { key: r }, e.to === e.from && !x) {
+					R(`${q(r)} stayed in ${J(e.from)}.`);
 					return;
 				}
-				X(r, e.from, e.to, e.index, "keyboard");
+				pe(r, e.from, e.to, e.index, "keyboard");
 				return;
 			}
 			case "Escape":
-				t.preventDefault(), t.stopPropagation(), z.current = { key: r }, P(null), F(`${W(r)} put back in ${G(N.from)}.`);
+				t.preventDefault(), t.stopPropagation(), V.current = { key: r }, I(null), R(`${q(r)} put back in ${J(F.from)}.`);
 				return;
 		}
-	}, fe = (e, t) => {
-		if (e.target !== e.currentTarget || !N || N.key !== t || !e.relatedTarget) return;
+	}, _e = (e, t) => {
+		if (e.target !== e.currentTarget || !F || F.key !== t || !e.relatedTarget) return;
 		let n = e.relatedTarget;
-		e.currentTarget.contains(n) && (z.current = {
+		e.currentTarget.contains(n) && (V.current = {
 			key: t,
 			inner: [...e.currentTarget.querySelectorAll(vt)].indexOf(n)
-		}), P(null), F(`${W(t)} put back in ${G(N.from)}.`);
-	}, pe = (e) => /* @__PURE__ */ f(b, {
+		}), I(null), R(`${q(t)} put back in ${J(F.from)}.`);
+	}, ve = () => Array.from(j.current?.querySelectorAll(":scope > [data-board-column]") ?? []), ye = () => {
+		let e = j.current;
+		if (!e) return;
+		let t = e.getBoundingClientRect().left, n = 0, r = Infinity;
+		ve().forEach((e, i) => {
+			let a = Math.abs(e.getBoundingClientRect().left - t);
+			a < r && (r = a, n = i);
+		}), te(n);
+	}, be = (e) => {
+		let t = j.current, n = ve()[e];
+		if (!t || !n) return;
+		let r = typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		t.scrollTo({
+			left: t.scrollLeft + n.getBoundingClientRect().left - t.getBoundingClientRect().left,
+			behavior: r ? "auto" : "smooth"
+		}), te(e);
+	};
+	a(() => {
+		let e = ee.current, t = e?.children[M];
+		if (!e || !t) return;
+		let n = e.getBoundingClientRect(), r = t.getBoundingClientRect();
+		r.left < n.left ? e.scrollLeft -= n.left - r.left : r.right > n.right && (e.scrollLeft += r.right - n.right);
+	}, [M, E]);
+	let xe = (e) => /* @__PURE__ */ f(b, {
 		title: h ? h(e) : n(e),
 		meta: _?.(e),
 		footer: v ? /* @__PURE__ */ f(ut, { status: v(e) }) : void 0,
 		interactive: !!y,
 		onClick: y ? () => y(e) : void 0
-	});
-	return /* @__PURE__ */ p("div", {
-		className: g("tenon-board", E),
-		...D,
+	}), Se = /* @__PURE__ */ p("div", {
+		ref: j,
+		className: g("tenon-board", D),
+		onScroll: E ? (e) => {
+			ye(), O?.(e);
+		} : O,
+		...k,
 		children: [
 			e.map((e) => {
-				let t = H.get(e.key) ?? [], r = N?.to === e.key ? N : null, i;
-				j?.column === e.key && I.current ? i = j.allowed ? I.current.from === e.key ? void 0 : "accept" : I.current.from === e.key ? void 0 : "deny" : r && r.to !== r.from && (i = q(r.key, r.from, e.key) ? "accept" : "deny");
-				let a = I.current?.key ?? null, o = j?.column === e.key && j.allowed && x ? j.index : -1;
-				o >= 0 && I.current?.from === e.key && t.findIndex((e) => n(e) === a) === o && (o = -1);
+				let t = G.get(e.key) ?? [], r = F?.to === e.key ? F : null, i;
+				N?.column === e.key && z.current ? i = N.allowed ? z.current.from === e.key ? void 0 : "accept" : z.current.from === e.key ? void 0 : "deny" : r && r.to !== r.from && (i = X(r.key, r.from, e.key) ? "accept" : "deny");
+				let a = z.current?.key ?? null, o = N?.column === e.key && N.allowed && x ? N.index : -1;
+				o >= 0 && z.current?.from === e.key && t.findIndex((e) => n(e) === a) === o && (o = -1);
 				let s = [], c = 0;
 				for (let r of t) {
 					let t = n(r);
 					t !== a && (c === o && s.push(/* @__PURE__ */ f(lt, {}, "tenon-board-dropline")), c += 1);
 					let i = {
 						column: e.key,
-						dragging: t === k,
-						pending: re(t),
-						held: N?.key === t
+						dragging: t === ne,
+						pending: U(t),
+						held: F?.key === t
 					}, l = !S && !i.pending;
 					s.push(/* @__PURE__ */ f("div", {
-						ref: mt(R.current, t),
+						ref: mt(oe.current, t),
 						className: g("tenon-board__item", l && "tenon-board__item--draggable", i.pending && "tenon-board__item--pending", i.held && "tenon-board__item--held"),
 						"data-tenon-board-item": t,
 						"data-tenon-dragging": i.dragging ? "" : void 0,
 						role: "listitem",
 						tabIndex: S && !y ? void 0 : 0,
-						"aria-describedby": S ? void 0 : O,
+						"aria-describedby": S ? void 0 : A,
 						"aria-busy": i.pending || void 0,
-						onKeyDown: (n) => de(n, t, e.key),
-						onBlur: (e) => fe(e, t),
-						...l ? ce(t, e.key) : {},
-						children: m ? m(r, i) : pe(r)
+						onKeyDown: (n) => ge(n, t, e.key),
+						onBlur: (e) => _e(e, t),
+						...l ? me(t, e.key) : {},
+						children: m ? m(r, i) : xe(r)
 					}, t));
 				}
 				return o >= 0 && c === o && s.push(/* @__PURE__ */ f(lt, {}, "tenon-board-dropline")), /* @__PURE__ */ f(C, {
@@ -2228,13 +2254,13 @@ function xt({ columns: e, items: t, getKey: n, getColumn: r, onMove: i, canDrop:
 					"data-board-column": e.key,
 					bodyProps: {
 						role: t.length ? "list" : void 0,
-						...S ? {} : le(e.key)
+						...S ? {} : he(e.key)
 					},
 					children: t.length ? s : /* @__PURE__ */ p(d, { children: [o === 0 && /* @__PURE__ */ f(lt, {}, "tenon-board-dropline"), /* @__PURE__ */ f(w, { children: e.empty ?? "Nothing here" })] })
 				}, e.key);
 			}),
 			!S && /* @__PURE__ */ f("span", {
-				id: O,
+				id: A,
 				className: "tenon-board__hint",
 				hidden: !0,
 				children: "Space picks the card up. Arrow keys move it, Space puts it down, Escape puts it back."
@@ -2243,10 +2269,27 @@ function xt({ columns: e, items: t, getKey: n, getColumn: r, onMove: i, canDrop:
 				className: "tenon-board__live",
 				role: "status",
 				"aria-live": "polite",
-				children: ne
+				children: L
 			})
 		]
 	});
+	return E ? /* @__PURE__ */ p("div", {
+		className: "tenon-board-frame",
+		children: [/* @__PURE__ */ f("div", {
+			ref: ee,
+			className: "tenon-board__tabs",
+			role: "group",
+			"aria-label": "Columns",
+			children: e.map((e, t) => /* @__PURE__ */ f("button", {
+				type: "button",
+				className: "tenon-board__tab",
+				"aria-current": t === M ? "true" : void 0,
+				"data-board-tab": e.key,
+				onClick: () => be(t),
+				children: e.label
+			}, e.key))
+		}), Se]
+	}) : Se;
 }
 //#endregion
 //#region src/components/CalendarView/CalendarView.tsx
@@ -2644,4 +2687,4 @@ function Vt({ points: e, width: t = 150, height: n = 40, xMax: r, yMax: i, xScal
 	});
 }
 //#endregion
-export { ie as Alert, Ee as AppHeader, x as Badge, xt as BoardView, _ as Button, le as Calendar, Dt as CalendarView, b as Card, C as Column, w as ColumnEmpty, ue as DateButton, Ke as Disclosure, st as DragHandle, Ae as Drawer, lt as DropLine, de as Dropdown, Ge as EditableText, O as Field, P as Input, v as LinkButton, kt as ListView, We as Markdown, pe as Menu, te as Modal, M as ModalPane, V as Pill, U as SegmentedControl, D as Select, Vt as Sparkline, B as Spinner, T as Stat, J as StepSlider, H as Switch, Lt as TableView, S as Tag, ae as TagChip, oe as TagChipAdd, N as Textarea, Ce as Toaster, G as ToggleChip, W as ToggleGroup, Le as Window, it as applySavedOrder, ot as bindReorder, g as cx, ct as dragHandleHTML, Ot as groupItems, He as inlineNodes, Tt as monthWeeks, gt as moveBoardItem, rt as reorderKeys, Ft as sortItems, It as summarize, X as toIsoDate, be as toast, Oe as useDrawerTools, at as useReorder };
+export { B as Alert, Ee as AppHeader, x as Badge, xt as BoardView, _ as Button, le as Calendar, Dt as CalendarView, b as Card, C as Column, w as ColumnEmpty, ue as DateButton, Ke as Disclosure, st as DragHandle, Ae as Drawer, lt as DropLine, de as Dropdown, Ge as EditableText, O as Field, re as Input, v as LinkButton, kt as ListView, We as Markdown, pe as Menu, M as Modal, te as ModalPane, R as Pill, V as SegmentedControl, D as Select, Vt as Sparkline, L as Spinner, T as Stat, G as StepSlider, oe as Switch, Lt as TableView, S as Tag, K as TagChip, q as TagChipAdd, ne as Textarea, Ce as Toaster, se as ToggleChip, H as ToggleGroup, Le as Window, it as applySavedOrder, ot as bindReorder, g as cx, ct as dragHandleHTML, Ot as groupItems, He as inlineNodes, Tt as monthWeeks, gt as moveBoardItem, rt as reorderKeys, Ft as sortItems, It as summarize, X as toIsoDate, be as toast, Oe as useDrawerTools, at as useReorder };

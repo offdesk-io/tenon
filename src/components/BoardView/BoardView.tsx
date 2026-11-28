@@ -45,7 +45,13 @@ import './BoardView.css';
    out of the tab order is a card whose own root is focusable, a Card given a
    tabIndex or drawn as a link, because the wrapper already is that card and a
    second stop on it would say the same thing twice. Enter on the wrapper then
-   does what the root would have: onOpen, or the root's own click. */
+   does what the root would have: onOpen, or the root's own click.
+
+   Below 768px the columns still sit side by side, one to a screen with the
+   edge of the next showing, and the board snaps to a column as it scrolls.
+   `columnTabs` adds the task board's strip of column names above it, the
+   one on screen lit, so a phone says how many columns there are and which
+   one it is looking at. A name scrolls the board to its column. */
 
 export interface BoardColumnConfig {
   key: string;
@@ -118,6 +124,9 @@ export interface BoardViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 
   locked?: boolean;
   /** The column titles' element. h2 for a board that is the page's content. */
   columnTitleAs?: ElementType;
+  /** A strip of column names above the board, below 768px only, with the
+   *  column on screen lit. Wraps the board in a div.tenon-board-frame. */
+  columnTabs?: boolean;
 }
 
 type Place = { to: string; index: number };
@@ -186,9 +195,12 @@ const isPromise = (v: unknown): v is Promise<boolean | void> =>
 
 export function BoardView<T>({
   columns, items, getKey, getColumn, onMove, canDrop, renderCard, getTitle, getMeta, getStatus, onOpen,
-  reorder = true, locked = false, columnTitleAs = 'h2', className, ...rest
+  reorder = true, locked = false, columnTitleAs = 'h2', columnTabs = false, className, onScroll, ...rest
 }: BoardViewProps<T>) {
   const hintId = useId();
+  const boardRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(0);
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOverState] = useState<Over | null>(null);
   const [holdState, setHolds] = useState<Map<string, BoardHold>>(() => new Map());
@@ -462,6 +474,50 @@ export function BoardView<T>({
     setSaid(`${nameOf(key)} put back in ${labelOf(held.from)}.`);
   };
 
+  /* ---- the column strip ---- */
+
+  const columnEls = () =>
+    Array.from(boardRef.current?.querySelectorAll<HTMLElement>(':scope > [data-board-column]') ?? []);
+
+  /* The column on screen is the one whose left edge is nearest the board's,
+     which is where the snap puts it. */
+  const readScroll = () => {
+    const board = boardRef.current;
+    if (!board) return;
+    const left = board.getBoundingClientRect().left;
+    let best = 0;
+    let gap = Infinity;
+    columnEls().forEach((el, i) => {
+      const d = Math.abs(el.getBoundingClientRect().left - left);
+      if (d < gap) { gap = d; best = i; }
+    });
+    setOnScreen(best);
+  };
+
+  const showColumn = (i: number) => {
+    const board = boardRef.current;
+    const el = columnEls()[i];
+    if (!board || !el) return;
+    const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    board.scrollTo({
+      left: board.scrollLeft + el.getBoundingClientRect().left - board.getBoundingClientRect().left,
+      behavior: still ? 'auto' : 'smooth',
+    });
+    setOnScreen(i);
+  };
+
+  /* The lit name is kept in view in the strip, which scrolls on its own when
+     the names do not fit across the screen. */
+  useEffect(() => {
+    const strip = tabsRef.current;
+    const tab = strip?.children[onScreen] as HTMLElement | undefined;
+    if (!strip || !tab) return;
+    const s = strip.getBoundingClientRect();
+    const t = tab.getBoundingClientRect();
+    if (t.left < s.left) strip.scrollLeft -= s.left - t.left;
+    else if (t.right > s.right) strip.scrollLeft += t.right - s.right;
+  }, [onScreen, columnTabs]);
+
   const defaultCard = (item: T) => (
     <Card
       title={getTitle ? getTitle(item) : getKey(item)}
@@ -472,8 +528,13 @@ export function BoardView<T>({
     />
   );
 
-  return (
-    <div className={cx('tenon-board', className)} {...rest}>
+  const board = (
+    <div
+      ref={boardRef}
+      className={cx('tenon-board', className)}
+      onScroll={columnTabs ? (ev) => { readScroll(); onScroll?.(ev); } : onScroll}
+      {...rest}
+    >
       {columns.map((col) => {
         const list = placed.get(col.key) ?? [];
         const k = held?.to === col.key ? held : null;
@@ -561,6 +622,27 @@ export function BoardView<T>({
         </span>
       )}
       <div className="tenon-board__live" role="status" aria-live="polite">{said}</div>
+    </div>
+  );
+
+  if (!columnTabs) return board;
+  return (
+    <div className="tenon-board-frame">
+      <div ref={tabsRef} className="tenon-board__tabs" role="group" aria-label="Columns">
+        {columns.map((col, i) => (
+          <button
+            key={col.key}
+            type="button"
+            className="tenon-board__tab"
+            aria-current={i === onScreen ? 'true' : undefined}
+            data-board-tab={col.key}
+            onClick={() => showColumn(i)}
+          >
+            {col.label}
+          </button>
+        ))}
+      </div>
+      {board}
     </div>
   );
 }

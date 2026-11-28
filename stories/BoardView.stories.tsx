@@ -184,3 +184,45 @@ export const Locked: Story = {
     />
   ),
 };
+
+/* Six columns, more than fit, so the board scrolls sideways. Below 768px each
+   column is the screen less the edge of the next, the board snaps to a column,
+   and the strip above says which one is on screen; a name scrolls to its
+   column. Storybook's canvas is often under 768px already; narrow the window
+   if it is not. */
+const SIX: BoardColumnConfig[] = [
+  { key: 'inbox', label: 'Inbox' },
+  { key: 'ideas', label: 'Ideas' },
+  { key: 'next', label: 'Next' },
+  { key: 'doing', label: 'Doing' },
+  { key: 'review', label: 'Review' },
+  { key: 'done', label: 'Done', tone: 'success', empty: 'Nothing finished yet' },
+];
+
+const SPREAD: Chore[] = [
+  { id: 's1', title: 'Sweep the porch', stage: 'inbox', area: 'Yard' },
+  { id: 's2', title: 'Label the fuse box', stage: 'inbox', area: 'Shed' },
+  { id: 's3', title: 'Repaint the shed door', stage: 'ideas', area: 'Garden' },
+  { id: 's4', title: 'Fix the gate latch', stage: 'next', area: 'Yard' },
+  { id: 's5', title: 'Write the recycling rota', stage: 'doing', area: 'Garden' },
+  { id: 's6', title: 'Order new bulbs', stage: 'review', area: 'Shed' },
+];
+
+function SixColumns() {
+  const [items, setItems] = useState(SPREAD);
+  return (
+    <BoardView
+      aria-label="Chores, six columns"
+      columnTabs
+      columns={SIX}
+      items={items}
+      getKey={(c) => c.id}
+      getColumn={(c) => c.stage}
+      getTitle={(c) => c.title}
+      getMeta={(c) => c.area}
+      onMove={(m) => { setItems((prev) => moveBoardItem(prev, m, (c) => c.id, (c) => c.stage, setStage)); }}
+    />
+  );
+}
+
+export const SixColumnsScrolling: Story = { name: 'Six columns, scrolling sideways', render: () => <SixColumns /> };

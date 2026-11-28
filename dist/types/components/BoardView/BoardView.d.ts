@@ -68,9 +68,12 @@ export interface BoardViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 
     locked?: boolean;
     /** The column titles' element. h2 for a board that is the page's content. */
     columnTitleAs?: ElementType;
+    /** A strip of column names above the board, below 768px only, with the
+     *  column on screen lit. Wraps the board in a div.tenon-board-frame. */
+    columnTabs?: boolean;
 }
 /** The items once `move` is made: the one item taken out, given its new
  *  column by `setColumn`, and put back before `move.before`, or after the last
  *  item already in `move.to`. The sum an app does in its `onMove`. */
 export declare function moveBoardItem<T>(items: T[], move: Pick<BoardMove<T>, 'key' | 'to' | 'before'>, getKey: (item: T) => string, getColumn: (item: T) => string, setColumn: (item: T, column: string) => T): T[];
-export declare function BoardView<T>({ columns, items, getKey, getColumn, onMove, canDrop, renderCard, getTitle, getMeta, getStatus, onOpen, reorder, locked, columnTitleAs, className, ...rest }: BoardViewProps<T>): import("react").JSX.Element;
+export declare function BoardView<T>({ columns, items, getKey, getColumn, onMove, canDrop, renderCard, getTitle, getMeta, getStatus, onOpen, reorder, locked, columnTitleAs, columnTabs, className, onScroll, ...rest }: BoardViewProps<T>): import("react").JSX.Element;
