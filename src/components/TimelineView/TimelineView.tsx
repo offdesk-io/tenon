@@ -1,6 +1,9 @@
-import type { ElementType, HTMLAttributes, ReactNode } from 'react';
+import type { ElementType, HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import { cx } from '../../utils';
 import { toIsoDate } from '../Calendar/Calendar';
+import { describeDates, timelineMark, timelineScale } from './timelineDates';
+import { markBlur, markKeyDown, markPointerDown } from './timelineDrag';
+import type { DragTarget, TimelineDateChange } from './timelineDrag';
 import { splitDateTime } from '../CalendarView/CalendarView';
 import { groupItems } from '../ListView/ListView';
 import { plainText } from '../ViewStatus/ViewStatus';
@@ -11,10 +14,13 @@ import './TimelineView.css';
    the scale with its months, week numbers, weekend stripes and today's
    line, a lane per bucket that folds away, and a bar from a start to an end.
 
-   The board's version also wrote: dragging a bar moved its dates, a grip
-   reordered a lane, a handle resized the title column. None of that is here.
-   This draws what it is given and changes nothing, so a page that only reads
-   dates can use it today; the drag comes later as its own props.
+   The board's version also wrote. Here the drag is the one edit that came
+   across, and it writes nothing either: given `onChangeDates`, a mark can be
+   dragged to new dates, or its ends dragged, and the view says what the
+   reader chose once, on release, for the app to save. Without it, or while
+   `locked`, the markup is exactly the read-only one. The board's lane sort,
+   row reorder and title-column resize stayed behind, since each wrote the
+   board's own order or settings.
 
    A thing with both dates is a bar. One with an end and no start is a
    diamond on the end, the board's milestone, rather than a bar backed by a
@@ -22,12 +28,10 @@ import './TimelineView.css';
    start, outlined, so a start does not read as a deadline. One with neither
    keeps its row with an empty track, so it is still on the page.
 
-   It uses no hooks. A lane folds as a native <details>, so the browser holds
+   It uses no hooks, the drag included (see timelineDrag.ts). A lane folds as a native <details>, so the browser holds
    it open or shut and nothing here keeps state; an app that wants to keep
    which lanes are shut passes `collapsed` and listens to `onLaneToggle`. */
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DAY_MS = 86400000;
 
 export interface TimelineLaneConfig {
   key: string;
@@ -91,141 +95,23 @@ export interface TimelineViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement
   laneTitleAs?: ElementType;
   /** Names the scrolling region for a screen reader. */
   label?: string;
-}
-
-export interface TimelineScale {
-  /** The first and last day drawn, `YYYY-MM-DD`. */
-  start: string;
-  end: string;
-  /** How many days are drawn, both ends included. */
-  days: number;
-  /** The first of each month inside the range, by day offset from `start`. */
-  months: { offset: number; label: string }[];
-  /** Every Monday inside the range, with its ISO week number. */
-  weeks: { offset: number; n: number }[];
-  /** Every Saturday inside the range, and how many of its two days are in it. */
-  weekends: { offset: number; days: number }[];
-  /** The middle of today's column, as a day offset, or null when today is
-   *  outside the range. */
-  today: number | null;
-}
-
-export type TimelineMarkKind = 'bar' | 'end' | 'start';
-
-export interface TimelineMark {
-  /** 'bar' has both dates; 'end' is a diamond on an end with no start;
-   *  'start' an outlined diamond on a start with no end. */
-  kind: TimelineMarkKind;
-  /** Day offset of its first column, and how many columns it covers. */
-  offset: number;
-  span: number;
-  /** A bar that runs on past the range's edge is cut there and says so. */
-  clippedStart: boolean;
-  clippedEnd: boolean;
-}
-
-function parseDay(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-/** Whole days from `a` to `b`, both `YYYY-MM-DD`. Rounded, so a clock change
- *  between them never makes a day 23 hours long. */
-export function daysBetween(a: string, b: string): number {
-  return Math.round((parseDay(b).getTime() - parseDay(a).getTime()) / DAY_MS);
-}
-
-/** `YYYY-MM-DD` moved by `n` days. */
-export function addDays(iso: string, n: number): string {
-  const d = parseDay(iso);
-  d.setDate(d.getDate() + n);
-  return toIsoDate(d);
-}
-
-/** The ISO-8601 week number: weeks start on Monday, and week 1 is the one
- *  with the year's first Thursday in it. */
-export function isoWeek(iso: string): number {
-  const [y, m, d] = iso.split('-').map(Number);
-  const t = new Date(Date.UTC(y, m - 1, d));
-  t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7) + 3);
-  const firstThursday = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
-  firstThursday.setUTCDate(firstThursday.getUTCDate() - ((firstThursday.getUTCDay() + 6) % 7) + 3);
-  return 1 + Math.round((t.getTime() - firstThursday.getTime()) / (7 * DAY_MS));
-}
-
-/** The range a timeline draws and the marks on its scale. With no `from`
- *  and `to`, it runs from three days before the earliest of `dates` and
- *  today to four days after the latest, and is at least `minDays` long. */
-export function timelineScale({
-  dates = [], today, from, to, minDays = 56,
-}: { dates?: string[]; today: string; from?: string; to?: string; minDays?: number }): TimelineScale {
-  let lo = today;
-  let hi = today;
-  for (const d of dates) {
-    if (d < lo) lo = d;
-    if (d > hi) hi = d;
-  }
-  const start = from ?? addDays(lo, -3);
-  let end = to ?? addDays(hi, 4);
-  if (!to && daysBetween(start, end) + 1 < minDays) end = addDays(start, minDays - 1);
-  const days = Math.max(1, daysBetween(start, end) + 1);
-
-  const months: TimelineScale['months'] = [];
-  const weeks: TimelineScale['weeks'] = [];
-  const weekends: TimelineScale['weekends'] = [];
-  for (let i = 0; i < days; i += 1) {
-    const day = addDays(start, i);
-    const weekday = parseDay(day).getDay();
-    /* The range's own first day is not a month start unless it is the 1st:
-       a label there would sit on top of the next month's a few days in. */
-    if (day.endsWith('-01')) months.push({ offset: i, label: `${MONTHS[Number(day.slice(5, 7)) - 1]} ${day.slice(0, 4)}` });
-    if (weekday === 1) weeks.push({ offset: i, n: isoWeek(day) });
-    if (weekday === 6) weekends.push({ offset: i, days: Math.min(2, days - i) });
-  }
-  const t = daysBetween(start, today);
-  return { start, end: addDays(start, days - 1), days, months, weeks, weekends, today: t >= 0 && t < days ? t + 0.5 : null };
-}
-
-/** Where an item's mark sits on a scale, or null when it has no date or
- *  falls wholly outside the range. Dates given the wrong way round are
- *  drawn from the earlier to the later. */
-export function timelineMark(start: string, end: string, scale: Pick<TimelineScale, 'start' | 'days'>): TimelineMark | null {
-  const at = (d: string) => daysBetween(scale.start, d);
-  const last = scale.days - 1;
-  if (start && end) {
-    const a = Math.min(at(start), at(end));
-    const z = Math.max(at(start), at(end));
-    if (z < 0 || a > last) return null;
-    const from = Math.max(0, a);
-    const to = Math.min(last, z);
-    return { kind: 'bar', offset: from, span: to - from + 1, clippedStart: a < 0, clippedEnd: z > last };
-  }
-  const one = end || start;
-  if (!one) return null;
-  const o = at(one);
-  if (o < 0 || o > last) return null;
-  return { kind: end ? 'end' : 'start', offset: o, span: 1, clippedStart: false, clippedEnd: false };
+  /** Makes the marks draggable: the whole mark moves its dates, its ends
+   *  move one each. Called once, when the reader lets go or presses Enter,
+   *  with days only; a time the app keeps beside a date is the app's to keep. */
+  onChangeDates?: (item: T, change: TimelineDateChange) => void;
+  /** Draws the marks still, as if there were no `onChangeDates`. */
+  locked?: boolean;
 }
 
 const dayOf = (v: string | null | undefined) => splitDateTime(v)?.date ?? '';
-const longDate = (iso: string) => `${Number(iso.slice(8))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 const chartClass = (n: number) => `tenon-timeline__chart-${((Math.round(n) - 1) % 10 + 10) % 10 + 1}`;
-
-function describe(mark: TimelineMark | null, start: string, end: string): string {
-  if (!start && !end) return 'No dates';
-  if (!mark) return 'Outside the dates shown';
-  if (mark.kind === 'bar') {
-    const [a, z] = start <= end ? [start, end] : [end, start];
-    return `${longDate(a)} to ${longDate(z)}`;
-  }
-  return mark.kind === 'end' ? `Ends ${longDate(end)}` : `Starts ${longDate(start)}, no end date`;
-}
 
 export function TimelineView<T>({
   items, getKey, getStart, getEnd, groupBy, lanes, sortLanes, sort, getTitle, renderLabel, onOpen, getChart,
   collapsed, onLaneToggle, from, to, today, dayWidth = 28, minDays = 56, showEmptyLanes = false, empty,
-  laneTitleAs: Title = 'h2', label = 'Timeline', className, ...rest
+  laneTitleAs: Title = 'h2', label = 'Timeline', onChangeDates, locked = false, className, ...rest
 }: TimelineViewProps<T>) {
+  const editable = !!onChangeDates && !locked;
   const now = today ?? toIsoDate(new Date());
   const drawn = groupItems(items, groupBy, lanes, { sort, sortGroups: sortLanes, showEmpty: showEmptyLanes });
   const total = drawn.reduce((n, g) => n + g.rows.length, 0);
@@ -253,8 +139,14 @@ export function TimelineView<T>({
     const { start, end } = dated.get(item)!;
     const mark = timelineMark(start, end, scale);
     const title = getTitle ? getTitle(item) : getKey(item);
-    const said = describe(mark, start, end);
+    const said = mark ? describeDates({ start, end }) : start || end ? 'Outside the dates shown' : 'No dates';
     const own = getChart?.(item);
+    const colour = chartClass(own ?? chart);
+    const name = plainText(title, getKey(item));
+    const target: DragTarget | null = editable && mark ? {
+      dates: { start, end }, scale, dayWidth, name, chartClass: colour,
+      commit: (change) => onChangeDates!(item, change),
+    } : null;
     return (
       <li key={getKey(item)} className="tenon-timeline__row" data-item={getKey(item)}>
         <div className="tenon-timeline__label">
@@ -270,13 +162,27 @@ export function TimelineView<T>({
                 `tenon-timeline__mark--${mark.kind}`,
                 mark.clippedStart && 'tenon-timeline__mark--clipped-start',
                 mark.clippedEnd && 'tenon-timeline__mark--clipped-end',
-                chartClass(own ?? chart),
+                colour,
+                target && 'tenon-timeline__mark--editable',
               )}
               style={{ left: px(mark.offset), width: px(mark.span) }}
               data-start={start || undefined}
               data-end={end || undefined}
-              title={`${plainText(title, getKey(item))}: ${said}`}
-            />
+              title={`${name}: ${said}`}
+              {...(target ? {
+                tabIndex: 0,
+                role: 'button',
+                'aria-label': `${name}: ${said}`,
+                onPointerDown: (e: PointerEvent<HTMLElement>) => markPointerDown(e, target),
+                onKeyDown: (e: KeyboardEvent<HTMLElement>) => markKeyDown(e, target),
+                onBlur: markBlur,
+              } : {})}
+            >
+              {/* No handle on an end cut off at the range's edge: the end
+                  it would move is somewhere off the scale. */}
+              {target && !mark.clippedStart && <span className="tenon-timeline__handle tenon-timeline__handle--start" data-drag="start" />}
+              {target && !mark.clippedEnd && <span className="tenon-timeline__handle tenon-timeline__handle--end" data-drag="end" />}
+            </span>
           )}
           <span className="tenon-timeline__dates">{said}</span>
         </div>
@@ -286,6 +192,16 @@ export function TimelineView<T>({
 
   return (
     <div className={cx('tenon-timeline', !groupBy && 'tenon-timeline--flat', className)} {...rest}>
+      {editable && (
+        <>
+          <p className="tenon-timeline__hint">
+            Each bar and diamond can be dragged to new dates, or by either end. With one focused, the arrow keys
+            move it a day, Shift with an arrow moves its end and Alt with an arrow its start; Enter keeps the
+            change and Escape undoes it.
+          </p>
+          <div className="tenon-timeline__live" aria-live="polite" />
+        </>
+      )}
       <div className="tenon-timeline__scroll" role="region" aria-label={label} tabIndex={0}>
         <div className="tenon-timeline__body">
           <div className="tenon-timeline__row tenon-timeline__row--head" aria-hidden="true">

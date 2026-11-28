@@ -866,9 +866,38 @@ It uses no hooks, so it renders in an app that links Tenon by `file:` path with 
 copy of React, where `useId` once crashed. The one box scrolls both ways, the header
 holding at the top and the title column at the left, and on a phone the title column narrows
 and the scale scrolls sideways at the same day width. Each mark says its dates in words to a
-screen reader and in its tooltip. It changes nothing: the board's drags, lane sort, row
-reorder and column resize stayed behind, and the drag comes later as props of its own.
-`timelineScale`, `timelineMark`, `isoWeek` and `daysBetween` are the arithmetic on its own.
+screen reader and in its tooltip.
+
+The view never writes a date. `onChangeDates(item, { start, end, previous, via })` makes
+the marks draggable and is called once, when the reader lets go, with the dates they
+chose; the app saves them and passes the item back. Without it, or with `locked`, the
+markup is exactly the read-only one, which a test holds it to byte for byte. Dragging
+the mark moves its dates together, and a strip at either end moves that end alone, in
+whole days, the nearer day to where the pointer stopped. An end stops on the other rather
+than passing it, so the shortest bar is one day. A diamond has a strip at each side too,
+which draws out the date it lacks, so dragging the start strip of a due-only diamond gives
+it a start and makes it a bar, the board's rule. A bar cut at the range's edge has no strip
+on that end, since the date it would move is off the scale, and moving it moves its real
+dates. While the drag is on, the mark fades where it was, a dashed ghost shows where it
+will land with the dates above it, and Escape puts it back. The ghost stays after release
+until the app redraws the mark at its new dates, so a save that lands a render later does
+not show the mark jump back and forward; an app that turns the change down is seen to,
+three seconds on. `start` or `end` is null for a date the item still has none of, and both
+are days only, so a time the app keeps beside a date is the app's to keep. Dragging across
+an empty track to give an undated item its dates, which the board allowed, is not here.
+
+A mouse or pen drags at once, after 3px so a press is still a press. A finger has to hold
+still on the mark for 400ms before it picks it up, and until then the page scrolls as it
+always does, so a swipe that starts on a bar scrolls the timeline instead of moving it.
+Once the hold has armed the drag, the ghost shows and the touch no longer scrolls. From
+the keyboard, each mark is a Tab stop: the arrows move it a day, Shift with an arrow moves
+its end and Alt with an arrow its start, Enter or Space keeps the change and Escape or
+tabbing away puts it back, as a held card on `BoardView` does. Each step is said in a live
+region, and a hidden line before the timeline says how it works. All of it is plain event
+handlers with no hooks, so the edits keep the view safe in an app with two copies of React.
+
+`timelineScale`, `timelineMark`, `moveDates`, `isoWeek` and `daysBetween` are the arithmetic
+on its own, `moveDates(dates, kind, days)` being the drag's.
 
 ## Using it
 

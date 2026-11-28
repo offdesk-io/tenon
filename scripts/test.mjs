@@ -4,9 +4,10 @@
    component that wants a test gets its own `describe` here until there are
    enough of them to want a runner. */
 
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { AppHeader } from '../dist/tenon-react.js';
@@ -664,7 +665,7 @@ describe('TableView', async () => {
 });
 
 describe('TimelineView', async () => {
-  const { TimelineView, timelineScale, timelineMark, isoWeek, daysBetween } = await import('../dist/tenon-react.js');
+  const { TimelineView, timelineScale, timelineMark, moveDates, isoWeek, daysBetween } = await import('../dist/tenon-react.js');
   const items = [
     { id: 'a', lane: 'roof', t: 'Scaffold', s: '2026-11-23', e: '2026-11-27' },
     { id: 'b', lane: 'roof', t: 'Gutters', e: '2026-11-28T15:00' },
@@ -807,5 +808,210 @@ describe('TimelineView', async () => {
   it('writes nothing: no drag, no date change, no input', () => {
     const html = render({ onOpen: () => {} });
     assert.doesNotMatch(html, /draggable|<input|contenteditable/);
+  });
+
+  describe('dragging', () => {
+    /* The markup 1228fe3 drew for these props, before the drag existed.
+       Without onChangeDates, or locked, it has to stay exactly this. A
+       change to the read-only drawing changes it on purpose; update it then. */
+    const READ_ONLY = 'f55945de604f61024ee9da479329d8d760919688b85380ccac64aa41d2583e65';
+    const sha = (html) => createHash('sha256').update(html).digest('hex');
+
+    it('leaves the read-only markup byte for byte as it was, without a callback or when locked', () => {
+      assert.equal(sha(render({ collapsed: ['roof'] })), READ_ONLY);
+      assert.equal(sha(render({ collapsed: ['roof'], onChangeDates: () => {}, locked: true })), READ_ONLY);
+    });
+
+    it('moves both dates by whole days, adding none', () => {
+      assert.deepEqual(moveDates({ start: '2026-11-23', end: '2026-11-27' }, 'move', 7), { start: '2026-11-30', end: '2026-12-04' });
+      assert.deepEqual(moveDates({ start: '', end: '2026-12-30' }, 'move', 3), { start: '', end: '2027-01-02' });
+      assert.deepEqual(moveDates({ start: '2026-11-27', end: '2026-11-23' }, 'move', 0), { start: '2026-11-23', end: '2026-11-27' }, 'the wrong way round, put right');
+    });
+
+    it('moves one end, and stops it on the other rather than past it', () => {
+      const bar = { start: '2026-11-23', end: '2026-11-27' };
+      assert.deepEqual(moveDates(bar, 'start', -2), { start: '2026-11-21', end: '2026-11-27' });
+      assert.deepEqual(moveDates(bar, 'start', 9), { start: '2026-11-27', end: '2026-11-27' });
+      assert.deepEqual(moveDates(bar, 'end', 3), { start: '2026-11-23', end: '2026-11-30' });
+      assert.deepEqual(moveDates(bar, 'end', -9), { start: '2026-11-23', end: '2026-11-23' });
+    });
+
+    it('draws out the date a diamond lacks from its day', () => {
+      assert.deepEqual(moveDates({ start: '', end: '2026-11-28' }, 'start', -3), { start: '2026-11-25', end: '2026-11-28' });
+      assert.deepEqual(moveDates({ start: '', end: '2026-11-28' }, 'start', 2), { start: '2026-11-28', end: '2026-11-28' });
+      assert.deepEqual(moveDates({ start: '2026-12-01', end: '' }, 'end', 4), { start: '2026-12-01', end: '2026-12-05' });
+      assert.deepEqual(moveDates({ start: '', end: '' }, 'end', 4), { start: '', end: '' });
+    });
+
+    it('makes each mark a focusable control with a handle on every end it can reach', () => {
+      const html = render({ onChangeDates: () => {} });
+      assert.match(row(html, 'a'), /tenon-timeline__mark--editable" style="left:30px;width:50px" data-start="2026-11-23" data-end="2026-11-27" title="Scaffold: 23 Nov 2026 to 27 Nov 2026" tabindex="0" role="button" aria-label="Scaffold: 23 Nov 2026 to 27 Nov 2026"><span class="tenon-timeline__handle tenon-timeline__handle--start" data-drag="start"><\/span><span class="tenon-timeline__handle tenon-timeline__handle--end" data-drag="end"><\/span><\/span>/);
+      assert.match(row(html, 'b'), /data-drag="start"[\s\S]*data-drag="end"/, 'a diamond has both');
+      assert.doesNotMatch(row(html, 'e'), /tenon-timeline__handle/, 'a bar cut at both edges has neither');
+      assert.doesNotMatch(row(html, 'd'), /tabindex/, 'nothing to drag on an undated row');
+      assert.match(html, /^<div class="tenon-timeline"><p class="tenon-timeline__hint">[^<]*arrow keys[^<]*<\/p><div class="tenon-timeline__live" aria-live="polite"><\/div>/);
+    });
+
+    /* No DOM in node, so a small stand-in for the few parts the drag
+       touches, and the handlers read straight off the element tree, which
+       a component with no hooks can hand over by being called. */
+    const fake = () => {
+      const el = {
+        className: '', hidden: false, style: {}, attrs: {}, textContent: '', children: [], parentElement: null, dataset: {},
+        classList: { set: new Set(), add(c) { this.set.add(c); }, remove(c) { this.set.delete(c); }, contains(c) { return this.set.has(c); } },
+        setAttribute(k, v) { this.attrs[k] = v; },
+        appendChild(c) { this.children.push(c); c.parentElement = this; return c; },
+        remove() { if (this.parentElement) this.parentElement.children = this.parentElement.children.filter((x) => x !== this); this.parentElement = null; },
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }),
+        setPointerCapture() {},
+        closest: () => null,
+        querySelector: () => null,
+      };
+      return el;
+    };
+    const find = (node, test) => {
+      if (!node || typeof node !== 'object') return null;
+      if (Array.isArray(node)) { for (const n of node) { const f = find(n, test); if (f) return f; } return null; }
+      if (!node.props) return null;
+      return test(node.props) ? node.props : find(node.props.children, test);
+    };
+    const setup = (id, props = {}) => {
+      const calls = [];
+      const tree = TimelineView({ ...base, onChangeDates: (item, change) => calls.push([item.id, change]), ...props });
+      const li = find(tree, (p) => p['data-item'] === id);
+      const handlers = find(li.children, (p) => typeof p.className === 'string' && p.className.includes('tenon-timeline__mark--editable'));
+      const root = fake(); const live = fake(); const track = fake(); const mark = fake();
+      root.querySelector = (sel) => (sel === '.tenon-timeline__live' ? live : null);
+      mark.closest = (sel) => (sel === '.tenon-timeline' ? root : null);
+      track.appendChild(mark);
+      const watchers = [];
+      globalThis.window = new EventTarget();
+      globalThis.document = { createElement: fake };
+      globalThis.MutationObserver = class { constructor(cb) { watchers.push(cb); } observe() {} disconnect() {} };
+      const on = (target, drag) => ({ closest: (sel) => (sel === '[data-drag]' && drag ? { dataset: { drag } } : null) });
+      const down = ({ x = 100, y = 50, drag, type = 'mouse' } = {}) => handlers.onPointerDown({
+        button: 0, isPrimary: true, currentTarget: mark, target: on(mark, drag), pointerId: 1, clientX: x, clientY: y, pointerType: type,
+      });
+      const fire = (type, extra) => window.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { pointerId: 1, clientY: 50, ...extra }));
+      const key = (k, mods = {}) => handlers.onKeyDown({ key: k, shiftKey: false, altKey: false, currentTarget: mark, preventDefault() {}, stopPropagation() {}, ...mods });
+      return { calls, handlers, mark, track, live, root, watchers, down, fire, key };
+    };
+    const cleanup = () => { delete globalThis.window; delete globalThis.document; delete globalThis.MutationObserver; };
+
+    it('snaps a pointer drag to whole days and reports it once, on release', () => {
+      mock.timers.enable({ apis: ['setTimeout'] });
+      try {
+        const t = setup('a');
+        t.down();
+        t.fire('pointermove', { clientX: 112 });
+        t.fire('pointermove', { clientX: 123 });
+        assert.equal(t.calls.length, 0, 'nothing while the pointer is down');
+        const ghost = t.track.children[1];
+        assert.match(ghost.className, /tenon-timeline__mark--ghost/);
+        assert.deepEqual([ghost.style.left, ghost.style.width], ['50px', '50px'], '2.3 days rounds to 2');
+        assert.ok(t.mark.classList.contains('tenon-timeline__mark--lifted'));
+        assert.equal(t.root.children[0].textContent, '25 Nov to 29 Nov');
+        t.fire('pointerup', { clientX: 123 });
+        assert.deepEqual(t.calls, [['a', { start: '2026-11-25', end: '2026-11-29', previous: { start: '2026-11-23', end: '2026-11-27' }, via: 'pointer' }]]);
+        assert.equal(t.root.children.length, 0, 'the label goes on release');
+        assert.equal(t.track.children.length, 2, 'the ghost waits for the redraw');
+        t.watchers[0]();
+        assert.equal(t.track.children.length, 1);
+        assert.ok(!t.mark.classList.contains('tenon-timeline__mark--lifted'));
+        t.fire('pointerup', { clientX: 200 });
+        assert.equal(t.calls.length, 1, 'its listeners are gone');
+      } finally { cleanup(); mock.timers.reset(); }
+    });
+
+    it('resizes from a handle without passing the other end, and draws out a diamond', () => {
+      mock.timers.enable({ apis: ['setTimeout'] });
+      try {
+        const t = setup('a');
+        t.down({ drag: 'end' });
+        t.fire('pointermove', { clientX: 20 });
+        t.fire('pointerup', { clientX: 20 });
+        assert.deepEqual(t.calls[0][1].start, '2026-11-23');
+        assert.deepEqual(t.calls[0][1].end, '2026-11-23', 'stopped on the start');
+        const d = setup('b');
+        d.down({ drag: 'start' });
+        d.fire('pointermove', { clientX: 70 });
+        d.fire('pointerup', { clientX: 70 });
+        assert.deepEqual(d.calls[0][1], { start: '2026-11-25', end: '2026-11-28', previous: { start: null, end: '2026-11-28' }, via: 'pointer' });
+        const m = setup('b');
+        m.down();
+        m.fire('pointermove', { clientX: 120 });
+        m.fire('pointerup', { clientX: 120 });
+        assert.deepEqual([m.calls[0][1].start, m.calls[0][1].end], [null, '2026-11-30'], 'moving a diamond adds no date');
+      } finally { cleanup(); mock.timers.reset(); }
+    });
+
+    it('moves a bar cut at the range\'s edges by its real dates', () => {
+      mock.timers.enable({ apis: ['setTimeout'] });
+      try {
+        const t = setup('e');
+        t.down();
+        t.fire('pointermove', { clientX: 110 });
+        t.fire('pointerup', { clientX: 110 });
+        assert.deepEqual([t.calls[0][1].start, t.calls[0][1].end], ['2026-11-11', '2027-01-01']);
+      } finally { cleanup(); mock.timers.reset(); }
+    });
+
+    it('reports nothing for a press that barely moved, an Escape or a cancelled pointer', () => {
+      mock.timers.enable({ apis: ['setTimeout'] });
+      try {
+        const t = setup('a');
+        t.down(); t.fire('pointermove', { clientX: 102 }); t.fire('pointerup', { clientX: 102 });
+        assert.equal(t.track.children.length, 1, 'no ghost for a press');
+        t.down(); t.fire('pointermove', { clientX: 150 }); window.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' })); t.fire('pointerup', { clientX: 150 });
+        t.down(); t.fire('pointermove', { clientX: 150 }); t.fire('pointercancel', {});
+        assert.equal(t.calls.length, 0);
+        assert.equal(t.track.children.length, 1, 'the ghost is gone');
+        assert.ok(!t.mark.classList.contains('tenon-timeline__mark--lifted'));
+      } finally { cleanup(); mock.timers.reset(); }
+    });
+
+    it('lets a finger scroll unless it holds still first', () => {
+      mock.timers.enable({ apis: ['setTimeout'] });
+      try {
+        const t = setup('a');
+        /* dispatchEvent answers false when a listener cancelled the event. */
+        const scrolls = () => window.dispatchEvent(new Event('touchmove', { cancelable: true }));
+        t.down({ type: 'touch' });
+        t.fire('pointermove', { clientX: 130 });
+        mock.timers.tick(500);
+        assert.equal(scrolls(), true, 'nothing stops the scroll');
+        t.fire('pointerup', { clientX: 130 });
+        assert.equal(t.calls.length, 0, 'a swipe is a scroll');
+        t.down({ type: 'touch' });
+        mock.timers.tick(399);
+        assert.equal(t.track.children.length, 1, 'not armed yet');
+        mock.timers.tick(1);
+        assert.equal(t.track.children.length, 2, 'armed: the ghost shows');
+        assert.equal(scrolls(), false, 'once armed, the scroll is stopped');
+        t.fire('pointermove', { clientX: 120 });
+        t.fire('pointerup', { clientX: 120 });
+        assert.deepEqual([t.calls[0][1].start, t.calls[0][1].end], ['2026-11-25', '2026-11-29']);
+        assert.equal(scrolls(), true, 'and lets go of the scroll after');
+      } finally { cleanup(); mock.timers.reset(); }
+    });
+
+    it('moves and resizes from the keyboard, and reports only on Enter', () => {
+      mock.timers.enable({ apis: ['setTimeout'] });
+      try {
+        const t = setup('a');
+        t.key('ArrowRight'); t.key('ArrowRight');
+        t.key('ArrowRight', { shiftKey: true });
+        t.key('ArrowLeft', { altKey: true });
+        assert.equal(t.calls.length, 0);
+        assert.equal(t.live.textContent, 'Scaffold: 24 Nov 2026 to 30 Nov 2026. Enter to keep, Escape to undo.');
+        t.key('Enter');
+        assert.deepEqual(t.calls, [['a', { start: '2026-11-24', end: '2026-11-30', previous: { start: '2026-11-23', end: '2026-11-27' }, via: 'keyboard' }]]);
+        t.key('ArrowLeft'); t.key('Escape');
+        assert.match(t.live.textContent, /put back, 23 Nov 2026 to 27 Nov 2026/);
+        t.key('ArrowLeft'); t.handlers.onBlur({ currentTarget: t.mark });
+        t.key('Enter');
+        assert.equal(t.calls.length, 1, 'Escape and leaving the mark both put it back');
+      } finally { cleanup(); mock.timers.reset(); }
+    });
   });
 });

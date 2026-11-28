@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TimelineView } from '../src';
-import type { TimelineLaneConfig } from '../src';
+import type { TimelineDateChange, TimelineLaneConfig } from '../src';
 
 const meta = {
   title: 'Views/TimelineView',
@@ -55,6 +56,33 @@ const common = {
 export const Lanes: Story = {
   name: 'Four lanes, one folded',
   render: () => <TimelineView {...common} collapsed={['garden']} onOpen={() => {}} />,
+};
+
+/* The app keeps the dates: the view says what changed and this saves it,
+   and the line under it is the last call it got. */
+function Draggable({ locked = false }: { locked?: boolean }) {
+  const [jobs, setJobs] = useState(JOBS);
+  const [last, setLast] = useState('Drag a bar or either end, or focus one and use the arrow keys.');
+  const change = (job: Job, c: TimelineDateChange) => {
+    setJobs((all) => all.map((j) => (j.id === job.id ? { ...j, start: c.start ?? undefined, end: c.end ?? undefined } : j)));
+    setLast(`onChangeDates(${job.id}, ${JSON.stringify(c)})`);
+  };
+  return (
+    <>
+      <TimelineView {...common} items={jobs} onChangeDates={change} locked={locked} />
+      <p style={{ fontFamily: 'var(--tenon-text-code-family)', fontSize: 'var(--tenon-text-caption-size)' }}>{last}</p>
+    </>
+  );
+}
+
+export const Drag: Story = {
+  name: 'Draggable, logging the change',
+  render: () => <Draggable />,
+};
+
+export const Locked: Story = {
+  name: 'Draggable but locked',
+  render: () => <Draggable locked />,
 };
 
 export const Range: Story = {

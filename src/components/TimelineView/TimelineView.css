@@ -261,14 +261,83 @@
 .tenon-timeline__chart-9 { color: var(--tenon-chart-9-solid); }
 .tenon-timeline__chart-10 { color: var(--tenon-chart-10-solid); }
 
-/* What the mark means, for a screen reader; the picture says it to the eye. */
-.tenon-timeline__dates {
+/* What the mark means, for a screen reader; the picture says it to the eye.
+   The same for how to drag one, and for each step of a keyboard edit. */
+.tenon-timeline__dates,
+.tenon-timeline__hint,
+.tenon-timeline__live {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* A mark that can be dragged. No text selection and no long-press callout,
+   since a finger holds still on it to pick it up. Its touch-action stays the
+   page's own, so a swipe that starts on it still scrolls. */
+.tenon-timeline__mark--editable {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.tenon-timeline__mark--editable:active { cursor: grabbing; }
+.tenon-timeline__mark--editable:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 2px; }
+
+/* A strip at each end that moves that end alone. Unseen until the mark is
+   hovered, then a pale band on a bar and a tint of the mark's colour beside
+   a diamond. Wider under a finger. */
+.tenon-timeline__handle {
+  position: absolute;
+  top: calc(var(--tenon-dimension-025) * -1);
+  bottom: calc(var(--tenon-dimension-025) * -1);
+  width: var(--tenon-dimension-100);
+  border-radius: var(--tenon-radius-sm);
+  cursor: ew-resize;
+}
+.tenon-timeline__handle--start { left: calc(var(--tenon-dimension-050) * -1); }
+.tenon-timeline__handle--end { right: calc(var(--tenon-dimension-050) * -1); }
+.tenon-timeline__mark--bar:hover > .tenon-timeline__handle { background: color-mix(in srgb, var(--tenon-background-raised) 45%, transparent); }
+.tenon-timeline__mark--end > .tenon-timeline__handle--start,
+.tenon-timeline__mark--start > .tenon-timeline__handle--start { left: 0; }
+.tenon-timeline__mark--end > .tenon-timeline__handle--end,
+.tenon-timeline__mark--start > .tenon-timeline__handle--end { right: 0; }
+.tenon-timeline__mark--end:hover > .tenon-timeline__handle,
+.tenon-timeline__mark--start:hover > .tenon-timeline__handle { background: color-mix(in srgb, currentColor 30%, transparent); }
+@media (pointer: coarse) {
+  .tenon-timeline__handle { width: var(--tenon-dimension-150); }
+}
+
+/* While a mark is dragged it fades where it was, and the ghost shows where
+   it will land: see-through with a dashed edge, so it reads as not yet
+   saved. The ghost stays until the app redraws the mark at its new dates. */
+.tenon-timeline__mark--lifted { opacity: 0.35; }
+.tenon-timeline__mark--ghost { z-index: 1; pointer-events: none; }
+.tenon-timeline__mark--ghost.tenon-timeline__mark--bar {
+  background: color-mix(in srgb, currentColor 30%, transparent);
+  outline: 1.5px dashed currentColor;
+  outline-offset: -1.5px;
+}
+.tenon-timeline__mark--ghost::before { outline: 1.5px dashed currentColor; }
+
+/* The dates the mark will take, over the ghost. Fixed to the viewport, so
+   neither the scroll box nor the sticky header cuts it off. */
+.tenon-timeline__drag-label {
+  position: fixed;
+  z-index: 10;
+  transform: translate(-50%, calc(-100% - var(--tenon-dimension-075)));
+  padding: var(--tenon-dimension-025) var(--tenon-dimension-075);
+  border-radius: var(--tenon-radius-sm);
+  background: var(--tenon-background-inverse);
+  color: var(--tenon-text-inverse);
+  font-size: var(--tenon-text-caption-sm-size);
+  line-height: var(--tenon-text-caption-sm-line-height);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--tenon-elevation-popover);
 }
 
 .tenon-timeline__empty {

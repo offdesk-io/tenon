@@ -1,4 +1,5 @@
 import { ElementType, HTMLAttributes, ReactNode } from 'react';
+import { TimelineDateChange } from './timelineDrag';
 export interface TimelineLaneConfig {
     key: string;
     label: ReactNode;
@@ -59,64 +60,11 @@ export interface TimelineViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement
     laneTitleAs?: ElementType;
     /** Names the scrolling region for a screen reader. */
     label?: string;
+    /** Makes the marks draggable: the whole mark moves its dates, its ends
+     *  move one each. Called once, when the reader lets go or presses Enter,
+     *  with days only; a time the app keeps beside a date is the app's to keep. */
+    onChangeDates?: (item: T, change: TimelineDateChange) => void;
+    /** Draws the marks still, as if there were no `onChangeDates`. */
+    locked?: boolean;
 }
-export interface TimelineScale {
-    /** The first and last day drawn, `YYYY-MM-DD`. */
-    start: string;
-    end: string;
-    /** How many days are drawn, both ends included. */
-    days: number;
-    /** The first of each month inside the range, by day offset from `start`. */
-    months: {
-        offset: number;
-        label: string;
-    }[];
-    /** Every Monday inside the range, with its ISO week number. */
-    weeks: {
-        offset: number;
-        n: number;
-    }[];
-    /** Every Saturday inside the range, and how many of its two days are in it. */
-    weekends: {
-        offset: number;
-        days: number;
-    }[];
-    /** The middle of today's column, as a day offset, or null when today is
-     *  outside the range. */
-    today: number | null;
-}
-export type TimelineMarkKind = 'bar' | 'end' | 'start';
-export interface TimelineMark {
-    /** 'bar' has both dates; 'end' is a diamond on an end with no start;
-     *  'start' an outlined diamond on a start with no end. */
-    kind: TimelineMarkKind;
-    /** Day offset of its first column, and how many columns it covers. */
-    offset: number;
-    span: number;
-    /** A bar that runs on past the range's edge is cut there and says so. */
-    clippedStart: boolean;
-    clippedEnd: boolean;
-}
-/** Whole days from `a` to `b`, both `YYYY-MM-DD`. Rounded, so a clock change
- *  between them never makes a day 23 hours long. */
-export declare function daysBetween(a: string, b: string): number;
-/** `YYYY-MM-DD` moved by `n` days. */
-export declare function addDays(iso: string, n: number): string;
-/** The ISO-8601 week number: weeks start on Monday, and week 1 is the one
- *  with the year's first Thursday in it. */
-export declare function isoWeek(iso: string): number;
-/** The range a timeline draws and the marks on its scale. With no `from`
- *  and `to`, it runs from three days before the earliest of `dates` and
- *  today to four days after the latest, and is at least `minDays` long. */
-export declare function timelineScale({ dates, today, from, to, minDays, }: {
-    dates?: string[];
-    today: string;
-    from?: string;
-    to?: string;
-    minDays?: number;
-}): TimelineScale;
-/** Where an item's mark sits on a scale, or null when it has no date or
- *  falls wholly outside the range. Dates given the wrong way round are
- *  drawn from the earlier to the later. */
-export declare function timelineMark(start: string, end: string, scale: Pick<TimelineScale, 'start' | 'days'>): TimelineMark | null;
-export declare function TimelineView<T>({ items, getKey, getStart, getEnd, groupBy, lanes, sortLanes, sort, getTitle, renderLabel, onOpen, getChart, collapsed, onLaneToggle, from, to, today, dayWidth, minDays, showEmptyLanes, empty, laneTitleAs: Title, label, className, ...rest }: TimelineViewProps<T>): import("react").JSX.Element;
+export declare function TimelineView<T>({ items, getKey, getStart, getEnd, groupBy, lanes, sortLanes, sort, getTitle, renderLabel, onOpen, getChart, collapsed, onLaneToggle, from, to, today, dayWidth, minDays, showEmptyLanes, empty, laneTitleAs: Title, label, onChangeDates, locked, className, ...rest }: TimelineViewProps<T>): import("react").JSX.Element;
