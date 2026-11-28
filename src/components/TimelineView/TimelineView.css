@@ -1,0 +1,285 @@
+/* The task board's Timeline, on tokens. One box scrolls both ways, so its
+   header holds at the top and the title column at the left with no second
+   scroller kept in step by hand. A row is a sticky label and a track the
+   width of the whole range, with the mark placed in it by day.
+
+   The title column's width is written twice, here on the label and below on
+   the grid layer that starts where the labels end, and the two have to
+   agree. It is CSS rather than a prop so a narrow screen can take a smaller
+   one. */
+
+.tenon-timeline {
+  min-width: 0;
+  color: var(--tenon-text-default);
+}
+
+.tenon-timeline__scroll {
+  overflow: auto;
+  max-width: 100%;
+  border: var(--tenon-dimension-012) solid var(--tenon-stroke-default);
+  border-radius: var(--tenon-radius-md);
+  background: var(--tenon-background-raised);
+}
+.tenon-timeline__scroll:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 2px; }
+
+.tenon-timeline__body {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+}
+
+.tenon-timeline__rows { list-style: none; margin: 0; padding: 0; }
+
+.tenon-timeline__row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: var(--tenon-dimension-012) solid var(--tenon-stroke-subtle);
+}
+.tenon-timeline__lane:last-child > .tenon-timeline__rows > .tenon-timeline__row:last-child,
+.tenon-timeline--flat .tenon-timeline__rows > .tenon-timeline__row:last-child,
+.tenon-timeline__lane:last-child:not([open]) > .tenon-timeline__row--lane { border-bottom: 0; }
+
+.tenon-timeline__label {
+  box-sizing: border-box;
+  flex: none;
+  width: calc(var(--tenon-dimension-1200) * 2);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--tenon-dimension-075);
+  padding: 0 var(--tenon-dimension-125) 0 var(--tenon-dimension-100);
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--tenon-background-raised);
+  border-right: var(--tenon-dimension-012) solid var(--tenon-stroke-subtle);
+  font-size: var(--tenon-text-body-sm-size);
+  line-height: var(--tenon-text-body-sm-line-height);
+}
+.tenon-timeline__track {
+  position: relative;
+  flex: none;
+  min-height: calc(var(--tenon-dimension-400) + var(--tenon-dimension-025));
+}
+
+/* The row is the thing being read, so hovering tints label and track
+   together. The fill goes on the row and again on the sticky label, which
+   needs an opaque one of its own; never on the track, which would paint over
+   the weekend stripes and today's line for the row under the pointer. */
+.tenon-timeline__rows > .tenon-timeline__row:hover,
+.tenon-timeline__rows > .tenon-timeline__row:hover > .tenon-timeline__label { background: var(--tenon-background-hovered); }
+
+.tenon-timeline__title {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--tenon-dimension-100);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tenon-text-default);
+}
+.tenon-timeline__title--button {
+  margin: 0;
+  border: 0;
+  padding-inline: 0;
+  background: none;
+  font: inherit;
+  color: var(--tenon-text-link);
+  text-align: left;
+  cursor: pointer;
+}
+.tenon-timeline__title--button:hover { color: var(--tenon-text-link-hovered); text-decoration: underline; }
+.tenon-timeline__title--button:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: -2px; border-radius: var(--tenon-radius-sm); }
+
+/* The header: months above, week numbers under them, today's word on its
+   line below both, so it never sits on a month's name. Sticky, and above the labels, so a scroll either way slides under it. */
+.tenon-timeline__row--head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--tenon-background-raised);
+  border-bottom-color: var(--tenon-stroke-default);
+}
+.tenon-timeline__row--head .tenon-timeline__track {
+  min-height: calc(var(--tenon-dimension-600) + var(--tenon-dimension-050));
+  background: var(--tenon-background-raised);
+}
+.tenon-timeline__month,
+.tenon-timeline__week,
+.tenon-timeline__today-label {
+  position: absolute;
+  padding-left: var(--tenon-dimension-050);
+  white-space: nowrap;
+  font-size: var(--tenon-text-caption-sm-size);
+  line-height: var(--tenon-text-caption-sm-line-height);
+  pointer-events: none;
+}
+.tenon-timeline__month {
+  top: var(--tenon-dimension-050);
+  font-weight: 700;
+  letter-spacing: var(--tenon-text-overline-sm-letter-spacing);
+  text-transform: var(--tenon-text-overline-sm-case);
+  color: var(--tenon-text-subtle);
+}
+.tenon-timeline__week {
+  top: var(--tenon-dimension-250);
+  font-weight: 600;
+  color: var(--tenon-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+/* Today's word hangs off its line, and the line is carried up through the
+   header, which is sticky and paints over the full-height one below. */
+.tenon-timeline__today-label {
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: var(--tenon-dimension-050);
+  border-left: var(--tenon-dimension-012) solid var(--tenon-stroke-accent);
+  font-weight: 700;
+  text-transform: var(--tenon-text-overline-sm-case);
+  color: var(--tenon-text-accent);
+}
+
+/* The weekend stripes, week lines and today's line, in one layer the
+   height of the body, starting where the labels end. Weekends stay real
+   days on the scale and are marked rather than squeezed, so five working
+   days next to two off still reads as what it is. */
+.tenon-timeline__grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--tenon-dimension-1200) * 2);
+  pointer-events: none;
+}
+.tenon-timeline__weekend,
+.tenon-timeline__weekline,
+.tenon-timeline__today { position: absolute; top: 0; bottom: 0; }
+.tenon-timeline__weekend {
+  background-image: repeating-linear-gradient(45deg, var(--tenon-stroke-subtle) 0 3px, transparent 3px 12px);
+}
+.tenon-timeline__weekline { width: var(--tenon-dimension-012); background: var(--tenon-stroke-subtle); }
+.tenon-timeline__today { z-index: 1; width: var(--tenon-dimension-012); background: var(--tenon-stroke-accent); }
+
+/* A lane head: a fold, the lane's colour, its name in the overline and a
+   count. A native <details>, so folding it is the browser's and costs no
+   redraw. */
+.tenon-timeline__lane { display: block; }
+.tenon-timeline__lane > summary { list-style: none; cursor: pointer; }
+.tenon-timeline__lane > summary::-webkit-details-marker { display: none; }
+.tenon-timeline__lane > summary:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: -2px; }
+.tenon-timeline__row--lane,
+.tenon-timeline__row--lane > .tenon-timeline__label { background: var(--tenon-background-subtle); }
+.tenon-timeline__row--lane > .tenon-timeline__label { gap: var(--tenon-dimension-075); }
+.tenon-timeline__chevron {
+  flex: none;
+  width: var(--tenon-dimension-075);
+  height: var(--tenon-dimension-075);
+  margin: 0 var(--tenon-dimension-025);
+  border-right: 1.5px solid var(--tenon-text-faint);
+  border-bottom: 1.5px solid var(--tenon-text-faint);
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+}
+.tenon-timeline__lane[open] > summary .tenon-timeline__chevron { transform: rotate(45deg); }
+.tenon-timeline__dot {
+  flex: none;
+  width: var(--tenon-dimension-100);
+  height: var(--tenon-dimension-100);
+  border-radius: var(--tenon-radius-full);
+  background: currentColor;
+}
+.tenon-timeline__lane-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tenon-dimension-075);
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--tenon-text-overline-family);
+  font-size: var(--tenon-text-overline-size);
+  font-weight: var(--tenon-text-overline-weight);
+  line-height: var(--tenon-text-overline-line-height);
+  letter-spacing: var(--tenon-text-overline-letter-spacing);
+  text-transform: var(--tenon-text-overline-case);
+  color: var(--tenon-text-subtle);
+}
+.tenon-timeline__count {
+  font-size: var(--tenon-text-label-size);
+  font-weight: var(--tenon-text-heading-5-weight);
+  letter-spacing: var(--tenon-text-body-letter-spacing);
+  text-transform: none;
+  color: var(--tenon-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The marks take their colour from a chart class as currentColor, so one
+   class colours the dot, the bar's fill and the outline of a start. */
+.tenon-timeline__mark {
+  position: absolute;
+  top: var(--tenon-dimension-100);
+  height: var(--tenon-dimension-200);
+}
+.tenon-timeline__mark--bar {
+  box-sizing: border-box;
+  border-radius: var(--tenon-radius-default);
+  background: currentColor;
+}
+/* A bar cut at the range's edge loses its rounding there, so it reads as
+   running on rather than ending. */
+.tenon-timeline__mark--clipped-start { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.tenon-timeline__mark--clipped-end { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+/* The diamonds sit centred in their day's column, so one on today sits on
+   today's line. The span is the column; the diamond is drawn inside it. */
+.tenon-timeline__mark--end::before,
+.tenon-timeline__mark--start::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--tenon-dimension-150);
+  height: var(--tenon-dimension-150);
+  margin: calc(var(--tenon-dimension-150) / -2) 0 0 calc(var(--tenon-dimension-150) / -2);
+  border-radius: var(--tenon-radius-sm);
+  transform: rotate(45deg);
+  background: currentColor;
+}
+.tenon-timeline__mark--start::before {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.tenon-timeline__chart-1 { color: var(--tenon-chart-1-solid); }
+.tenon-timeline__chart-2 { color: var(--tenon-chart-2-solid); }
+.tenon-timeline__chart-3 { color: var(--tenon-chart-3-solid); }
+.tenon-timeline__chart-4 { color: var(--tenon-chart-4-solid); }
+.tenon-timeline__chart-5 { color: var(--tenon-chart-5-solid); }
+.tenon-timeline__chart-6 { color: var(--tenon-chart-6-solid); }
+.tenon-timeline__chart-7 { color: var(--tenon-chart-7-solid); }
+.tenon-timeline__chart-8 { color: var(--tenon-chart-8-solid); }
+.tenon-timeline__chart-9 { color: var(--tenon-chart-9-solid); }
+.tenon-timeline__chart-10 { color: var(--tenon-chart-10-solid); }
+
+/* What the mark means, for a screen reader; the picture says it to the eye. */
+.tenon-timeline__dates {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tenon-timeline__empty {
+  margin: 0;
+  font-size: var(--tenon-text-label-size);
+  color: var(--tenon-text-faint);
+}
+
+/* A phone keeps the scale and scrolls it sideways; only the title column
+   narrows, here and on the grid layer together. */
+@media (max-width: 600px) {
+  .tenon-timeline__label { width: calc(var(--tenon-dimension-1200) + var(--tenon-dimension-400)); }
+  .tenon-timeline__grid { left: calc(var(--tenon-dimension-1200) + var(--tenon-dimension-400)); }
+}

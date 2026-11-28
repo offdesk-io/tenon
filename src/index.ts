@@ -143,6 +143,10 @@ export { TableView, sortItems, summarize } from './components/TableView/TableVie
 export type {
   TableViewProps, TableColumn, TableSort, TableSortDir, TableSummary, TableSummaryGroups, TableCellValue,
 } from './components/TableView/TableView';
+export { TimelineView, timelineScale, timelineMark, isoWeek, daysBetween } from './components/TimelineView/TimelineView';
+export type {
+  TimelineViewProps, TimelineLaneConfig, TimelineLabelContext, TimelineScale, TimelineMark, TimelineMarkKind,
+} from './components/TimelineView/TimelineView';
 export { Sparkline } from './components/Sparkline/Sparkline';
 export type { SparklineProps, SparklinePoint } from './components/Sparkline/Sparkline';
 export type { ViewStatus } from './components/ViewStatus/ViewStatus';

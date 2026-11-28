@@ -263,7 +263,7 @@ Thirty-four: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, the
 `useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`, then `Progress`. `LinkButton` is `Button`'s anchor form and is not counted
 separately, and nor are `ColumnEmpty`, `ColumnAdd`, `ColumnSort` and `ColumnFilter`, which are parts of a `Column`. Over them sit the page-level views, counted apart because each is a
 whole screen built from the components rather than one more of them: `BoardView`,
-`CalendarView`, `ListView` and `TableView`, with `Sparkline` as the one small chart
+`CalendarView`, `ListView`, `TableView` and `TimelineView`, with `Sparkline` as the one small chart
 `TableView` needed. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
 JavaScript app too.
 
@@ -840,6 +840,35 @@ the same axes so the lines compare, `xScale="sqrt"` keeps readings at 24, 48 and
 hours apart from one at a week, and `marks` draws a dashed upright at each reading
 time. Each dot carries its label as a tooltip, and `label` says what the line shows in
 place of the picture.
+
+**`TimelineView` is things across dates, one lane per group**, the task board's
+Timeline on tokens. `getStart` and `getEnd` give `YYYY-MM-DD` (a date and time is read as
+its day), and the mark follows the board's rule of drawing only the dates there are. Both
+make a bar from the earlier to the later. An end with no start is a diamond on that day
+rather than a bar backed by a start nobody set, and a start with no end is the same
+diamond outlined, so a start never reads as a deadline. An item with neither keeps its row
+with an empty track, so it is still on the page. The scale has the month names, ISO week
+numbers on each Monday, a week line, striped weekends that stay real days rather than being
+squeezed, and today's line down the middle of today's column.
+
+Lanes come the way `ListView`'s groups do, through `groupBy` and `lanes`, `{ key, label,
+chart? }`, in the order given and the rest after, and `chart` colours the lane's dot and its
+bars with `chart.N`; unset, a lane takes its place in the order. `getChart` colours one item
+over its lane. Each lane is a native `<details>`, so the browser folds it and nothing in the
+view holds state: `collapsed` names the lanes drawn shut and `onLaneToggle(key, open)` says
+when the reader changes one, for an app that wants to remember. Without `groupBy` the rows
+are drawn with no lane heads. Left alone, the range runs from three days before the earliest
+date or today to four days after the latest, and is at least `minDays` long, 56 by default,
+so three things next week are not a two-inch strip. `from` and `to` fix it, and a bar that
+runs past either edge is cut square there. `dayWidth` is pixels per day, 28 by default.
+
+It uses no hooks, so it renders in an app that links Tenon by `file:` path with a second
+copy of React, where `useId` once crashed. The one box scrolls both ways, the header
+holding at the top and the title column at the left, and on a phone the title column narrows
+and the scale scrolls sideways at the same day width. Each mark says its dates in words to a
+screen reader and in its tooltip. It changes nothing: the board's drags, lane sort, row
+reorder and column resize stayed behind, and the drag comes later as props of its own.
+`timelineScale`, `timelineMark`, `isoWeek` and `daysBetween` are the arithmetic on its own.
 
 ## Using it
 

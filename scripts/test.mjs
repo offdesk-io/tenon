@@ -662,3 +662,150 @@ describe('TableView', async () => {
     });
   });
 });
+
+describe('TimelineView', async () => {
+  const { TimelineView, timelineScale, timelineMark, isoWeek, daysBetween } = await import('../dist/tenon-react.js');
+  const items = [
+    { id: 'a', lane: 'roof', t: 'Scaffold', s: '2026-11-23', e: '2026-11-27' },
+    { id: 'b', lane: 'roof', t: 'Gutters', e: '2026-11-28T15:00' },
+    { id: 'c', lane: 'kitchen', t: 'Repaint', s: '2026-12-01' },
+    { id: 'd', lane: 'kitchen', t: 'Someday' },
+    { id: 'e', lane: 'odd', t: 'Long', s: '2026-11-10', e: '2026-12-31' },
+  ];
+  const lanes = [{ key: 'kitchen', label: 'Kitchen', chart: 2 }, { key: 'roof', label: 'Roof' }, { key: 'empty', label: 'Empty' }];
+  const base = {
+    items, lanes, getKey: (i) => i.id, getStart: (i) => i.s, getEnd: (i) => i.e, getTitle: (i) => i.t,
+    groupBy: (i) => i.lane, today: '2026-11-28', from: '2026-11-20', to: '2026-12-08', dayWidth: 10,
+  };
+  const render = (props = {}) => renderToStaticMarkup(h(TimelineView, { ...base, ...props }));
+  const row = (html, id) => html.match(new RegExp(`<li class="tenon-timeline__row" data-item="${id}">(.*?)</li>`))?.[1] ?? '';
+
+  describe('the date arithmetic', () => {
+    it('counts whole days, across a clock change too', () => {
+      assert.equal(daysBetween('2026-11-20', '2026-12-08'), 18);
+      assert.equal(daysBetween('2026-03-28', '2026-03-30'), 2);
+      assert.equal(daysBetween('2026-10-24', '2026-10-26'), 2);
+      assert.equal(daysBetween('2026-12-08', '2026-11-20'), -18);
+    });
+
+    it('numbers weeks the ISO way', () => {
+      assert.equal(isoWeek('2026-11-28'), 48);
+      assert.equal(isoWeek('2026-12-28'), 53, '2026 starts on a Thursday, so it has 53 weeks');
+      assert.equal(isoWeek('2027-01-01'), 53, 'a Friday still in the last week of 2026');
+      assert.equal(isoWeek('2027-01-04'), 1);
+      assert.equal(isoWeek('2026-01-01'), 1);
+    });
+
+    it('pads the items\' dates and today, and holds to the fewest days', () => {
+      const s = timelineScale({ dates: ['2026-11-10', '2026-11-20'], today: '2026-11-18' });
+      assert.equal(s.start, '2026-11-07');
+      assert.equal(s.days, 56);
+      assert.equal(s.end, '2027-01-01');
+      assert.equal(s.today, 11.5, 'the middle of today\'s column');
+      const long = timelineScale({ dates: ['2026-09-01', '2026-12-31'], today: '2026-11-18' });
+      assert.deepEqual([long.start, long.end, long.days], ['2026-08-29', '2027-01-04', 129]);
+      const early = timelineScale({ dates: ['2026-12-20'], today: '2026-11-18', minDays: 7 });
+      assert.deepEqual([early.start, early.end], ['2026-11-15', '2026-12-24'], 'today is always in the default range');
+    });
+
+    it('marks month starts, Mondays and weekends inside the range', () => {
+      const s = timelineScale({ dates: ['2026-11-10', '2026-11-20'], today: '2026-11-18' });
+      assert.deepEqual(s.months, [{ offset: 24, label: 'Dec 2026' }, { offset: 55, label: 'Jan 2027' }]);
+      assert.deepEqual(s.weeks[0], { offset: 2, n: 46 });
+      assert.ok(s.weeks.every((w, i) => i === 0 || w.offset - s.weeks[i - 1].offset === 7));
+      assert.deepEqual(s.weekends[0], { offset: 0, days: 2 }, '7 Nov 2026 is a Saturday');
+      assert.equal(s.weekends.at(-1).offset, 49);
+    });
+
+    it('takes a fixed range, and has no today when today is outside it', () => {
+      const s = timelineScale({ today: '2026-11-28', from: '2026-11-20', to: '2026-12-08' });
+      assert.deepEqual([s.days, s.today], [19, 8.5]);
+      assert.equal(timelineScale({ today: '2026-12-20', from: '2026-11-20', to: '2026-12-08' }).today, null);
+      assert.deepEqual(timelineScale({ today: '2026-11-28', from: '2026-11-20', to: '2026-11-20' }).days, 1);
+    });
+
+    it('places a bar, the two diamonds and nothing', () => {
+      const s = { start: '2026-11-20', days: 19 };
+      assert.deepEqual(timelineMark('2026-11-22', '2026-11-25', s), { kind: 'bar', offset: 2, span: 4, clippedStart: false, clippedEnd: false });
+      assert.deepEqual(timelineMark('2026-11-25', '2026-11-22', s), { kind: 'bar', offset: 2, span: 4, clippedStart: false, clippedEnd: false }, 'the wrong way round');
+      assert.deepEqual(timelineMark('2026-11-19', '2026-12-10', s), { kind: 'bar', offset: 0, span: 19, clippedStart: true, clippedEnd: true });
+      assert.deepEqual(timelineMark('', '2026-11-28', s), { kind: 'end', offset: 8, span: 1, clippedStart: false, clippedEnd: false });
+      assert.deepEqual(timelineMark('2026-11-28', '', s), { kind: 'start', offset: 8, span: 1, clippedStart: false, clippedEnd: false });
+      assert.equal(timelineMark('', '', s), null);
+      assert.equal(timelineMark('', '2026-12-09', s), null);
+      assert.equal(timelineMark('2026-10-01', '2026-10-05', s), null);
+    });
+  });
+
+  it('renders without a hook, so a second copy of React in a linked app cannot break it', () => {
+    const tree = TimelineView({ ...base });
+    assert.match(renderToStaticMarkup(tree), /tenon-timeline__lane/);
+  });
+
+  it('draws a lane per group in the order given, the rest after, with counts and colours', () => {
+    const html = render();
+    const drawn = [...html.matchAll(/<details class="tenon-timeline__lane" data-lane="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(drawn, ['kitchen', 'roof', 'odd'], 'an empty named lane is left off');
+    assert.match(html, /<span class="tenon-timeline__dot tenon-timeline__chart-2" aria-hidden="true"><\/span><h2 class="tenon-timeline__lane-title">Kitchen<span class="tenon-timeline__count">2<\/span><\/h2>/);
+    assert.match(html, /tenon-timeline__dot tenon-timeline__chart-2"[\s\S]*tenon-timeline__dot tenon-timeline__chart-2"[\s\S]*tenon-timeline__dot tenon-timeline__chart-3"/, 'unset colours follow the lane\'s place');
+    assert.deepEqual([...render({ showEmptyLanes: true }).matchAll(/data-lane="([^"]+)"/g)].map((m) => m[1]), ['kitchen', 'roof', 'empty', 'odd']);
+  });
+
+  it('places bars and diamonds by date, in pixels', () => {
+    const html = render();
+    assert.match(row(html, 'a'), /<span class="tenon-timeline__mark tenon-timeline__mark--bar tenon-timeline__chart-2" style="left:30px;width:50px" data-start="2026-11-23" data-end="2026-11-27" title="Scaffold: 23 Nov 2026 to 27 Nov 2026"><\/span>/);
+    assert.match(row(html, 'b'), /tenon-timeline__mark--end[^"]*" style="left:80px;width:10px" data-end="2026-11-28"/, 'a date and time is read as its day');
+    assert.match(row(html, 'c'), /tenon-timeline__mark--start[^"]*" style="left:110px;width:10px"/);
+    assert.match(row(html, 'e'), /tenon-timeline__mark--bar tenon-timeline__mark--clipped-start tenon-timeline__mark--clipped-end[^"]*" style="left:0px;width:190px"/);
+    assert.doesNotMatch(row(html, 'd'), /tenon-timeline__mark/, 'no dates, an empty track');
+    assert.match(row(html, 'd'), /<span class="tenon-timeline__dates">No dates<\/span>/);
+    assert.match(row(html, 'b'), /<span class="tenon-timeline__dates">Ends 28 Nov 2026<\/span>/);
+    assert.match(html, /<div class="tenon-timeline__track" style="width:190px">/);
+  });
+
+  it('draws today\'s line and label, and none when today is out of range', () => {
+    const html = render();
+    assert.match(html, /<span class="tenon-timeline__today" style="left:85px" data-day="2026-11-28"><\/span>/);
+    assert.match(html, /<span class="tenon-timeline__today-label" style="left:85px">Today<\/span>/);
+    assert.doesNotMatch(render({ today: '2027-02-01' }), /tenon-timeline__today/);
+  });
+
+  it('draws the scale: weeks, week lines and weekends', () => {
+    const html = render();
+    assert.deepEqual([...html.matchAll(/tenon-timeline__week" style="left:(\d+)px">W(\d+)/g)].map((m) => `${m[1]}:${m[2]}`), ['30:48', '100:49', '170:50']);
+    assert.equal([...html.matchAll(/tenon-timeline__weekline"/g)].length, 3);
+    assert.match(html, /<span class="tenon-timeline__weekend" style="left:10px;width:20px"><\/span>/, '21 and 22 Nov');
+    assert.match(html, /<span class="tenon-timeline__month" style="left:110px">Dec 2026<\/span>/);
+  });
+
+  it('folds the lanes it is told to, and leaves the rest open', () => {
+    const html = render({ collapsed: ['roof'] });
+    assert.match(html, /<details class="tenon-timeline__lane" data-lane="roof">/);
+    assert.match(html, /<details class="tenon-timeline__lane" data-lane="kitchen" open="">/);
+    assert.match(html, /<details class="tenon-timeline__lane" data-lane="roof"><summary class="tenon-timeline__row tenon-timeline__row--lane">/, 'the head is the summary, so the browser folds it');
+  });
+
+  it('makes the label a button with onOpen, and hands over to renderLabel', () => {
+    assert.match(row(render({ onOpen: () => {} }), 'a'), /<button type="button" class="tenon-timeline__title tenon-timeline__title--button">Scaffold<\/button>/);
+    assert.match(row(render(), 'a'), /<span class="tenon-timeline__title">Scaffold<\/span>/);
+    assert.match(row(render({ renderLabel: (i, c) => h('i', null, `${i.id}:${c.lane}:${c.start}:${c.end}`) }), 'b'), /<i>b:roof::2026-11-28<\/i>/);
+  });
+
+  it('colours one item over its lane, and draws no lanes without groupBy', () => {
+    assert.match(row(render({ getChart: (i) => (i.id === 'a' ? 7 : null) }), 'a'), /tenon-timeline__chart-7/);
+    const flat = render({ groupBy: undefined });
+    assert.doesNotMatch(flat, /<details/);
+    assert.match(flat, /^<div class="tenon-timeline tenon-timeline--flat">/);
+    assert.equal([...flat.matchAll(/data-item=/g)].length, 5);
+  });
+
+  it('scrolls in a named, focusable region, and says it is empty when it is', () => {
+    assert.match(render(), /<div class="tenon-timeline__scroll" role="region" aria-label="Timeline" tabindex="0">/);
+    assert.equal(render({ items: [], empty: 'No jobs.' }), '<div class="tenon-timeline"><p class="tenon-timeline__empty">No jobs.</p></div>');
+  });
+
+  it('writes nothing: no drag, no date change, no input', () => {
+    const html = render({ onOpen: () => {} });
+    assert.doesNotMatch(html, /draggable|<input|contenteditable/);
+  });
+});
