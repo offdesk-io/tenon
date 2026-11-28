@@ -14,8 +14,10 @@ export type { BadgeProps, BadgeTone } from './components/Badge/Badge';
 export { Tag } from './components/Tag/Tag';
 export type { TagProps, TagTone, TagChart } from './components/Tag/Tag';
 
-export { Column, ColumnEmpty } from './components/Column/Column';
-export type { ColumnProps, ColumnEmptyProps, ColumnTone, ColumnLayout, ColumnDropState } from './components/Column/Column';
+export { Column, ColumnEmpty, ColumnAdd } from './components/Column/Column';
+export type {
+  ColumnProps, ColumnEmptyProps, ColumnAddProps, ColumnTone, ColumnLayout, ColumnDropState,
+} from './components/Column/Column';
 
 export { Stat } from './components/Stat/Stat';
 export type { StatProps, StatTone, StatSize } from './components/Stat/Stat';

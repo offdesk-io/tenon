@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BoardView, Button, Card, Field, Modal, Tag, moveBoardItem } from '../src';
+import { BoardView, Button, Card, ColumnAdd, Field, Modal, Tag, moveBoardItem } from '../src';
 import type { BoardColumnConfig, BoardMove } from '../src';
 
 const meta = {
@@ -189,7 +189,7 @@ export const Locked: Story = {
    column is the screen less the edge of the next, the board snaps to a column,
    and the strip above says which one is on screen; a name scrolls to its
    column. Storybook's canvas is often under 768px already; narrow the window
-   if it is not. */
+   if it is not. Every column but Done has an Add at its foot. */
 const SIX: BoardColumnConfig[] = [
   { key: 'inbox', label: 'Inbox' },
   { key: 'ideas', label: 'Ideas' },
@@ -210,11 +210,18 @@ const SPREAD: Chore[] = [
 
 function SixColumns() {
   const [items, setItems] = useState(SPREAD);
+  const next = useRef(1);
+  /* The Add at each column's foot is ColumnAdd in the footer slot. Here it
+     adds a numbered chore; an app would open its own form. */
+  const add = (stage: string) => {
+    const n = next.current++;
+    setItems((prev) => [...prev, { id: `new${n}`, title: `New chore ${n}`, stage, area: 'Unsorted' }]);
+  };
   return (
     <BoardView
       aria-label="Chores, six columns"
       columnTabs
-      columns={SIX}
+      columns={SIX.map((c) => (c.key === 'done' ? c : { ...c, footer: <ColumnAdd onClick={() => add(c.key)}>Add a chore</ColumnAdd> }))}
       items={items}
       getKey={(c) => c.id}
       getColumn={(c) => c.stage}
@@ -225,4 +232,4 @@ function SixColumns() {
   );
 }
 
-export const SixColumnsScrolling: Story = { name: 'Six columns, scrolling sideways', render: () => <SixColumns /> };
+export const SixColumnsScrolling: Story = { name: 'Six columns, scrolling sideways, with Add', render: () => <SixColumns /> };

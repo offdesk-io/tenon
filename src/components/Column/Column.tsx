@@ -1,4 +1,4 @@
-import type { ReactNode, HTMLAttributes, ElementType } from 'react';
+import type { ReactNode, HTMLAttributes, ElementType, ButtonHTMLAttributes } from 'react';
 import { cx } from '../../utils';
 import './Column.css';
 
@@ -130,5 +130,20 @@ export function ColumnEmpty({ boxed, className, children, ...rest }: ColumnEmpty
     <div className={cx('tenon-column-empty', boxed && 'tenon-column-empty--boxed', className)} {...rest}>
       {children}
     </div>
+  );
+}
+
+export interface ColumnAddProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** What it adds, as words: "Add a task". A plus is drawn before it. */
+  children: ReactNode;
+}
+
+/** The button at the foot of a column that adds to it, for the footer slot. */
+export function ColumnAdd({ className, type = 'button', children, ...rest }: ColumnAddProps) {
+  return (
+    <button type={type} className={cx('tenon-column-add', className)} {...rest}>
+      <span className="tenon-column-add__plus" aria-hidden="true">+</span>
+      {children}
+    </button>
   );
 }

@@ -1,4 +1,4 @@
-import { ReactNode, HTMLAttributes, ElementType } from 'react';
+import { ReactNode, HTMLAttributes, ElementType, ButtonHTMLAttributes } from 'react';
 export type ColumnTone = 'default' | 'accent' | 'success' | 'warning' | 'error' | 'running';
 export type ColumnLayout = 'stack' | 'prose';
 export type ColumnDropState = 'accept' | 'deny';
@@ -59,3 +59,9 @@ export interface ColumnEmptyProps extends HTMLAttributes<HTMLDivElement> {
 }
 /** What a column draws when there is nothing in it. */
 export declare function ColumnEmpty({ boxed, className, children, ...rest }: ColumnEmptyProps): import("react").JSX.Element;
+export interface ColumnAddProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+    /** What it adds, as words: "Add a task". A plus is drawn before it. */
+    children: ReactNode;
+}
+/** The button at the foot of a column that adds to it, for the footer slot. */
+export declare function ColumnAdd({ className, type, children, ...rest }: ColumnAddProps): import("react").JSX.Element;

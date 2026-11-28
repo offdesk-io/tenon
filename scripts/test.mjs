@@ -238,6 +238,26 @@ describe('BoardView', async () => {
   });
 });
 
+describe('ColumnAdd', async () => {
+  const { Column, ColumnAdd } = await import('../dist/tenon-react.js');
+
+  it('is a button that draws its own plus before the words', () => {
+    const html = renderToStaticMarkup(h(ColumnAdd, null, 'Add a task'));
+    assert.equal(html, '<button type="button" class="tenon-column-add"><span class="tenon-column-add__plus" aria-hidden="true">+</span>Add a task</button>');
+  });
+
+  it('sits in the column footer, outside the body', () => {
+    const html = renderToStaticMarkup(h(Column, { title: 'To do', footer: h(ColumnAdd, null, 'Add') }, 'card'));
+    assert.match(html, /<div class="tenon-column__body">card<\/div><div class="tenon-column__footer"><button type="button" class="tenon-column-add">/);
+  });
+
+  it('is dashed and full width in tenon-react.css', () => {
+    const rule = css.match(/\.tenon-column-add\s*\{([^}]*)\}/)?.[1] ?? '';
+    assert.match(rule, /border:\s*1px dashed/);
+    assert.match(rule, /width:\s*100%/);
+  });
+});
+
 describe('CalendarView', async () => {
   const { CalendarView, monthWeeks } = await import('../dist/tenon-react.js');
   const items = [

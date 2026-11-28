@@ -324,6 +324,12 @@ of. `ColumnEmpty` is what a column draws when there is nothing in it, and
 `boxed` is for a wide one, where a single faint line reads as a column that
 failed to load.
 
+`ColumnAdd` is the button at the foot of a column that adds to it, the task board's
+`+ Add task`, for the `footer` slot: the column's full width, dashed and faint, so it
+reads as a place a card would go rather than as one more card. Its children are the
+words and it draws the plus itself. It is a plain button, and what it adds, and how, is
+the app's.
+
 `Stat` is the task board's StatCard: one number, boxed, with what it counts under
 it. It was three spans scoped to the Reports view until it was pulled out, so
 the shape the task board uses for "the answer to the question you opened this view
@@ -721,6 +727,9 @@ interface BoardViewProps<T> {
   columnTabs?: boolean;   // the strip of names below 768px
 }
 ```
+
+A column's `footer` is outside its body, so it stays at the foot rather than among the
+cards, and is where a `ColumnAdd` goes.
 
 Columns are 288px, Binder's 18rem, side by side and scrolling sideways; set
 `--tenon-board-column-width` on the board for wider cards. Below 768px they stay side

@@ -196,3 +196,34 @@
   border-radius: var(--tenon-radius-md);
   padding: var(--tenon-dimension-125) var(--tenon-dimension-150);
 }
+
+/* ---- add ----
+
+   The task board's .addbtn: the full width of the column's foot, dashed and
+   faint, so it reads as a place a card would go rather than as one more
+   card. Dashed as the task board drew it, beside a dashed column there; a
+   button's dash and a column's edge are far enough apart in size not to be
+   read as the same mark. */
+.tenon-column-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tenon-dimension-050);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--tenon-dimension-075);
+  border: 1px dashed var(--tenon-stroke-default);
+  border-radius: var(--tenon-radius-md);
+  background: transparent;
+  color: var(--tenon-text-faint);
+  font-family: var(--tenon-text-label-family);
+  font-size: var(--tenon-text-label-size);
+  font-weight: var(--tenon-text-label-weight);
+  line-height: var(--tenon-text-label-line-height);
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+.tenon-column-add:hover { color: var(--tenon-text-default); border-color: var(--tenon-text-faint); }
+.tenon-column-add:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 1px; }
+.tenon-column-add:disabled { cursor: default; color: var(--tenon-text-faint); border-color: var(--tenon-stroke-subtle); }
+.tenon-column-add__plus { font-size: var(--tenon-text-body-size); line-height: 1; }

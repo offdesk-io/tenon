@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button, Card, Column, ColumnEmpty } from '../src';
+import { Button, Card, Column, ColumnAdd, ColumnEmpty } from '../src';
 
 const meta = {
   title: 'Components/Column',
@@ -24,7 +24,7 @@ export const OfCards: Story = {
     count: 3,
     action: <Button size="sm" variant="ghost">sort</Button>,
     desc: 'What is actually next, as opposed to what exists.',
-    footer: <Button size="sm" variant="ghost" style={{ width: '100%' }}>+ add</Button>,
+    footer: <ColumnAdd>Add a task</ColumnAdd>,
     children: (
       <>
         <Card accent="var(--tenon-chart-1)" title="Ship the tokens" meta="People" />
