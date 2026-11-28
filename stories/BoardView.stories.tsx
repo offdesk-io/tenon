@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BoardView, Button, Card, ColumnAdd, Field, Modal, Tag, moveBoardItem } from '../src';
+import { BoardView, Button, Card, ColumnAdd, ColumnFilter, ColumnSort, Field, Modal, Tag, moveBoardItem } from '../src';
 import type { BoardColumnConfig, BoardMove } from '../src';
 
 const meta = {
@@ -233,3 +233,61 @@ function SixColumns() {
 }
 
 export const SixColumnsScrolling: Story = { name: 'Six columns, scrolling sideways, with Add', render: () => <SixColumns /> };
+
+/* A sort toggle and a filter in each column's head, and the line under the
+   title that says what the column is for. Both are the app's: it sorts and
+   narrows the items it hands the board, and the head's controls only say
+   which. Hand-reordering is off while any column is sorted, as on the task
+   board, since the sort would undo it. */
+function SortAndFilter() {
+  const [items, setItems] = useState(START);
+  const [sorted, setSorted] = useState<Record<string, boolean>>({});
+  const [areas, setAreas] = useState<Record<string, string | null>>({});
+
+  const shown = COLUMNS.flatMap(({ key }) => {
+    const list = items.filter((c) => c.stage === key && (!areas[key] || c.area === areas[key]));
+    return sorted[key] ? [...list].sort((x, y) => x.title.localeCompare(y.title)) : list;
+  });
+
+  const columns = COLUMNS.map((c): BoardColumnConfig => {
+    const own = items.filter((i) => i.stage === c.key);
+    const counts = new Map<string, number>();
+    own.forEach((i) => counts.set(i.area, (counts.get(i.area) ?? 0) + 1));
+    return {
+      ...c,
+      sort: (
+        <ColumnSort
+          label="A to Z"
+          title={sorted[c.key] ? 'Sorted by title. Click for your own order.' : 'Your own order. Click to sort by title.'}
+          on={!!sorted[c.key]}
+          onChange={(on) => setSorted((s) => ({ ...s, [c.key]: on }))}
+        />
+      ),
+      filters: own.length ? (
+        <ColumnFilter
+          aria-label={`Narrow ${c.key} by area`}
+          value={areas[c.key] ?? null}
+          total={own.length}
+          options={[...counts].map(([area, count]) => ({ value: area, label: area, count }))}
+          onChange={(v) => setAreas((a) => ({ ...a, [c.key]: v }))}
+        />
+      ) : null,
+    };
+  });
+
+  return (
+    <BoardView
+      aria-label="Chores, sorted and narrowed"
+      columns={columns}
+      items={shown}
+      reorder={!Object.values(sorted).some(Boolean)}
+      getKey={(c) => c.id}
+      getColumn={(c) => c.stage}
+      getTitle={(c) => c.title}
+      getMeta={(c) => c.area}
+      onMove={(m) => { setItems((prev) => moveBoardItem(prev, m, (c) => c.id, (c) => c.stage, setStage)); }}
+    />
+  );
+}
+
+export const SortAndFilterInTheHead: Story = { name: 'Sort and filter in the head', render: () => <SortAndFilter /> };

@@ -11,8 +11,14 @@ export interface BoardColumnConfig {
     tone?: ColumnTone;
     muted?: boolean;
     dashed?: boolean;
+    /** First in the head's right-hand group, before the count: a ColumnSort.
+     *  The sort is the app's, which hands the board the column's items in order. */
+    sort?: ReactNode;
     /** In the head's right-hand group, after the count. */
     action?: ReactNode;
+    /** Last in the head's right-hand group: a ColumnFilter. The narrowing is the
+     *  app's, which leaves the hidden items out of `items`. */
+    filters?: ReactNode;
     footer?: ReactNode;
     /** What the column says when nothing is in it. */
     empty?: ReactNode;

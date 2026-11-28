@@ -324,6 +324,19 @@ of. `ColumnEmpty` is what a column draws when there is nothing in it, and
 `boxed` is for a wide one, where a single faint line reads as a column that
 failed to load.
 
+`ColumnSort` and `ColumnFilter` are the two controls the task board puts in a column's
+head, for its `sort` and `filters` slots. `ColumnSort` is a toggle, `on`, `onChange` and a
+`label` that names the order, "by priority": off it is a faint ⇅, since the app's own
+order is the normal state and needs no announcing, and on it says the label in the
+accent. It is full strength while the column is hovered, and always on a touch screen,
+which never hovers. `ColumnFilter` is a field showing what the column is narrowed to and
+how many that leaves, "All 12", over a menu of `options`, `{ value, label, count }`, with
+`value` null for all of them. The arrow keys open and walk it, Escape and Tab shut it, and
+the panel hangs off the right edge, since a column's head ends near the column's own.
+Neither sorts or narrows anything. The app does, and hands the column the cards in the
+order and number the controls say, so the logic stays with the data it reads. An option
+with no cards behind it is the app's to leave out.
+
 `ColumnAdd` is the button at the foot of a column that adds to it, the task board's
 `+ Add task`, for the `footer` slot: the column's full width, dashed and faint, so it
 reads as a place a card would go rather than as one more card. Its children are the
@@ -675,8 +688,9 @@ components covers the rest. `ViewStatus` is the one shape they share for the def
 a string for a neutral `Pill`, or `{ label, tone }`.
 
 **`BoardView` is a row of `Column`s that cards are dragged between.** Columns come
-from config, `{ key, label, description?, count?, tone?, muted?, dashed?, action?,
-footer?, empty? }`, and the count is the number of cards unless the config gives one
+from config, `{ key, label, description?, count?, tone?, muted?, dashed?, sort?, action?,
+filters?, footer?, empty? }`, each passed to the `Column` slot of the same name
+(`description` to `desc`), and the count is the number of cards unless the config gives one
 (`null` hides it). The drag is the task board's and Binder's `useColumnDrag`, run on
 the same core as `useReorder`: the whole card is the picture, the fade waits a tick,
 the column body claims the drop, and the drop rather than `dragend` ends the drag,

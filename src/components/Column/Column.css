@@ -227,3 +227,121 @@
 .tenon-column-add:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 1px; }
 .tenon-column-add:disabled { cursor: default; color: var(--tenon-text-faint); border-color: var(--tenon-stroke-subtle); }
 .tenon-column-add__plus { font-size: var(--tenon-text-body-size); line-height: 1; }
+
+/* ---- sort and filter, for the head's right-hand group ----
+
+   Both sit inside the head, which is set in the overline, so each takes back
+   the case, tracking and weight a control is drawn in. */
+
+/* The task board's sortbtn. Quiet until it is on, because the app's own order
+   is the normal state and needs no announcing; full strength while the column
+   is hovered, and always on a touch screen, which never hovers and would
+   otherwise only ever see it looking switched off. */
+.tenon-column-sort {
+  flex: none;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--tenon-radius-default);
+  padding: var(--tenon-dimension-025) var(--tenon-dimension-075);
+  font-family: var(--tenon-text-label-family);
+  font-size: var(--tenon-text-label-size);
+  font-weight: var(--tenon-text-heading-6-weight);
+  line-height: var(--tenon-text-label-line-height);
+  letter-spacing: var(--tenon-text-body-letter-spacing);
+  text-transform: none;
+  color: var(--tenon-text-faint);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 120ms ease;
+}
+.tenon-column:hover .tenon-column-sort, .tenon-column-sort:focus-visible { opacity: 1; }
+.tenon-column-sort:hover { color: var(--tenon-text-default); border-color: var(--tenon-stroke-default); }
+.tenon-column-sort:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 1px; }
+@media (hover: none) { .tenon-column-sort { opacity: 1; } }
+.tenon-column-sort--on {
+  opacity: 1;
+  color: var(--tenon-text-accent);
+  border-color: color-mix(in srgb, var(--tenon-stroke-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--tenon-background-accent) 8%, transparent);
+}
+.tenon-column-sort--on:hover { color: var(--tenon-text-accent); border-color: var(--tenon-stroke-accent); }
+
+/* The task board's colfilter: a field with a caret, its panel hanging off the
+   right edge. */
+.tenon-column-filter {
+  position: relative;
+  flex: none;
+  font-family: var(--tenon-text-label-family);
+  font-size: var(--tenon-text-label-size);
+  font-weight: var(--tenon-text-label-weight);
+  line-height: var(--tenon-text-label-line-height);
+  letter-spacing: var(--tenon-text-body-letter-spacing);
+  text-transform: none;
+}
+.tenon-column-filter__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tenon-dimension-075);
+  border: 1px solid var(--tenon-stroke-default);
+  border-radius: var(--tenon-radius-default);
+  background: var(--tenon-background-default);
+  color: var(--tenon-text-default);
+  padding: var(--tenon-dimension-025) var(--tenon-dimension-100);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tenon-column-filter__button::after {
+  content: '\25be';
+  color: var(--tenon-text-subtle);
+  transition: transform 120ms ease;
+}
+.tenon-column-filter--open .tenon-column-filter__button::after { transform: rotate(180deg); }
+.tenon-column-filter__button:hover { border-color: var(--tenon-text-faint); }
+.tenon-column-filter__button:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 1px; }
+
+.tenon-column-filter__panel {
+  position: absolute;
+  top: calc(100% + var(--tenon-dimension-075));
+  right: 0;
+  z-index: 25;
+  box-sizing: border-box;
+  min-width: calc(var(--tenon-dimension-1400) + var(--tenon-dimension-400));
+  max-height: calc(var(--tenon-dimension-1200) * 2 + var(--tenon-dimension-600));
+  overflow: auto;
+  padding: var(--tenon-dimension-050);
+  background: var(--tenon-background-raised);
+  border: 1px solid var(--tenon-stroke-default);
+  border-radius: var(--tenon-radius-md);
+  box-shadow: var(--tenon-elevation-overlay);
+}
+.tenon-column-filter__item {
+  display: flex;
+  align-items: center;
+  gap: var(--tenon-dimension-100);
+  width: 100%;
+  padding: var(--tenon-dimension-075) var(--tenon-dimension-100);
+  border: none;
+  border-radius: var(--tenon-radius-default);
+  background: none;
+  color: var(--tenon-text-default);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tenon-column-filter__item:hover, .tenon-column-filter__item:focus-visible { background: var(--tenon-background-neutral); outline: none; }
+.tenon-column-filter__item--on { background: var(--tenon-background-neutral); font-weight: var(--tenon-text-heading-6-weight); }
+.tenon-column-filter__count {
+  margin-left: auto;
+  min-width: var(--tenon-dimension-250);
+  box-sizing: border-box;
+  padding: 0 var(--tenon-dimension-050);
+  border-radius: var(--tenon-radius-default);
+  background: var(--tenon-background-neutral);
+  color: var(--tenon-text-faint);
+  font-weight: var(--tenon-text-heading-6-weight);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.tenon-column-filter__item--on .tenon-column-filter__count { background: var(--tenon-background-raised); color: var(--tenon-text-subtle); }

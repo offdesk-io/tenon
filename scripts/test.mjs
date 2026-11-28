@@ -258,6 +258,43 @@ describe('ColumnAdd', async () => {
   });
 });
 
+describe('ColumnSort and ColumnFilter', async () => {
+  const { BoardView, ColumnSort, ColumnFilter } = await import('../dist/tenon-react.js');
+  const sort = (props) => renderToStaticMarkup(h(ColumnSort, { label: 'by priority', onChange: () => {}, ...props }));
+  const filter = (props) => renderToStaticMarkup(h(ColumnFilter, {
+    value: null, total: 5, onChange: () => {},
+    options: [{ value: 'g', label: 'Garden', count: 2 }, { value: 's', label: 'Shed', count: 3 }], ...props,
+  }));
+
+  it('draws the sort off as a faint arrow named by its label, and on as the label', () => {
+    assert.equal(sort({ on: false }), '<button type="button" class="tenon-column-sort" aria-pressed="false" aria-label="by priority"><span aria-hidden="true">\u21c5</span></button>');
+    assert.equal(sort({ on: true }), '<button type="button" class="tenon-column-sort tenon-column-sort--on" aria-pressed="true">by priority</button>');
+  });
+
+  it('shows All and the total with nothing narrowed, and the option and its count with one', () => {
+    assert.match(filter(), /<button type="button" class="tenon-column-filter__button" aria-haspopup="menu" aria-expanded="false" aria-label="Narrow this column: All 5">All 5<\/button>/);
+    assert.match(filter({ value: 's' }), />Shed 3<\/button>/);
+    assert.doesNotMatch(filter(), /role="menu"/, 'the panel is shut until opened');
+  });
+
+  it('passes a column\'s sort, filters and description through to its head', () => {
+    const html = renderToStaticMarkup(h(BoardView, {
+      columns: [{ key: 'a', label: 'A', description: 'What A is for.', sort: h('i', { id: 's' }), filters: h('i', { id: 'f' }), action: h('i', { id: 'act' }) }],
+      items: [], getKey: (i) => i.id, getColumn: (i) => i.col, onMove: () => true,
+    }));
+    const end = html.match(/<div class="tenon-column__head-end">(.*?)<\/div>/)?.[1] ?? '';
+    assert.equal(end, '<i id="s"></i><span class="tenon-column__count">0</span><i id="act"></i><i id="f"></i>');
+    assert.match(html, /<p class="tenon-column__desc">What A is for.<\/p>/);
+  });
+
+  it('resets the overline case inside the head', () => {
+    for (const cls of ['tenon-column-sort', 'tenon-column-filter']) {
+      const rule = css.match(new RegExp(`\\.${cls}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+      assert.match(rule, /text-transform:\s*none/, `${cls} resets text-transform`);
+    }
+  });
+});
+
 describe('CalendarView', async () => {
   const { CalendarView, monthWeeks } = await import('../dist/tenon-react.js');
   const items = [
