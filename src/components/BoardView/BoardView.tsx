@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { DragEvent, ElementType, FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
+import type { DragEvent, ElementType, FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from 'react';
 import { cx } from '../../utils';
 import { Card } from '../Card/Card';
 import { Column, ColumnEmpty } from '../Column/Column';
@@ -51,7 +51,14 @@ import './BoardView.css';
    edge of the next showing, and the board snaps to a column as it scrolls.
    `columnTabs` adds the task board's strip of column names above it, the
    one on screen lit, so a phone says how many columns there are and which
-   one it is looking at. A name scrolls the board to its column. */
+   one it is looking at. A name scrolls the board to its column.
+
+   A column can fold, as Overview's do, so a row of long columns is not all
+   open at once. It is the Column's own <details>, folded by the browser, so
+   the board reads whether it is shut off the page rather than from its
+   config: a folded column takes no drop, the arrow keys carry a card past
+   it, and its cards are no tab stops because a shut <details> draws none of
+   them. A card held over a column that is folded under it goes back. */
 
 export interface BoardColumnConfig {
   key: string;
@@ -74,6 +81,15 @@ export interface BoardColumnConfig {
   footer?: ReactNode;
   /** What the column says when nothing is in it. */
   empty?: ReactNode;
+  /** Draws the column as a <details> that folds shut from its head. A folded
+   *  column takes no drop, and the arrow keys carry a card past it. */
+  collapsible?: boolean;
+  /** Only read when `collapsible`. Open unless explicitly false. The board
+   *  hands it to the <details> and leaves the folding to the browser after
+   *  that, so an app that remembers it listens for the toggle itself. */
+  open?: boolean;
+  /** Written to data-column-collapse, for whatever remembers the state. */
+  collapseKey?: string;
 }
 
 export interface BoardMove<T> {
@@ -198,6 +214,13 @@ const ACTIONABLE = 'a[href], button, [role="button"], [role="link"]';
 
 const isPromise = (v: unknown): v is Promise<boolean | void> =>
   !!v && typeof (v as Promise<unknown>).then === 'function';
+
+/** Whether the column `el` sits in is a folded <details>. Read off the page
+ *  rather than the config, since the browser folds it without asking React. */
+const foldedAt = (el: Element | null | undefined) => {
+  const col = el?.closest?.('[data-board-column]');
+  return !!col && col.tagName === 'DETAILS' && !(col as HTMLDetailsElement).open;
+};
 
 export function BoardView<T>({
   columns, items, getKey, getColumn, onMove, canDrop, renderCard, getTitle, getMeta, getStatus, onOpen,
@@ -366,7 +389,7 @@ export function BoardView<T>({
   const bodyDrop = (col: string) => ({
     onDragOver: (ev: DragEvent<HTMLElement>) => {
       const d = drag.current;
-      if (!d) return;
+      if (!d || foldedAt(ev.currentTarget)) return;
       claim(ev);
       const ok = allowed(d.key, d.from, col) && (reorder || col !== d.from);
       if (!ok && ev.dataTransfer) ev.dataTransfer.dropEffect = 'none';
@@ -380,7 +403,7 @@ export function BoardView<T>({
     },
     onDrop: (ev: DragEvent<HTMLElement>) => {
       const d = drag.current;
-      if (!d) return;
+      if (!d || foldedAt(ev.currentTarget)) return;
       claim(ev);
       const o = overRef.current;
       end();
@@ -389,6 +412,13 @@ export function BoardView<T>({
   });
 
   /* ---- keyboard ---- */
+
+  /** Whether a column can be carried into: not folded. Read off the page when
+   *  it is drawn, and off the config before it is. */
+  const takes = (col: BoardColumnConfig) => {
+    const el = columnEls().find((c) => c.dataset.boardColumn === col.key);
+    return el ? !foldedAt(el) : !(col.collapsible && col.open === false);
+  };
 
   const position = (key: string, col: string, index: number) =>
     `${labelOf(col)}, ${index + 1} of ${others(col, key).length + 1}`;
@@ -411,7 +441,9 @@ export function BoardView<T>({
       setSaid(`Picked up ${nameOf(key)}. ${position(key, col, index)}. Arrow keys move it, Space puts it down, Escape puts it back.`);
       return;
     }
-    const keys = columns.map((c) => c.key);
+    /* The columns a card can be carried into: the one it came from, and any
+       other that is open. */
+    const keys = columns.filter((c) => c.key === held.from || takes(c)).map((c) => c.key);
     const step = (to: string, index: number) => {
       refocus.current = { key };
       setHeld({ ...held, to, index });
@@ -478,6 +510,16 @@ export function BoardView<T>({
     }
     setHeld(null);
     setSaid(`${nameOf(key)} put back in ${labelOf(held.from)}.`);
+  };
+
+  /* A held card whose column folds shut under it would be carried on out of
+     sight, so it goes back where it came from. */
+  const onFold = (ev: SyntheticEvent<HTMLElement>, col: string) => {
+    if (!held || (ev.currentTarget as HTMLDetailsElement).open) return;
+    if (held.to !== col && held.from !== col) return;
+    refocus.current = { key: held.key };
+    setHeld(null);
+    setSaid(`${nameOf(held.key)} put back in ${labelOf(held.from)}.`);
   };
 
   /* ---- the column strip ---- */
@@ -612,6 +654,10 @@ export function BoardView<T>({
             muted={col.muted}
             dashed={col.dashed}
             dropState={dropState}
+            collapsible={col.collapsible}
+            open={col.open}
+            collapseKey={col.collapseKey}
+            onToggle={col.collapsible ? (ev) => onFold(ev, col.key) : undefined}
             data-board-column={col.key}
             bodyProps={{ role: list.length ? 'list' : undefined, ...(locked ? {} : bodyDrop(col.key)) }}
           >

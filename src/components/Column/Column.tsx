@@ -1,4 +1,4 @@
-import type { ReactNode, HTMLAttributes, ElementType, ButtonHTMLAttributes } from 'react';
+import type { ReactNode, HTMLAttributes, ElementType, ButtonHTMLAttributes, ReactEventHandler } from 'react';
 import { cx } from '../../utils';
 import './Column.css';
 
@@ -48,6 +48,9 @@ export interface ColumnProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> 
   /** Written to data-column-collapse, for whatever remembers the state.
    *  Falls back to nothing rather than to the title, which is not an id. */
   collapseKey?: string;
+  /** A collapsible column's <details> folding or opening. React's types
+   *  only allow it on <details>, and it is passed straight through. */
+  onToggle?: ReactEventHandler<HTMLElement>;
   bodyClassName?: string;
   /** Spread onto the body rather than the column, for anything that should
    *  cover the list and not the head: drop handlers, a data attribute. Its

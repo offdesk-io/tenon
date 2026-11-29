@@ -856,7 +856,7 @@ a string for a neutral `Pill`, or `{ label, tone }`.
 
 **`BoardView` is a row of `Column`s that cards are dragged between.** Columns come
 from config, `{ key, label, description?, count?, tone?, muted?, dashed?, sort?, action?,
-filters?, footer?, empty? }`, each passed to the `Column` slot of the same name
+filters?, footer?, empty?, collapsible?, open?, collapseKey? }`, each passed to the `Column` slot of the same name
 (`description` to `desc`), and the count is the number of cards unless the config gives one
 (`null` hides it). The drag is the task board's and Binder's `useColumnDrag`, run on
 the same core as `useReorder`: the whole card is the picture, the fade waits a tick,
@@ -911,6 +911,16 @@ interface BoardViewProps<T> {
 
 A column's `footer` is outside its body, so it stays at the foot rather than among the
 cards, and is where a `ColumnAdd` goes.
+
+A column given `collapsible` folds shut from its head, as Overview's do, so a row of
+long columns need not all be open at once. It is the `Column`'s own `<details>`, so
+`open` is where it starts (open unless `false`) and the browser folds it from there;
+`collapseKey` is written to `data-column-collapse` for an app that remembers the state
+and listens for the toggle itself. The board reads whether a column is shut off the
+page rather than off its config, since the browser never tells React. A folded column
+takes no drop, the arrow keys carry a held card past it, and its cards are no tab
+stops, because a shut `<details>` draws none of them. A card held over a column that
+folds under it goes back where it came from.
 
 Columns are 288px, Binder's 18rem, side by side and scrolling sideways; set
 `--tenon-board-column-width` on the board for wider cards. Below 768px they stay side

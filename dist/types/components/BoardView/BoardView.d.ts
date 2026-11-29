@@ -22,6 +22,15 @@ export interface BoardColumnConfig {
     footer?: ReactNode;
     /** What the column says when nothing is in it. */
     empty?: ReactNode;
+    /** Draws the column as a <details> that folds shut from its head. A folded
+     *  column takes no drop, and the arrow keys carry a card past it. */
+    collapsible?: boolean;
+    /** Only read when `collapsible`. Open unless explicitly false. The board
+     *  hands it to the <details> and leaves the folding to the browser after
+     *  that, so an app that remembers it listens for the toggle itself. */
+    open?: boolean;
+    /** Written to data-column-collapse, for whatever remembers the state. */
+    collapseKey?: string;
 }
 export interface BoardMove<T> {
     item: T;

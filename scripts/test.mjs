@@ -239,6 +239,117 @@ describe('BoardView', async () => {
   });
 });
 
+/* What BoardView took on for bench's Overview row: columns that fold, a
+   column that draws its own body, and a fill layout. Every one is optional,
+   so the board drawn without them is pinned byte for byte to the markup
+   0.25.0 drew. The handlers are read off the element tree, which a probe
+   component gets by calling BoardView inside its own render, so its hooks
+   are the probe's. */
+describe('BoardView options', async () => {
+  const { BoardView } = await import('../dist/tenon-react.js');
+  const columns = [
+    { key: 'todo', label: 'To do', description: 'Next up.' },
+    { key: 'doing', label: 'Doing', count: null },
+    { key: 'done', label: 'Done', empty: 'Nothing finished' },
+  ];
+  const items = [
+    { id: 'a', col: 'todo', title: 'First' },
+    { id: 'b', col: 'doing', title: 'Second' },
+    { id: 'c', col: 'todo', title: 'Third' },
+    { id: 'x', col: 'gone', title: 'Not drawn' },
+  ];
+  const base = {
+    columns, items, getKey: (i) => i.id, getColumn: (i) => i.col, getTitle: (i) => i.title,
+    getMeta: (i) => `meta ${i.id}`, getStatus: (i) => (i.id === 'a' ? { label: 'Late', tone: 'warning' } : null),
+    onMove: () => true,
+  };
+  const render = (props = {}) => renderToStaticMarkup(h(BoardView, { ...base, ...props }));
+  const sha = (html) => createHash('sha256').update(html.replace(/:R[^:"]*:/g, 'ID')).digest('hex');
+
+  /* The element tree BoardView returns, and the Column elements in it by key. */
+  const tree = (props = {}) => {
+    let out;
+    const Probe = () => (out = BoardView({ ...base, ...props }));
+    renderToStaticMarkup(h(Probe));
+    return out;
+  };
+  const columnsOf = (el) => {
+    const found = new Map();
+    const walk = (n) => {
+      if (Array.isArray(n)) return n.forEach(walk);
+      if (!n || typeof n !== 'object' || !n.props) return;
+      if (n.props['data-board-column']) found.set(n.props['data-board-column'], n);
+      walk(n.props.children);
+    };
+    walk(el);
+    return found;
+  };
+  const cardOf = (col, key) => [col.props.children].flat(Infinity)
+    .find((n) => n?.props?.['data-tenon-board-item'] === key);
+  /* A drag event over a body whose column is `tag`, open or not. */
+  const dragEv = (tag, open) => {
+    const ev = {
+      clientX: 0, clientY: 0, dataTransfer: null, prevented: 0,
+      preventDefault() { this.prevented += 1; }, stopPropagation() {},
+      currentTarget: {
+        closest: () => ({ tagName: tag, open }),
+        querySelectorAll: () => [],
+        contains: () => false,
+      },
+    };
+    return ev;
+  };
+  const pickUp = (cols, from, key) => cardOf(cols.get(from), key).props.onDragStart({
+    clientX: 0, clientY: 0, dataTransfer: null, stopPropagation() {}, currentTarget: {},
+  });
+
+  it('draws the default board byte for byte as 0.25.0 did', () => {
+    assert.equal(sha(render()), '443237bc013ec84bce9985289025997fad2fecc199b76ec036453675322ec8a0');
+    assert.equal(sha(render({ locked: true })), 'a86e2e61435f25781eef513a5f2a24cccdf5e00c78135aa3516c87a2686b0ee7');
+    assert.equal(sha(render({ columnTabs: true })), 'e775724ce84f489e7e54f02ae5244857abf4f24c741dd9d4674a00a5549f617d');
+  });
+
+  describe('folding', () => {
+    const folding = columns.map((c) => (c.key === 'doing'
+      ? { ...c, collapsible: true, open: false, collapseKey: 'ov:doing' }
+      : c.key === 'todo' ? { ...c, collapsible: true } : c));
+
+    it('draws a collapsible column as a <details> with its head as the <summary>', () => {
+      const html = render({ columns: folding });
+      assert.match(html, /<details class="tenon-column" open="" data-board-column="todo"><summary class="tenon-column__head">/);
+      assert.match(html, /<details class="tenon-column" data-column-collapse="ov:doing" data-board-column="doing"><summary class="tenon-column__head">/);
+      assert.match(html, /<section class="tenon-column" data-board-column="done">/, 'a plain column stays a section');
+    });
+
+    it('keeps a folded column\'s cards inside the shut <details>, where the browser draws no tab stop', () => {
+      const html = render({ columns: folding });
+      const doing = html.match(/<details[^>]*data-board-column="doing">(.*?)<\/details>/)?.[1] ?? '';
+      assert.match(doing, /^<summary[^>]*>.*<\/summary><div role="list" class="tenon-column__body"><div[^>]*data-tenon-board-item="b"/);
+    });
+
+    it('takes no drop on a folded column and takes one on an open one', () => {
+      const cols = columnsOf(tree({ columns: folding }));
+      pickUp(cols, 'todo', 'a');
+      const shut = dragEv('DETAILS', false);
+      cols.get('doing').props.bodyProps.onDragOver(shut);
+      cols.get('doing').props.bodyProps.onDrop(shut);
+      assert.equal(shut.prevented, 0, 'a folded column leaves the drop to the browser, which refuses it');
+      const open = dragEv('DETAILS', true);
+      cols.get('doing').props.bodyProps.onDragOver(open);
+      assert.equal(open.prevented, 1, 'the same column open claims it');
+      const plain = dragEv('SECTION');
+      cols.get('done').props.bodyProps.onDragOver(plain);
+      assert.equal(plain.prevented, 1);
+    });
+
+    it('listens for the fold only on a collapsible column', () => {
+      const cols = columnsOf(tree({ columns: folding }));
+      assert.equal(typeof cols.get('doing').props.onToggle, 'function');
+      assert.equal(cols.get('done').props.onToggle, undefined);
+    });
+  });
+});
+
 describe('ColumnAdd', async () => {
   const { Column, ColumnAdd } = await import('../dist/tenon-react.js');
 
