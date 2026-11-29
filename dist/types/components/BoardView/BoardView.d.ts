@@ -43,6 +43,12 @@ export interface BoardColumnConfig<T = unknown> {
      *  scrolls sideways: a dimension token by name ('dimension-1400') or any
      *  CSS length. Default --tenon-board-column-min, 380px. */
     minWidth?: string;
+    /** On the column, after Tenon's own classes, for an app's own styling. */
+    className?: string;
+    /** On the column's body, the part that holds the cards or `body`. */
+    bodyClassName?: string;
+    /** On the column, for an app that finds it by id. */
+    id?: string;
 }
 export type BoardLayout = 'fixed' | 'fill';
 export interface BoardMove<T> {

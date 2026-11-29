@@ -431,6 +431,30 @@ describe('BoardView options', async () => {
       assert.match(render({ layout: 'fill', columnTabs: true }), /^<div class="tenon-board-frame"><div class="tenon-board__tabs"[^>]*>.*<div class="tenon-board tenon-board--fill">/);
     });
   });
+
+  describe('the app\'s own class and id', () => {
+    const named = (extra) => columns.map((c) => (c.key === 'todo' ? { ...c, ...extra } : c));
+    const todo = (html) => html.match(/<(section|details)[^>]*data-board-column="todo">/)[0];
+
+    it('puts className on the column after Tenon\'s own classes', () => {
+      assert.match(todo(render({ columns: named({ className: 'refcol prose' }) })), /^<section class="tenon-column refcol prose" data-board-column="todo">$/);
+    });
+
+    it('puts bodyClassName on the body, beside the list role', () => {
+      assert.match(render({ columns: named({ bodyClassName: 'mine' }) }), /data-board-column="todo">.*?<div role="list" class="tenon-column__body mine">/);
+      assert.match(render({ columns: named({ bodyClassName: 'mine', body: 'x' }) }), /data-board-column="todo">.*?<div class="tenon-column__body mine">x<\/div>/, 'an own body too');
+    });
+
+    it('puts id on the column, a folding one included', () => {
+      assert.match(todo(render({ columns: named({ id: 'writtenCol' }) })), /^<section class="tenon-column" id="writtenCol" data-board-column="todo">$/);
+      assert.match(todo(render({ columns: named({ id: 'writtenCol', collapsible: true }) })), /^<details class="tenon-column" open="" id="writtenCol" data-board-column="todo">$/);
+    });
+
+    it('draws nothing for them when unset', () => {
+      const html = render({ columns: named({ className: undefined, bodyClassName: undefined, id: undefined }) });
+      assert.equal(sha(html), '443237bc013ec84bce9985289025997fad2fecc199b76ec036453675322ec8a0');
+    });
+  });
 });
 
 describe('ColumnAdd', async () => {

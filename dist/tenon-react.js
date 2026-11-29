@@ -2689,6 +2689,9 @@ function Gt({ columns: e, items: t, getKey: n, getColumn: r, onMove: i, canDrop:
 					collapseKey: e.collapseKey,
 					onToggle: e.collapsible ? (t) => Se(t, e.key) : void 0,
 					style: D === "fill" ? Ht(e) : void 0,
+					className: e.className,
+					bodyClassName: e.bodyClassName,
+					id: e.id,
 					"data-board-column": e.key,
 					bodyProps: r ? void 0 : {
 						role: t.length ? "list" : void 0,
