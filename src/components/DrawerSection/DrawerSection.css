@@ -1,0 +1,101 @@
+/* A drawer's section, the task board's. Three distances, set here and
+   nowhere else, so nothing inside a section adds margin on top of them:
+
+     title -> first line          8px   dimension-100
+     item -> item                 8px   dimension-100, or 12px in a form
+     subsection -> subsection    12px   dimension-150
+     section -> section          25px   12px, the 1px rule, 12px
+
+   The 12px either side of the rule is the gap of whatever column the
+   sections stand in (DrawerFields', or the drawer body's). */
+
+.tenon-drawer-section { display: block; min-width: 0; }
+
+/* A rule between two top-level sections. The first in a column has nothing
+   above it to be told apart from. */
+.tenon-drawer-section:not(.tenon-drawer-section--sub) + .tenon-drawer-section:not(.tenon-drawer-section--sub) {
+  border-top: var(--tenon-dimension-012) solid var(--tenon-stroke-default);
+  padding-top: var(--tenon-dimension-150);
+}
+
+/* The title row. As a <summary> it is the whole control: a click anywhere
+   on it folds the section, and the browser does the rest. */
+.tenon-drawer-section__head {
+  display: flex;
+  align-items: center;
+  gap: var(--tenon-dimension-075);
+  min-width: 0;
+  color: var(--tenon-text-default);
+}
+summary.tenon-drawer-section__head { cursor: pointer; list-style: none; border-radius: var(--tenon-radius-sm); }
+summary.tenon-drawer-section__head::-webkit-details-marker { display: none; }
+summary.tenon-drawer-section__head::marker { content: ''; }
+summary.tenon-drawer-section__head:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 2px; }
+
+/* Column's chevron, turned a quarter when open, in the title's own colour.
+   A heading that does not fold keeps the room, so every title starts at the
+   same place. */
+.tenon-drawer-section__caret { flex: none; font-size: var(--tenon-typography-size-sm); line-height: 1; }
+.tenon-drawer-section__caret::before { content: '\25b8'; display: block; transition: transform 120ms ease; }
+.tenon-drawer-section[open] > .tenon-drawer-section__head .tenon-drawer-section__caret::before { transform: rotate(90deg); }
+.tenon-drawer-section--static .tenon-drawer-section__caret { visibility: hidden; }
+
+/* A name, so it reads in capitals, as a Field's label does. A top-level
+   section's is in full ink, since the quiet label colour is for fields. */
+.tenon-drawer-section__title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--tenon-text-overline-family);
+  font-size: var(--tenon-text-overline-size);
+  font-weight: var(--tenon-text-overline-weight);
+  line-height: var(--tenon-text-overline-line-height);
+  letter-spacing: var(--tenon-text-overline-letter-spacing);
+  text-transform: var(--tenon-text-overline-case);
+  color: inherit;
+}
+.tenon-drawer-section--sub > .tenon-drawer-section__head { color: var(--tenon-text-faint); }
+
+.tenon-drawer-section__count {
+  flex: none;
+  margin-left: var(--tenon-dimension-050);
+  font-family: var(--tenon-text-caption-family);
+  font-size: var(--tenon-text-caption-size);
+  font-weight: var(--tenon-typography-weight-medium);
+  line-height: var(--tenon-text-caption-line-height);
+  color: var(--tenon-text-faint);
+}
+
+.tenon-drawer-section__action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tenon-dimension-100);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.tenon-drawer-section__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tenon-dimension-100);
+  min-width: 0;
+  margin-top: var(--tenon-dimension-100);
+}
+.tenon-drawer-section--form > .tenon-drawer-section__body { gap: var(--tenon-dimension-150); }
+/* Subsections in a list sit a subsection apart, 12px, not an item apart. */
+.tenon-drawer-section:not(.tenon-drawer-section--form) > .tenon-drawer-section__body > .tenon-drawer-section--sub:not(:first-child) {
+  margin-top: calc(var(--tenon-dimension-150) - var(--tenon-dimension-100));
+}
+
+.tenon-drawer-section__empty {
+  margin: 0;
+  font-family: var(--tenon-text-caption-family);
+  font-size: var(--tenon-text-caption-size);
+  line-height: var(--tenon-text-caption-line-height);
+  color: var(--tenon-text-faint);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tenon-drawer-section__caret::before { transition: none; }
+}

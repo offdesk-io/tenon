@@ -1,0 +1,52 @@
+/* Two columns in a drawer, side by side once the box is 700px wide. A
+   container query on the box rather than a media query, because a drawer
+   is dragged to its width independently of the window and what matters is
+   its own. The threshold is a plain length since a container condition
+   cannot read a token.
+
+   Inside a column, its sections are 12px apart either side of their rule
+   (see DrawerSection.css). Between the two columns it is a flat 24px, in a
+   row and stacked alike. */
+
+.tenon-drawer-fields { container: tenon-drawer-fields / inline-size; min-width: 0; }
+
+.tenon-drawer-fields__cols {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tenon-dimension-300);
+}
+.tenon-drawer-fields__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tenon-dimension-150);
+  min-width: 0;
+}
+
+@container tenon-drawer-fields (min-width: 700px) {
+  .tenon-drawer-fields__cols { flex-direction: row; align-items: flex-start; }
+  /* The task board's proportions: its own fields a little wider. */
+  .tenon-drawer-fields__col--main { flex: 1.15 1 0; }
+  .tenon-drawer-fields__col--side { flex: 1 1 0; }
+}
+
+/* A label row with an action at its right, out of the label's capitals. */
+.tenon-drawer-field__head {
+  display: flex;
+  align-items: center;
+  gap: var(--tenon-dimension-100);
+  min-width: 0;
+}
+.tenon-drawer-field__action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tenon-dimension-100);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.tenon-drawer-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tenon-dimension-125);
+}

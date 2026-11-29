@@ -1504,3 +1504,117 @@ describe('FilterBar on a phone', async () => {
     assert.equal(closed, 1);
   });
 });
+
+/* The task board's drawer sections and its two columns. None of them uses a
+   hook, which is what lets an app with its own copy of React render them, so
+   each is called here as a plain function, outside any render. */
+describe('DrawerSection', async () => {
+  const { DrawerSection } = await import('../dist/tenon-react.js');
+  const section = (props) => renderToStaticMarkup(h(DrawerSection, { title: 'Outputs', ...props }));
+
+  it('renders without a hook', () => {
+    assert.ok(DrawerSection({ title: 'T', children: 'x' }));
+    assert.ok(DrawerSection({ title: 'T', collapsible: false }));
+  });
+
+  it('folds as a <details> with the title, count and action in its summary', () => {
+    const html = section({ count: 3, action: h('button', { type: 'button' }, 'Add'), collapseKey: 'sugg:outputs', children: h('p', null, 'x') });
+    assert.equal(html,
+      '<details class="tenon-drawer-section" data-drawer-collapse="sugg:outputs" open="">'
+      + '<summary class="tenon-drawer-section__head"><span class="tenon-drawer-section__caret" aria-hidden="true"></span>'
+      + '<h3 class="tenon-drawer-section__title">Outputs</h3><span class="tenon-drawer-section__count">3</span>'
+      + '<span class="tenon-drawer-section__action"><button type="button">Add</button></span></summary>'
+      + '<div class="tenon-drawer-section__body"><p>x</p></div></details>');
+  });
+
+  it('starts shut for open={false}, and takes another title element', () => {
+    const html = section({ open: false, titleAs: 'h4', children: 'x' });
+    assert.match(html, /^<details class="tenon-drawer-section">/);
+    assert.match(html, /<h4 class="tenon-drawer-section__title">/);
+  });
+
+  it('is a heading that does not fold with collapsible={false}', () => {
+    const html = section({ title: 'Title', collapsible: false, children: h('input', { type: 'text' }) });
+    assert.equal(html,
+      '<section class="tenon-drawer-section tenon-drawer-section--static"><div class="tenon-drawer-section__head">'
+      + '<span class="tenon-drawer-section__caret" aria-hidden="true"></span><h3 class="tenon-drawer-section__title">Title</h3></div>'
+      + '<div class="tenon-drawer-section__body"><input type="text"/></div></section>');
+  });
+
+  it('draws the empty text with no children, and an empty subsection does not fold', () => {
+    assert.match(section({ empty: 'None yet.' }), /^<details[^>]*>.*<p class="tenon-drawer-section__empty">None yet\.<\/p><\/div><\/details>$/);
+    assert.match(section({ sub: true, empty: 'None yet.' }), /^<section class="tenon-drawer-section tenon-drawer-section--sub tenon-drawer-section--static">/);
+    assert.match(section({ sub: true, empty: 'None yet.', children: 'a' }), /^<details class="tenon-drawer-section tenon-drawer-section--sub"/);
+    assert.match(section({ empty: 'None yet.', children: [null, false] }), /None yet/, 'nothing drawable is no children');
+    assert.doesNotMatch(section({}), /__body/, 'no children and no empty text: no body');
+  });
+
+  it('marks a form section, whose fields sit further apart', () => {
+    assert.match(section({ layout: 'form', children: 'x' }), /class="tenon-drawer-section tenon-drawer-section--form"/);
+    assert.match(css, /\.tenon-drawer-section--form>\.tenon-drawer-section__body\{gap:var\(--tenon-dimension-150\)\}/);
+  });
+
+  it('says when it is opened or shut', () => {
+    const told = [];
+    const el = DrawerSection({ title: 'T', onToggle: (o) => told.push(o), children: 'x' });
+    el.props.onToggle({ currentTarget: { open: false } });
+    el.props.onToggle({ currentTarget: { open: true } });
+    assert.deepEqual(told, [false, true]);
+    assert.equal(DrawerSection({ title: 'T', children: 'x' }).props.onToggle, undefined);
+  });
+
+  it('keeps a click on its action from folding it, but not a link\'s or one outside it', () => {
+    const el = DrawerSection({ title: 'T', action: 'a', children: 'x' });
+    const onClick = el.props.children[0].props.onClick;
+    const at = (inAction, own) => ({ closest: (sel) => (sel === '.tenon-drawer-section__action' ? inAction : own) });
+    const click = (target) => { let p = false; onClick({ target, preventDefault() { p = true; } }); return p; };
+    assert.equal(click(at(true, null)), true, 'a button in the action');
+    assert.equal(click(at(true, {})), false, 'a link in the action');
+    assert.equal(click(at(null, null)), false, 'the title');
+    assert.equal(DrawerSection({ title: 'T', children: 'x' }).props.children[0].props.onClick, undefined, 'no action, no guard');
+  });
+
+  it('draws a rule between two top-level sections and none above a subsection', () => {
+    assert.match(css, /\.tenon-drawer-section:not\(\.tenon-drawer-section--sub\)\+\.tenon-drawer-section:not\(\.tenon-drawer-section--sub\)\{border-top:var\(--tenon-dimension-012\) solid var\(--tenon-stroke-default\);padding-top:var\(--tenon-dimension-150\)\}/);
+    assert.match(css, /\.tenon-drawer-section--sub>\.tenon-drawer-section__head\{color:var\(--tenon-text-faint\)\}/);
+    assert.match(css, /\.tenon-drawer-section\[open\]>\.tenon-drawer-section__head \.tenon-drawer-section__caret:before\{transform:rotate\(90deg\)\}/);
+  });
+});
+
+describe('DrawerFields', async () => {
+  const { DrawerFields, DrawerField, DrawerFieldRow } = await import('../dist/tenon-react.js');
+
+  it('renders without a hook', () => {
+    assert.ok(DrawerFields({ children: 'a', side: 'b' }));
+    assert.ok(DrawerField({ label: 'L', children: 'x' }));
+    assert.ok(DrawerFieldRow({ children: 'x' }));
+  });
+
+  it('draws one column without side, and two with it', () => {
+    assert.equal(renderToStaticMarkup(h(DrawerFields, null, 'a')),
+      '<div class="tenon-drawer-fields"><div class="tenon-drawer-fields__cols">'
+      + '<div class="tenon-drawer-fields__col tenon-drawer-fields__col--main">a</div></div></div>');
+    assert.match(renderToStaticMarkup(h(DrawerFields, { side: 'b', id: 'f' }, 'a')),
+      /^<div class="tenon-drawer-fields" id="f">.*__col--main">a<\/div><div class="tenon-drawer-fields__col tenon-drawer-fields__col--side">b<\/div><\/div><\/div>$/);
+  });
+
+  it('goes side by side at 700px of its own width', () => {
+    assert.match(css, /\.tenon-drawer-fields\{min-width:0;container:tenon-drawer-fields\/inline-size\}/);
+    assert.match(css, /@container tenon-drawer-fields \(width>=700px\)\{\.tenon-drawer-fields__cols\{flex-direction:row;align-items:flex-start\}\.tenon-drawer-fields__col--main\{flex:1\.15 1 0\}\.tenon-drawer-fields__col--side\{flex:1 1 0\}\}/);
+  });
+
+  it('labels any control in Field\'s label and note', () => {
+    assert.equal(renderToStaticMarkup(h(DrawerField, { label: 'Bucket' }, h('i'))),
+      '<div class="tenon-field tenon-drawer-field"><span class="tenon-field__label">Bucket</span><i></i></div>');
+    assert.equal(renderToStaticMarkup(h(DrawerField, { label: 'Due', htmlFor: 'f-due', hint: 'From the task.' }, h('i'))),
+      '<div class="tenon-field tenon-drawer-field"><label class="tenon-field__label" for="f-due">Due</label><i></i>'
+      + '<span class="tenon-field__note" id="f-due-note">From the task.</span></div>');
+    assert.match(renderToStaticMarkup(h(DrawerField, { label: 'Tags', action: h('button', null, '+') }, 'x')),
+      /<div class="tenon-drawer-field__head"><span class="tenon-field__label">Tags<\/span><span class="tenon-drawer-field__action"><button>\+<\/button><\/span><\/div>x/);
+  });
+
+  it('puts two fields side by side, half each', () => {
+    assert.equal(renderToStaticMarkup(h(DrawerFieldRow, null, 'a', 'b')), '<div class="tenon-drawer-field-row">ab</div>');
+    assert.match(css, /\.tenon-drawer-field-row\{gap:var\(--tenon-dimension-125\);grid-template-columns:repeat\(2,minmax\(0,1fr\)\);display:grid\}/);
+  });
+});

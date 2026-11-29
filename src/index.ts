@@ -100,6 +100,14 @@ export type { AppHeaderProps, AppHeaderLinkProps, AppHeaderSignOut, AppTab } fro
 export { Drawer, useDrawerTools } from './components/Drawer/Drawer';
 export type { DrawerProps } from './components/Drawer/Drawer';
 
+/* What goes inside a drawer, from the task board's task panel: sections
+   that fold, two columns when the panel is wide enough, and a label over
+   any control. None of them uses a hook. */
+export { DrawerSection } from './components/DrawerSection/DrawerSection';
+export type { DrawerSectionProps, DrawerSectionLayout } from './components/DrawerSection/DrawerSection';
+export { DrawerFields, DrawerField, DrawerFieldRow } from './components/DrawerFields/DrawerFields';
+export type { DrawerFieldsProps, DrawerFieldProps, DrawerFieldRowProps } from './components/DrawerFields/DrawerFields';
+
 /* The row under the top bar, which the task board and Binder had each drawn
    their own way: three slots, a clear-all, and the parts that go in them. */
 export { FilterBar } from './components/FilterBar/FilterBar';
