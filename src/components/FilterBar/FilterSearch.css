@@ -1,0 +1,44 @@
+/* FilterBar's search box, and on a phone the magnifier it folds to. From the
+   task board's phone filter row, where the field and its Cancel take the
+   row while it is open. */
+
+.tenon-filter-search {
+  display: flex;
+  align-items: center;
+  gap: var(--tenon-dimension-075);
+  flex: 0 1 220px;
+  min-width: 0;
+}
+
+.tenon-filter-search__field { position: relative; display: block; flex: 1 1 auto; min-width: 0; }
+.tenon-filter-search__icon {
+  position: absolute;
+  left: var(--tenon-dimension-100);
+  top: 50%;
+  width: var(--tenon-dimension-200);
+  height: var(--tenon-dimension-200);
+  transform: translateY(-50%);
+  fill: currentColor;
+  color: var(--tenon-text-faint);
+  pointer-events: none;
+}
+.tenon-filter-search .tenon-filter-search__input { padding-left: calc(var(--tenon-dimension-100) + var(--tenon-dimension-200) + var(--tenon-dimension-075)); }
+.tenon-filter-search__glyph { width: var(--tenon-dimension-250); height: var(--tenon-dimension-250); fill: currentColor; }
+
+/* The two buttons are the phone's alone. */
+.tenon-filter-search .tenon-filter-search__open,
+.tenon-filter-search .tenon-filter-search__cancel { display: none; }
+
+/* Below 640px: folded, the magnifier; open, the field and Cancel, filling the
+   room. 44px targets, the task board's phone size. */
+@media (max-width: 639px) {
+  .tenon-filter-search { flex: 0 0 auto; }
+  .tenon-filter-search[data-open] { flex: 1 1 auto; }
+  .tenon-filter-search:not([data-open]) .tenon-filter-search__field { display: none; }
+  .tenon-filter-search:not([data-open]) .tenon-filter-search__open { display: inline-flex; }
+  .tenon-filter-search[data-open] .tenon-filter-search__cancel { display: inline-flex; }
+  .tenon-filter-search .tenon-filter-search__open,
+  .tenon-filter-search .tenon-filter-search__cancel,
+  .tenon-filter-search .tenon-filter-search__input { height: calc(var(--tenon-dimension-500) + var(--tenon-dimension-050)); }
+  .tenon-filter-search--active .tenon-filter-search__open { border-color: var(--tenon-stroke-accent); color: var(--tenon-text-accent); }
+}

@@ -1016,6 +1016,25 @@ describe('TimelineView', async () => {
   });
 });
 
+/* The rules inside every "below 640px" block of the minified CSS, as
+   [selectors, body] pairs, so a test can ask whether a selector gets a
+   declaration on a phone without caring how the minifier merged them. */
+const narrowRules = (() => {
+  const out = [];
+  let at = 0;
+  for (;;) {
+    at = css.indexOf('@media (width<=639px){', at);
+    if (at < 0) break;
+    let i = css.indexOf('{', at) + 1, depth = 1;
+    const start = i;
+    while (depth && i < css.length) { if (css[i] === '{') depth++; else if (css[i] === '}') depth--; i++; }
+    for (const m of css.slice(start, i - 1).matchAll(/([^{}]+)\{([^{}]*)\}/g)) out.push([m[1].split(','), m[2]]);
+    at = i;
+  }
+  return out;
+})();
+const narrowRule = (selector, decl) => narrowRules.some(([sels, body]) => sels.includes(selector) && body.split(';').includes(decl));
+
 describe('FilterBar', async () => {
   const { FilterBar } = await import('../dist/tenon-react.js');
   const bar = (props) => renderToStaticMarkup(h(FilterBar, { 'aria-label': 'Filter tasks', ...props }));
@@ -1120,5 +1139,74 @@ describe('OwnerFilter', async () => {
   it('draws an avatar in place of the initial', () => {
     const html = render({ owners: [{ key: 'a', label: 'A', avatar: h('img', { src: 'a.png', alt: '' }), initial: 'A' }] });
     assert.match(html, /<span class="tenon-owner-filter__face" aria-hidden="true"><img src="a.png" alt=""\/><\/span><span>A<\/span>/);
+  });
+});
+
+describe('FilterSearch', async () => {
+  const { FilterSearch, FilterBar } = await import('../dist/tenon-react.js');
+  const render = (props) => renderToStaticMarkup(h(FilterSearch, { 'aria-label': 'Search tasks', value: '', onChange: () => {}, ...props }));
+
+  it('is a small search Input with a magnifier, and the phone\'s two buttons', () => {
+    const html = render({ placeholder: 'Search tasks…' });
+    assert.match(html, /^<div class="tenon-filter-search"><span class="tenon-filter-search__field"><svg class="tenon-filter-search__icon"[^>]*aria-hidden="true"/);
+    assert.match(html, /<input type="search" class="tenon-input tenon-input--sm tenon-filter-search__input" aria-label="Search tasks" placeholder="Search tasks…" value=""\/>/);
+    assert.match(html, /<button type="button" class="tenon-button tenon-button--secondary tenon-button--md tenon-button--icon-only tenon-filter-search__open" aria-label="Search tasks">/);
+    assert.match(html, /<button type="button" class="tenon-button tenon-button--ghost tenon-button--md tenon-filter-search__cancel">Cancel<\/button><\/div>$/);
+  });
+
+  it('says what it is searching for while folded', () => {
+    const html = render({ value: 'shed' });
+    assert.match(html, /class="tenon-filter-search tenon-filter-search--active"/);
+    assert.match(html, /aria-label="Search tasks, searching for shed"/);
+  });
+
+  it('folds to the magnifier below 640px, and unfolds on data-open', () => {
+    assert.ok(narrowRule('.tenon-filter-search:not([data-open]) .tenon-filter-search__field', 'display:none'));
+    assert.ok(narrowRule('.tenon-filter-search:not([data-open]) .tenon-filter-search__open', 'display:inline-flex'));
+    assert.ok(narrowRule('.tenon-filter-search[data-open] .tenon-filter-search__cancel', 'display:inline-flex'));
+    assert.ok(narrowRule('.tenon-filter-search .tenon-filter-search__open', 'height:calc(var(--tenon-dimension-500) + var(--tenon-dimension-050))'), '44px on a phone');
+    assert.match(css, /\.tenon-filter-search \.tenon-filter-search__open,\.tenon-filter-search \.tenon-filter-search__cancel\{display:none\}/, 'both hidden at desktop width');
+  });
+
+  /* No hooks, so the function can be called and its handlers driven against a fake root. */
+  it('opens from the magnifier, and Cancel or Escape empties and folds it', () => {
+    const calls = [];
+    const tree = FilterSearch({ 'aria-label': 'Search', value: 'x', onChange: (v) => calls.push(v) });
+    const kids = tree.props.children;
+    const input = kids[0].props.children[1].props;
+    const open = kids[1].props;
+    const cancel = kids[2].props;
+    const attrs = new Set();
+    let focused = null;
+    const field = { focus() { focused = 'input'; } };
+    const opener = { focus() { focused = 'open'; } };
+    const root = {
+      setAttribute: (k) => attrs.add(k), removeAttribute: (k) => attrs.delete(k), hasAttribute: (k) => attrs.has(k),
+      querySelector: (sel) => (sel === 'input' ? field : sel === '.tenon-filter-search__open' ? opener : null),
+    };
+    const at = { closest: (sel) => (sel === '.tenon-filter-search' ? root : null) };
+    open.onClick({ currentTarget: at });
+    assert.ok(attrs.has('data-open'));
+    assert.equal(focused, 'input');
+    cancel.onClick({ currentTarget: at });
+    assert.deepEqual(calls, ['']);
+    assert.ok(!attrs.has('data-open'));
+    assert.equal(focused, 'open');
+    let prevented = false;
+    input.onKeyDown({ key: 'Escape', currentTarget: at, preventDefault() { prevented = true; } });
+    assert.equal(prevented, false, 'Escape on a folded or desktop field is the browser\'s');
+    open.onClick({ currentTarget: at });
+    input.onKeyDown({ key: 'Escape', currentTarget: at, preventDefault() { prevented = true; } });
+    assert.ok(prevented);
+    assert.deepEqual(calls, ['', '']);
+    assert.ok(!attrs.has('data-open'));
+  });
+
+  it('sits first in the bar\'s right slot, after Clear all', () => {
+    const html = renderToStaticMarkup(h(FilterBar, {
+      'aria-label': 'Filter', search: h('i', { id: 's' }), right: h('i', { id: 'r' }), activeCount: 1, onClearAll: () => {},
+    }));
+    assert.match(html, /<div class="tenon-filter-bar__right"><button[^>]*tenon-filter-bar__clear[^>]*>.*?<\/button><div class="tenon-filter-bar__search"><i id="s"><\/i><\/div><i id="r"><\/i><\/div>/);
+    assert.match(renderToStaticMarkup(h(FilterBar, { 'aria-label': 'F', search: h('i') })), /tenon-filter-bar__right/, 'search alone opens the right slot');
   });
 });

@@ -4,6 +4,8 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ro
     left?: ReactNode;
     /** The app's own. Empty unless it passes something. */
     center?: ReactNode;
+    /** Usually a FilterSearch. Drawn first in the right slot, after Clear all. */
+    search?: ReactNode;
     /** Dropdown filters, then the buttons that make or change things: New, Edit. */
     right?: ReactNode;
     /** How far below the top of the page it sticks: a number of pixels or any CSS length.
@@ -19,4 +21,4 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ro
     /** Names the landmark: Filter tasks, Filter organisations. */
     'aria-label': string;
 }
-export declare function FilterBar({ left, center, right, top, sticky, activeCount, onClearAll, clearLabel, className, style, 'aria-label': label, ...rest }: FilterBarProps): import("react").JSX.Element;
+export declare function FilterBar({ left, center, search, right, top, sticky, activeCount, onClearAll, clearLabel, className, style, 'aria-label': label, ...rest }: FilterBarProps): import("react").JSX.Element;

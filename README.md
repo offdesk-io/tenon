@@ -438,6 +438,7 @@ with its own copy of React renders it safely.
 interface FilterBarProps {
   left?: ReactNode;
   center?: ReactNode;
+  search?: ReactNode;           // first in the right slot, after Clear all
   right?: ReactNode;
   top?: number | string;        // unset: under AppHeader
   sticky?: boolean;             // default true
@@ -479,6 +480,31 @@ interface OwnerFilterProps {
   'aria-label'?: string;                 // default 'Owner'
 }
 ```
+
+`FilterSearch` is the search box for the right slot, passed as FilterBar's
+`search` so it always comes first there, after Clear all: a small `Input` with
+a magnifier in it. Below 640px it folds to the magnifier alone, Bench's phone
+pattern, and tapping that opens the field with Cancel beside it, taking the
+row. Cancel or Escape empties the field and folds it. While it holds a search
+the folded button wears the accent edge and its name says what it is searching
+for, so a narrowed list is never hidden behind a plain icon. The fold is a
+`data-open` attribute the two buttons set on the root rather than React state:
+React never draws that attribute, so a render leaves it alone, and the part
+keeps the bar's rule of no hooks. `onChange` is called with the text; the
+matching is the app's.
+
+```ts
+interface FilterSearchProps {          // and any other <input> attribute
+  value: string;
+  onChange: (value: string) => void;
+  'aria-label': string;
+  cancelLabel?: string;                // default 'Cancel'
+}
+```
+
+The right slot needs no wrapper of its own for the rest. A `Dropdown` placed
+directly in either end slot is as wide as its words, with a 9rem floor, where
+in a form it fills the field, and a `Button` goes in as it is.
 
 **0.24.0 fixes the bar at 53px**, where 0.23.0 only set it a floor. Binder's
 search box is 33.6px, taller than Tenon's small input, and pushed its bar to

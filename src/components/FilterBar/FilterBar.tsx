@@ -9,6 +9,8 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ro
   left?: ReactNode;
   /** The app's own. Empty unless it passes something. */
   center?: ReactNode;
+  /** Usually a FilterSearch. Drawn first in the right slot, after Clear all. */
+  search?: ReactNode;
   /** Dropdown filters, then the buttons that make or change things: New, Edit. */
   right?: ReactNode;
   /** How far below the top of the page it sticks: a number of pixels or any CSS length.
@@ -25,6 +27,8 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ro
   'aria-label': string;
 }
 
+const has = (n: ReactNode) => n != null && n !== false;
+
 /* The row under an app's top bar that says what the page is showing and
    narrows it, drawn from the task board's bucket strip and Binder's filter
    row, which had grown apart. Three slots in a fixed order so both apps put
@@ -35,7 +39,7 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ro
    reader, and named, since a page can have more than one. No hooks, so an
    app that links Tenon by path with its own copy of React can render it. */
 export function FilterBar({
-  left, center, right, top, sticky = true, activeCount = 0, onClearAll, clearLabel = 'Clear all',
+  left, center, search, right, top, sticky = true, activeCount = 0, onClearAll, clearLabel = 'Clear all',
   className, style, 'aria-label': label, ...rest
 }: FilterBarProps) {
   const offset = top === undefined ? undefined : typeof top === 'number' ? `${top}px` : top;
@@ -60,9 +64,13 @@ export function FilterBar({
       {...rest}
     >
       <div className="tenon-filter-bar__left">{left}</div>
-      {center != null && center !== false && <div className="tenon-filter-bar__center">{center}</div>}
-      {(clear || (right != null && right !== false)) && (
-        <div className="tenon-filter-bar__right">{clear}{right}</div>
+      {has(center) && <div className="tenon-filter-bar__center">{center}</div>}
+      {(clear || has(search) || has(right)) && (
+        <div className="tenon-filter-bar__right">
+          {clear}
+          {has(search) && <div className="tenon-filter-bar__search">{search}</div>}
+          {right}
+        </div>
       )}
     </div>
   );

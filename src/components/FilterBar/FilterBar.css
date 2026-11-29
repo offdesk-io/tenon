@@ -47,3 +47,11 @@
 .tenon-filter-bar__right > .tenon-dropdown { width: auto; min-width: 9rem; }
 
 .tenon-filter-bar__clear .tenon-badge { margin-right: calc(-1 * var(--tenon-dimension-050)); }
+
+/* Search is the first thing at the right end, and the one that gives up room first. */
+.tenon-filter-bar__search { display: flex; flex: 0 1 220px; min-width: 0; }
+.tenon-filter-bar__search > .tenon-filter-search { flex: 1 1 auto; }
+@media (max-width: 639px) {
+  .tenon-filter-bar__search { flex: 0 0 auto; }
+  .tenon-filter-bar__search:has(> .tenon-filter-search[data-open]) { flex: 1 1 auto; }
+}

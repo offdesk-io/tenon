@@ -62,6 +62,8 @@ export { FilterBar } from './components/FilterBar/FilterBar';
 export type { FilterBarProps } from './components/FilterBar/FilterBar';
 export { OwnerFilter } from './components/FilterBar/OwnerFilter';
 export type { OwnerFilterProps, OwnerFilterOwner } from './components/FilterBar/OwnerFilter';
+export { FilterSearch } from './components/FilterBar/FilterSearch';
+export type { FilterSearchProps } from './components/FilterBar/FilterSearch';
 export { Window } from './components/Window/Window';
 export type { WindowProps, WindowRect, WindowOrigin } from './components/Window/Window';
 export { Markdown, inlineNodes } from './components/Markdown/Markdown';
