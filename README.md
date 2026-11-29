@@ -940,7 +940,7 @@ name, `'dimension-1400'`, or any CSS length. It defaults to `--tenon-board-colum
 380px, set on the fill board as a sum of tokens since no one token is 380px. A wider
 column counts in it: two floors and the board's gap between them is
 `calc(var(--tenon-board-column-min) * 2 + var(--tenon-dimension-200))`, which keeps it
-in line with a pair of the columns beside it. Below 768px a fill board is the fixed
+in line with a pair of the columns beside it. The board gap is 16px, so a row ported from a 14px gap gains 2px between columns. Below 768px a fill board is the fixed
 one, a column to a screen whatever its `grow`, snapping, with `columnTabs` as before.
 `grow` and `minWidth` are ignored on a fixed board, which leaves its markup as it was.
 
