@@ -82,7 +82,7 @@ export { DragHandle, dragHandleHTML } from './components/Reorder/DragHandle';
 export type { DragHandleProps } from './components/Reorder/DragHandle';
 export { DropLine } from './components/Reorder/DropLine';
 export { BoardView, moveBoardItem } from './components/BoardView/BoardView';
-export type { BoardViewProps, BoardColumnConfig, BoardMove, BoardMoveAnswer, BoardCardContext, } from './components/BoardView/BoardView';
+export type { BoardViewProps, BoardColumnConfig, BoardLayout, BoardMove, BoardMoveAnswer, BoardCardContext, } from './components/BoardView/BoardView';
 export { CalendarView, monthWeeks } from './components/CalendarView/CalendarView';
 export type { CalendarViewProps, CalendarViewItemContext, CalendarViewLayout } from './components/CalendarView/CalendarView';
 export { ListView, groupItems } from './components/ListView/ListView';

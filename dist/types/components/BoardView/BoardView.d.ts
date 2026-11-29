@@ -36,7 +36,15 @@ export interface BoardColumnConfig<T = unknown> {
      *  column with a body is no drop target, and the arrow keys carry a held
      *  card past it. `count` still counts its items unless it says otherwise. */
     body?: ReactNode | ((items: T[]) => ReactNode);
+    /** With layout 'fill', the column's share of the row's spare width against
+     *  the others'. Default 1. */
+    grow?: number;
+    /** With layout 'fill', the narrowest the column gets before the row
+     *  scrolls sideways: a dimension token by name ('dimension-1400') or any
+     *  CSS length. Default --tenon-board-column-min, 380px. */
+    minWidth?: string;
 }
+export type BoardLayout = 'fixed' | 'fill';
 export interface BoardMove<T> {
     item: T;
     key: string;
@@ -91,9 +99,13 @@ export interface BoardViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 
     /** A strip of column names above the board, below 768px only, with the
      *  column on screen lit. Wraps the board in a div.tenon-board-frame. */
     columnTabs?: boolean;
+    /** 'fixed' columns are all one width and the row scrolls once they do not
+     *  fit. 'fill' columns share the row's width by their `grow`, down to each
+     *  one's `minWidth`, and the row scrolls below that. */
+    layout?: BoardLayout;
 }
 /** The items once `move` is made: the one item taken out, given its new
  *  column by `setColumn`, and put back before `move.before`, or after the last
  *  item already in `move.to`. The sum an app does in its `onMove`. */
 export declare function moveBoardItem<T>(items: T[], move: Pick<BoardMove<T>, 'key' | 'to' | 'before'>, getKey: (item: T) => string, getColumn: (item: T) => string, setColumn: (item: T, column: string) => T): T[];
-export declare function BoardView<T>({ columns, items, getKey, getColumn, onMove, canDrop, renderCard, getTitle, getMeta, getStatus, onOpen, reorder, locked, columnTitleAs, columnTabs, className, onScroll, ...rest }: BoardViewProps<T>): import("react").JSX.Element;
+export declare function BoardView<T>({ columns, items, getKey, getColumn, onMove, canDrop, renderCard, getTitle, getMeta, getStatus, onOpen, reorder, locked, columnTitleAs, columnTabs, layout: boardLayout, className, onScroll, ...rest }: BoardViewProps<T>): import("react").JSX.Element;

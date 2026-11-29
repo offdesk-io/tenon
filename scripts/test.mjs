@@ -383,6 +383,54 @@ describe('BoardView options', async () => {
       assert.match(html, /<details class="tenon-column" data-board-column="todo"><summary[^>]*>.*?<\/summary><div class="tenon-column__body">x<\/div><\/details>/);
     });
   });
+
+  describe('fill layout', () => {
+    const sized = columns.map((c) => (c.key === 'todo' ? { ...c, grow: 2, minWidth: 'dimension-1400' }
+      : c.key === 'doing' ? { ...c, minWidth: 'calc(var(--tenon-board-column-min) * 2)' } : c));
+    const tokens = readFileSync(new URL('../dist/tenon.css', import.meta.url), 'utf8');
+    const px = (name) => Number(tokens.match(new RegExp(`--${name}:\\s*([\\d.]+)px`))?.[1]);
+    const rule = (sel) => css.match(new RegExp(`${sel.replace(/[.>]/g, '\\$&')}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+    const phone = [...css.matchAll(/@media\s*\((?:max-width:\s*|width\s*<=\s*)767px\)\s*\{((?:[^{}]*\{[^}]*\})*[^{}]*)\}/g)]
+      .map((m) => m[1]).filter((b) => b.includes('tenon-board--fill')).join('\n');
+
+    it('leaves a fixed board, the default, without the class or a style, whatever the columns ask', () => {
+      const html = render({ columns: sized });
+      assert.match(html, /^<div class="tenon-board">/);
+      assert.doesNotMatch(html, /style=|tenon-board--fill/);
+      assert.equal(sha(render({ layout: 'fixed' })), sha(render()));
+    });
+
+    it('marks a fill board and gives a column its grow and floor, a token by name or a length as it is', () => {
+      const html = render({ columns: sized, layout: 'fill' });
+      assert.match(html, /^<div class="tenon-board tenon-board--fill">/);
+      assert.match(html, /<section class="tenon-column" style="--tenon-board-grow:2;--tenon-board-min:var\(--tenon-dimension-1400\)" data-board-column="todo">/);
+      assert.match(html, /<section class="tenon-column" style="--tenon-board-min:calc\(var\(--tenon-board-column-min\) \* 2\)" data-board-column="doing">/);
+      assert.match(html, /<section class="tenon-column" data-board-column="done">/, 'a column on the defaults gets no style');
+    });
+
+    it('shares the width by grow, from no basis, down to each floor', () => {
+      assert.match(rule('.tenon-board--fill>.tenon-column'), /flex:\s*var\(--tenon-board-grow,\s*1\) 1 0/);
+      assert.match(rule('.tenon-board--fill>.tenon-column'), /min-width:\s*var\(--tenon-board-min,\s*var\(--tenon-board-column-min\)\)/);
+    });
+
+    it('floors a column at 380px, summed from the tokens it names', () => {
+      const sum = rule('.tenon-board--fill').match(/--tenon-board-column-min:\s*calc\(([^;}]+)\)/)?.[1];
+      assert.ok(sum, '--tenon-board-column-min is a calc()');
+      const value = sum.replace(/var\(--([\w-]+)\)/g, (_, n) => String(px(n)));
+      assert.match(value, /^[\d.\s+*]+$/, `every token resolved: ${value}`);
+      assert.equal(Function(`return ${value}`)(), 380);
+    });
+
+    it('is a column to a screen below 768px, whatever its grow or floor, and still snaps', () => {
+      assert.match(phone, /\.tenon-board--fill\s*>\s*\.tenon-column\s*\{[^}]*flex:\s*0 0 calc\(100% - var\(--tenon-dimension-400\)\)/);
+      assert.match(phone, /\.tenon-board--fill\s*>\s*\.tenon-column\s*\{[^}]*min-width:\s*0/);
+      assert.ok(css.indexOf(phone) > css.indexOf('.tenon-board--fill>.tenon-column{flex:var'), 'the phone rule comes after the fill rule, so it wins');
+    });
+
+    it('keeps the strip of names above a fill board', () => {
+      assert.match(render({ layout: 'fill', columnTabs: true }), /^<div class="tenon-board-frame"><div class="tenon-board__tabs"[^>]*>.*<div class="tenon-board tenon-board--fill">/);
+    });
+  });
 });
 
 describe('ColumnAdd', async () => {

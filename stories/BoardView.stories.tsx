@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BoardView, Button, Card, ColumnAdd, ColumnFilter, ColumnSort, Field, Modal, Tag, moveBoardItem } from '../src';
+import { Alert, BoardView, Button, Card, ColumnAdd, ColumnFilter, ColumnSort, Field, ListView, Modal, Tag, moveBoardItem } from '../src';
 import type { BoardColumnConfig, BoardMove } from '../src';
 
 const meta = {
@@ -291,3 +291,93 @@ function SortAndFilter() {
 }
 
 export const SortAndFilterInTheHead: Story = { name: 'Sort and filter in the head', render: () => <SortAndFilter /> };
+
+/* The shape of bench's Overview row, on made-up chores: a locked row that
+   fills the window, nothing dragged. Tasks finished leads at twice a
+   column's width and draws its own body, the finished chores grouped by
+   area under a warning. Quick wins draws its own body too, its cards with a
+   note between them on what it left out. Every column folds from its head,
+   and Big rocks starts folded. The row scrolls sideways once the window is
+   under the four floors, and below 768px it is one column to a screen with
+   the strip of names above. */
+interface Job { id: string; title: string; list: string; area: string; note?: string }
+
+const JOBS: Job[] = [
+  { id: 'f1', title: 'Cleared the gutters', list: 'finished', area: 'Yard' },
+  { id: 'f2', title: 'Sorted the spare cables', list: 'finished', area: 'Shed' },
+  { id: 'f3', title: 'Repaired the bird box', list: 'finished', area: 'Garden' },
+  { id: 'f4', title: 'Oiled the gate hinge', list: 'finished', area: 'Yard' },
+  { id: 'r1', title: 'Rebuild the compost bay', list: 'rocks', area: 'Garden' },
+  { id: 'r2', title: 'Insulate the shed roof', list: 'rocks', area: 'Shed' },
+  { id: 'w1', title: 'Write the recycling rota', list: 'week', area: 'Garden' },
+  { id: 'w2', title: 'Order new bulbs', list: 'week', area: 'Shed' },
+  { id: 'w3', title: 'Fix the gate latch', list: 'week', area: 'Yard' },
+  { id: 'q1', title: 'Label the fuse box', list: 'quick', area: 'Shed' },
+  { id: 'q2', title: 'Sweep the porch', list: 'quick', area: 'Yard' },
+  { id: 'q3', title: 'Reply about the skip', list: 'quick', area: 'Yard', note: 'Left out: Reply about the skip, which waits on the council.' },
+];
+
+const JobCard = ({ job }: { job: Job }) => <Card title={job.title} tags={<Tag>{job.area}</Tag>} />;
+
+const OVERVIEW: BoardColumnConfig<Job>[] = [
+  {
+    key: 'finished',
+    label: 'Tasks finished',
+    description: 'Everything ticked off this week, by area.',
+    grow: 2,
+    /* Two floors and the board's gap between them, so it lines up with a
+       pair of the columns beside it. */
+    minWidth: 'calc(var(--tenon-board-column-min) * 2 + var(--tenon-dimension-200))',
+    collapsible: true,
+    collapseKey: 'ov:finished',
+    body: (jobs) => (
+      <>
+        <Alert tone="warning">The archive starts on Tuesday, so Monday's count may be short.</Alert>
+        <ListView items={jobs} getKey={(j) => j.id} groupBy={(j) => j.area} getTitle={(j) => j.title} groupTitleAs="h4" />
+      </>
+    ),
+  },
+  { key: 'rocks', label: 'Big rocks', description: 'Large and worth protected time.', collapsible: true, open: false, collapseKey: 'ov:rocks' },
+  { key: 'week', label: 'This week', description: 'Everything due this week, soonest first.', collapsible: true, collapseKey: 'ov:week' },
+  {
+    key: 'quick',
+    label: 'Quick wins',
+    description: 'Small, and yours to do.',
+    collapsible: true,
+    collapseKey: 'ov:quick',
+    /* Its own count: the note's chore is left out of it. */
+    count: 2,
+    body: (jobs) => jobs.map((j) => (j.note
+      ? <p key={j.id} className="tenon-caption" style={{ margin: 0 }}>{j.note}</p>
+      : <JobCard key={j.id} job={j} />)),
+  },
+];
+
+const Overview = () => (
+  <BoardView
+    aria-label="Overview"
+    layout="fill"
+    locked
+    columnTabs
+    columnTitleAs="h3"
+    columns={OVERVIEW}
+    items={JOBS}
+    getKey={(j) => j.id}
+    getColumn={(j) => j.list}
+    getTitle={(j) => j.title}
+    renderCard={(j) => <JobCard job={j} />}
+    onMove={() => false}
+  />
+);
+
+export const OverviewRow: Story = {
+  name: 'Overview row: fill, folding, own bodies, locked',
+  parameters: { layout: 'fullscreen' },
+  render: () => <div style={{ padding: 'var(--tenon-dimension-200)' }}><Overview /></div>,
+};
+
+export const OverviewRowNarrow: Story = {
+  name: 'Overview row on a phone',
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+  render: () => <Overview />,
+};

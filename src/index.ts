@@ -144,7 +144,7 @@ export { DropLine } from './components/Reorder/DropLine';
    nothing about any app's data. */
 export { BoardView, moveBoardItem } from './components/BoardView/BoardView';
 export type {
-  BoardViewProps, BoardColumnConfig, BoardMove, BoardMoveAnswer, BoardCardContext,
+  BoardViewProps, BoardColumnConfig, BoardLayout, BoardMove, BoardMoveAnswer, BoardCardContext,
 } from './components/BoardView/BoardView';
 export { CalendarView, monthWeeks } from './components/CalendarView/CalendarView';
 export type { CalendarViewProps, CalendarViewItemContext, CalendarViewLayout } from './components/CalendarView/CalendarView';

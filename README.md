@@ -856,7 +856,7 @@ a string for a neutral `Pill`, or `{ label, tone }`.
 
 **`BoardView` is a row of `Column`s that cards are dragged between.** Columns come
 from config, `{ key, label, description?, count?, tone?, muted?, dashed?, sort?, action?,
-filters?, footer?, empty?, collapsible?, open?, collapseKey?, body? }`, each passed to the `Column` slot of the same name
+filters?, footer?, empty?, collapsible?, open?, collapseKey?, body?, grow?, minWidth? }`, each passed to the `Column` slot of the same name
 (`description` to `desc`), and the count is the number of cards unless the config gives one
 (`null` hides it). The drag is the task board's and Binder's `useColumnDrag`, run on
 the same core as `useReorder`: the whole card is the picture, the fade waits a tick,
@@ -906,6 +906,7 @@ interface BoardViewProps<T> {
   locked?: boolean;
   columnTitleAs?: ElementType;   // default h2
   columnTabs?: boolean;   // the strip of names below 768px
+  layout?: 'fixed' | 'fill';   // default 'fixed'
 }
 ```
 
@@ -929,6 +930,19 @@ draws all of it. A function body is handed the items in the column, so the app c
 group them itself. The count still counts those items unless the config gives one
 (`null` hides it). Since the board has drawn no cards there, it has none to carry: the
 column is no drop target, and the arrow keys carry a held card past it.
+
+`layout="fill"` is for a row that should take the window's width, which bench's
+Overview did on CSS grid tracks of `minmax(380px, 1fr)` with Tasks finished on
+`minmax(774px, 2fr)`. The columns are flex items with no basis, so the spare width goes
+by each column's `grow` (default 1) the way a grid's `fr` does, and each stops at its
+`minWidth`, under which the row scrolls sideways. `minWidth` is a dimension token by
+name, `'dimension-1400'`, or any CSS length. It defaults to `--tenon-board-column-min`,
+380px, set on the fill board as a sum of tokens since no one token is 380px. A wider
+column counts in it: two floors and the board's gap between them is
+`calc(var(--tenon-board-column-min) * 2 + var(--tenon-dimension-200))`, which keeps it
+in line with a pair of the columns beside it. Below 768px a fill board is the fixed
+one, a column to a screen whatever its `grow`, snapping, with `columnTabs` as before.
+`grow` and `minWidth` are ignored on a fixed board, which leaves its markup as it was.
 
 Columns are 288px, Binder's 18rem, side by side and scrolling sideways; set
 `--tenon-board-column-width` on the board for wider cards. Below 768px they stay side

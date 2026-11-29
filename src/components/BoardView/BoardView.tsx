@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { DragEvent, ElementType, FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from 'react';
+import type { CSSProperties, DragEvent, ElementType, FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from 'react';
 import { cx } from '../../utils';
 import { Card } from '../Card/Card';
 import { Column, ColumnEmpty } from '../Column/Column';
@@ -63,7 +63,15 @@ import './BoardView.css';
    A column can also draw its own body, for one that holds groups, warnings
    or notes between its cards rather than a list of them: Overview's Tasks
    finished, or Quick wins with what it left out. The board draws that in
-   place of the cards and leaves the column out of the drag and the keys. */
+   place of the cards and leaves the column out of the drag and the keys.
+
+   `layout="fill"` is for a row that should take the window's width rather
+   than sit at 288px a column: Overview's, which bench drew on grid tracks of
+   minmax(380px, 1fr) with Tasks finished at twice that. Here the columns
+   are flex items with no basis, so the spare width goes by `grow` as a
+   grid's fr does, and each stops at its `minWidth`, under which the row
+   scrolls sideways. Below 768px it is the fixed board's one column to a
+   screen. */
 
 export interface BoardColumnConfig<T = unknown> {
   key: string;
@@ -100,7 +108,16 @@ export interface BoardColumnConfig<T = unknown> {
    *  column with a body is no drop target, and the arrow keys carry a held
    *  card past it. `count` still counts its items unless it says otherwise. */
   body?: ReactNode | ((items: T[]) => ReactNode);
+  /** With layout 'fill', the column's share of the row's spare width against
+   *  the others'. Default 1. */
+  grow?: number;
+  /** With layout 'fill', the narrowest the column gets before the row
+   *  scrolls sideways: a dimension token by name ('dimension-1400') or any
+   *  CSS length. Default --tenon-board-column-min, 380px. */
+  minWidth?: string;
 }
+
+export type BoardLayout = 'fixed' | 'fill';
 
 export interface BoardMove<T> {
   item: T;
@@ -159,6 +176,10 @@ export interface BoardViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 
   /** A strip of column names above the board, below 768px only, with the
    *  column on screen lit. Wraps the board in a div.tenon-board-frame. */
   columnTabs?: boolean;
+  /** 'fixed' columns are all one width and the row scrolls once they do not
+   *  fit. 'fill' columns share the row's width by their `grow`, down to each
+   *  one's `minWidth`, and the row scrolls below that. */
+  layout?: BoardLayout;
 }
 
 type Place = { to: string; index: number };
@@ -222,6 +243,19 @@ const FOCUSABLE =
 /** A root that stands for the whole card and that Enter can stand in for. */
 const ACTIONABLE = 'a[href], button, [role="button"], [role="link"]';
 
+/** A dimension token by name, or a CSS length as it is. */
+const length = (v: string) => (/^dimension-\d+$/.test(v) ? `var(--tenon-${v})` : v);
+
+/** A fill column's grow and floor, as the custom properties BoardView.css
+ *  reads, or nothing when it takes the defaults. */
+function fillStyle(col: { grow?: number; minWidth?: string }): CSSProperties | undefined {
+  if (col.grow === undefined && col.minWidth === undefined) return undefined;
+  const style: Record<string, string | number> = {};
+  if (col.grow !== undefined) style['--tenon-board-grow'] = col.grow;
+  if (col.minWidth !== undefined) style['--tenon-board-min'] = length(col.minWidth);
+  return style as CSSProperties;
+}
+
 const isPromise = (v: unknown): v is Promise<boolean | void> =>
   !!v && typeof (v as Promise<unknown>).then === 'function';
 
@@ -234,7 +268,8 @@ const foldedAt = (el: Element | null | undefined) => {
 
 export function BoardView<T>({
   columns, items, getKey, getColumn, onMove, canDrop, renderCard, getTitle, getMeta, getStatus, onOpen,
-  reorder = true, locked = false, columnTitleAs = 'h2', columnTabs = false, className, onScroll, ...rest
+  reorder = true, locked = false, columnTitleAs = 'h2', columnTabs = false, layout: boardLayout = 'fixed',
+  className, onScroll, ...rest
 }: BoardViewProps<T>) {
   const hintId = useId();
   const boardRef = useRef<HTMLDivElement>(null);
@@ -591,7 +626,7 @@ export function BoardView<T>({
   const board = (
     <div
       ref={boardRef}
-      className={cx('tenon-board', className)}
+      className={cx('tenon-board', boardLayout === 'fill' && 'tenon-board--fill', className)}
       onScroll={columnTabs ? (ev) => { readScroll(); onScroll?.(ev); } : onScroll}
       {...rest}
     >
@@ -673,6 +708,7 @@ export function BoardView<T>({
             open={col.open}
             collapseKey={col.collapseKey}
             onToggle={col.collapsible ? (ev) => onFold(ev, col.key) : undefined}
+            style={boardLayout === 'fill' ? fillStyle(col) : undefined}
             data-board-column={col.key}
             bodyProps={own ? undefined : { role: list.length ? 'list' : undefined, ...(locked ? {} : bodyDrop(col.key)) }}
           >

@@ -33,6 +33,31 @@
   }
 }
 
+/* layout="fill": the columns share the row's width, as Overview's grid
+   tracks did, minmax(380px, 1fr) with Tasks finished at 2fr. No basis, so
+   the spare width goes by each column's grow, as fr does, and each stops at
+   its floor, under which the row scrolls sideways. The floor is 380px, three
+   112s, a 40 and a 4, since no one token is; --tenon-board-column-min is
+   there for a wider column to count in, two floors and the gap between them
+   say. A column's own grow and floor come in as --tenon-board-grow and
+   --tenon-board-min, set on it by BoardView. */
+.tenon-board--fill {
+  --tenon-board-column-min: calc(var(--tenon-dimension-1400) * 3 + var(--tenon-dimension-500) + var(--tenon-dimension-050));
+}
+.tenon-board--fill > .tenon-column {
+  flex: var(--tenon-board-grow, 1) 1 0;
+  min-width: var(--tenon-board-min, var(--tenon-board-column-min));
+}
+
+/* On a phone a fill board is the fixed one: a column to a screen, whatever
+   its grow, with the edge of the next showing. */
+@media (max-width: 767px) {
+  .tenon-board--fill > .tenon-column {
+    flex: 0 0 calc(100% - var(--tenon-dimension-400));
+    min-width: 0;
+  }
+}
+
 /* The strip of column names, the task board's .coltabs. Only drawn below
    768px: above it the columns are on screen together and the strip would say
    what the board already shows. It scrolls itself, since six names do not fit
