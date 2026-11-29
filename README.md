@@ -257,10 +257,10 @@ rows it prints, in light and dark.
 
 ## Components
 
-Thirty-four: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, then `Modal`, `Textarea`,
+Thirty-five: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, then `Modal`, `Textarea`,
 `Input`, `Select`, `Spinner`, `Pill`, `Alert`, `Switch` and `SegmentedControl`, then `ToggleGroup`, `ToggleChip`, `StepSlider`, `TagChip`, `Calendar` with its `DateButton`, and `Dropdown` (the task board's bucket tabs, filter chip, Impact slider, task tags, date pickers and Delegate to field), then `Window`, `Markdown`,
 `EditableText` and `Disclosure`, then `DragHandle` and `DropLine`, which come with the
-`useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`, then `Progress`. `LinkButton` is `Button`'s anchor form and is not counted
+`useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`, then `Progress`, then `FilterBar`. `LinkButton` is `Button`'s anchor form and is not counted
 separately, and nor are `ColumnEmpty`, `ColumnAdd`, `ColumnSort` and `ColumnFilter`, which are parts of a `Column`. Over them sit the page-level views, counted apart because each is a
 whole screen built from the components rather than one more of them: `BoardView`,
 `CalendarView`, `ListView`, `TableView` and `TimelineView`, with `Sparkline` as the one small chart
@@ -403,6 +403,50 @@ side by setting a theme's resolved values as custom properties on a wrapper,
 which is why they read the same whatever the toolbar is set to. The toolbar's
 switch reads the same list, so a new theme gets its column and its switch entry
 from the build's own file.
+
+**`FilterBar` is the row under the top bar** (untagged). Bench and Binder each
+had one, and they had drifted: Bench's bucket strip sat sticky under its header
+with the "mine" and "delegated" chips beside it, and Binder's filter row put
+the owner dropdown first, two segmented controls after it and the search box
+at the far end, scrolling away with the page. Neither app put the same kind of
+thing in the same place, so the bar is three slots in a fixed order rather than
+loose children. `left` is where you are and whose: the view's navigation, the
+large category filters as segmented buttons, and the owner filter. `center` is
+the app's own and empty unless it passes something. `right` is search, the
+dropdown filters, then the buttons that make or change things, New or Edit.
+Search lives here and not in the top bar, so an app using both leaves
+`AppHeader`'s `search` slot empty.
+
+The bar is sticky because Bench's strip was, for its reason: which slice of the
+list you are looking at is still the live question three screens down a long
+column. It sits under `AppHeader` by default, at `--tenon-app-header-height`,
+and `top` moves it, as a number of pixels or any CSS length, since Bench's own
+pinned bar is 57px. `top={0}` is a page with no top bar, and `sticky={false}`
+lets it scroll away. On `tenon-app-page` it paints the recessed surface, so it
+reads as the page rather than a strip laid over it.
+
+`activeCount` and `onClearAll` together draw Clear all at the start of the
+right slot, with the number on a neutral badge, and only while the number is
+above nought. A narrowed list should say so, and a control that clears nothing
+is noise. The bar never works out the number itself: which filters are on, and
+what clearing them does, are the app's, as is all the filtering and sorting.
+The bar is a search landmark named by its `aria-label`, since a page can have
+more than one, and it uses no hooks, so an app that links Tenon by `file:` path
+with its own copy of React renders it safely.
+
+```ts
+interface FilterBarProps {
+  left?: ReactNode;
+  center?: ReactNode;
+  right?: ReactNode;
+  top?: number | string;        // unset: under AppHeader
+  sticky?: boolean;             // default true
+  activeCount?: number;
+  onClearAll?: () => void;
+  clearLabel?: string;          // default 'Clear all'
+  'aria-label': string;
+}
+```
 
 **0.24.0 fixes the bar at 53px**, where 0.23.0 only set it a floor. Binder's
 search box is 33.6px, taller than Tenon's small input, and pushed its bar to

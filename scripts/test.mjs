@@ -1015,3 +1015,53 @@ describe('TimelineView', async () => {
     });
   });
 });
+
+describe('FilterBar', async () => {
+  const { FilterBar } = await import('../dist/tenon-react.js');
+  const bar = (props) => renderToStaticMarkup(h(FilterBar, { 'aria-label': 'Filter tasks', ...props }));
+  const rule = (sel) => css.match(new RegExp(`${sel.replace(/[.]/g, '\\.')}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+
+  it('is a named search landmark with the three slots in order', () => {
+    const html = bar({ left: h('i', { id: 'l' }), center: h('i', { id: 'c' }), right: h('i', { id: 'r' }) });
+    assert.equal(html,
+      '<div role="search" aria-label="Filter tasks" class="tenon-filter-bar">'
+      + '<div class="tenon-filter-bar__left"><i id="l"></i></div>'
+      + '<div class="tenon-filter-bar__center"><i id="c"></i></div>'
+      + '<div class="tenon-filter-bar__right"><i id="r"></i></div></div>');
+  });
+
+  it('draws no center or right box when nothing goes in them', () => {
+    const html = bar({ left: 'x' });
+    assert.doesNotMatch(html, /__center|__right/);
+  });
+
+  it('sets the sticky offset from top, a number as pixels and a string as written', () => {
+    assert.match(bar({ top: 57 }), /style="top:57px"/);
+    assert.match(bar({ top: 'var(--header-h, 57px)' }), /style="top:var\(--header-h, 57px\)"/);
+    assert.match(bar({ top: 0 }), /style="top:0px"/);
+    assert.doesNotMatch(bar({}), /style=/, 'unset leaves the default in the CSS');
+  });
+
+  it('sticks under AppHeader by default and can be turned off', () => {
+    const r = rule('.tenon-filter-bar');
+    assert.match(r, /position:\s*sticky/);
+    assert.match(r, /top:\s*var\(--tenon-app-header-height,\s*0px\)/);
+    assert.match(r, /background:\s*var\(--tenon-background-/, 'opaque, so the page passes under it');
+    assert.match(bar({ sticky: false }), /class="tenon-filter-bar tenon-filter-bar--static"/);
+    assert.match(rule('.tenon-filter-bar--static'), /position:\s*static/);
+  });
+
+  it('shows Clear all with the count only while a filter is on and the app can clear', () => {
+    assert.doesNotMatch(bar({ activeCount: 0, onClearAll: () => {} }), /Clear all/);
+    assert.doesNotMatch(bar({ activeCount: 2 }), /Clear all/, 'nothing to call, so no control');
+    const html = bar({ activeCount: 2, onClearAll: () => {}, right: h('i', { id: 'r' }) });
+    assert.match(html, /<div class="tenon-filter-bar__right"><button type="button" class="tenon-button tenon-button--ghost tenon-button--md tenon-filter-bar__clear" aria-label="Clear all, 2 filters on">Clear all<span class="tenon-badge tenon-badge--neutral" aria-hidden="true">2<\/span><\/button><i id="r"><\/i><\/div>/);
+    assert.match(bar({ activeCount: 1, onClearAll: () => {} }), /aria-label="Clear all, 1 filter on"/);
+  });
+
+  it('reads tokens only', () => {
+    const own = css.match(/[^{}]*tenon-filter-bar[^{}]*\{[^}]*\}/g) ?? [];
+    assert.ok(own.length > 3, 'found the bar\'s rules');
+    for (const r of own) assert.doesNotMatch(r, /#[0-9a-f]{3,8}\b|rgba?\(/i, r);
+  });
+});

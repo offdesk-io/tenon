@@ -100,6 +100,11 @@ export type { AppHeaderProps, AppHeaderLinkProps, AppHeaderSignOut, AppTab } fro
 export { Drawer, useDrawerTools } from './components/Drawer/Drawer';
 export type { DrawerProps } from './components/Drawer/Drawer';
 
+/* The row under the top bar, which the task board and Binder had each drawn
+   their own way: three slots, a clear-all, and the parts that go in them. */
+export { FilterBar } from './components/FilterBar/FilterBar';
+export type { FilterBarProps } from './components/FilterBar/FilterBar';
+
 /* Added for the chat window, which became a React component in the chat
    engine and needed more than the first fourteen had. Each is a thing another
    window, a dashboard or a reader of model output will want too. */

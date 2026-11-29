@@ -58,6 +58,8 @@ export { AppHeader } from './components/AppHeader/AppHeader';
 export type { AppHeaderProps, AppHeaderLinkProps, AppHeaderSignOut, AppTab } from './components/AppHeader/AppHeader';
 export { Drawer, useDrawerTools } from './components/Drawer/Drawer';
 export type { DrawerProps } from './components/Drawer/Drawer';
+export { FilterBar } from './components/FilterBar/FilterBar';
+export type { FilterBarProps } from './components/FilterBar/FilterBar';
 export { Window } from './components/Window/Window';
 export type { WindowProps, WindowRect, WindowOrigin } from './components/Window/Window';
 export { Markdown, inlineNodes } from './components/Markdown/Markdown';

@@ -1,0 +1,49 @@
+/* The row under the top bar, from the task board's bucket strip and Binder's
+   filter row. Sticky for the board's reason: which slice you are looking at
+   is still the question three screens down a long column. Opaque, so what
+   scrolls under it passes underneath rather than through. It sits under
+   AppHeader unless the `top` prop moves it, which it does inline, because the
+   task board's pinned bar is 57px and AppHeader's is 53px, and neither number
+   is right for the other. */
+
+.tenon-filter-bar {
+  position: sticky;
+  top: var(--tenon-app-header-height, 0px);
+  z-index: 15;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tenon-dimension-100) var(--tenon-dimension-150);
+  padding: var(--tenon-dimension-150) var(--tenon-dimension-200);
+  background: var(--tenon-background-default);
+  color: var(--tenon-text-default);
+  font-family: var(--tenon-text-body-family);
+  font-size: var(--tenon-text-body-size);
+  line-height: var(--tenon-text-body-line-height);
+}
+.tenon-filter-bar--static { position: static; }
+/* On the recessed app page the bar is the page, not a strip laid over it. */
+:root .tenon-app-page .tenon-filter-bar { background: var(--tenon-background-sunken); }
+
+.tenon-filter-bar__left,
+.tenon-filter-bar__center,
+.tenon-filter-bar__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tenon-dimension-100);
+  min-width: 0;
+}
+.tenon-filter-bar__left { flex: 0 1 auto; }
+/* The middle takes the room between the two ends and centres what it holds. */
+.tenon-filter-bar__center { flex: 1 1 auto; justify-content: center; }
+/* Right stays right whether or not there is a middle. */
+.tenon-filter-bar__right { flex: 0 1 auto; justify-content: flex-end; margin-left: auto; }
+
+/* A dropdown filter in the bar is as wide as its words, where in a form it
+   fills the field. */
+.tenon-filter-bar__left > .tenon-dropdown,
+.tenon-filter-bar__right > .tenon-dropdown { width: auto; min-width: 9rem; }
+
+.tenon-filter-bar__clear .tenon-badge { margin-right: calc(-1 * var(--tenon-dimension-050)); }
