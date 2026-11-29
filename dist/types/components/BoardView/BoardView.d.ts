@@ -1,7 +1,7 @@
 import { ElementType, HTMLAttributes, ReactNode } from 'react';
 import { ColumnTone } from '../Column/Column';
 import { ViewStatus } from '../ViewStatus/ViewStatus';
-export interface BoardColumnConfig {
+export interface BoardColumnConfig<T = unknown> {
     key: string;
     label: ReactNode;
     /** One line under the title: what the column is for. */
@@ -31,6 +31,11 @@ export interface BoardColumnConfig {
     open?: boolean;
     /** Written to data-column-collapse, for whatever remembers the state. */
     collapseKey?: string;
+    /** The column's own body, drawn in place of its cards: groups, warnings,
+     *  notes between cards. A function is handed the items in the column. A
+     *  column with a body is no drop target, and the arrow keys carry a held
+     *  card past it. `count` still counts its items unless it says otherwise. */
+    body?: ReactNode | ((items: T[]) => ReactNode);
 }
 export interface BoardMove<T> {
     item: T;
@@ -56,7 +61,7 @@ export interface BoardCardContext {
     held: boolean;
 }
 export interface BoardViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-    columns: BoardColumnConfig[];
+    columns: BoardColumnConfig<T>[];
     /** In the order each column shows them. An item whose column is not in
      *  `columns` is not drawn. */
     items: T[];

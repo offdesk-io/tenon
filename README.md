@@ -856,7 +856,7 @@ a string for a neutral `Pill`, or `{ label, tone }`.
 
 **`BoardView` is a row of `Column`s that cards are dragged between.** Columns come
 from config, `{ key, label, description?, count?, tone?, muted?, dashed?, sort?, action?,
-filters?, footer?, empty?, collapsible?, open?, collapseKey? }`, each passed to the `Column` slot of the same name
+filters?, footer?, empty?, collapsible?, open?, collapseKey?, body? }`, each passed to the `Column` slot of the same name
 (`description` to `desc`), and the count is the number of cards unless the config gives one
 (`null` hides it). The drag is the task board's and Binder's `useColumnDrag`, run on
 the same core as `useReorder`: the whole card is the picture, the fade waits a tick,
@@ -921,6 +921,14 @@ page rather than off its config, since the browser never tells React. A folded c
 takes no drop, the arrow keys carry a held card past it, and its cards are no tab
 stops, because a shut `<details>` draws none of them. A card held over a column that
 folds under it goes back where it came from.
+
+A column given a `body` draws it in place of its cards. It is for a column that holds
+something other than a plain list of cards, Overview's Tasks finished with its groups
+and its chart, or Quick wins with a "Left out" note between two cards, and the app
+draws all of it. A function body is handed the items in the column, so the app can
+group them itself. The count still counts those items unless the config gives one
+(`null` hides it). Since the board has drawn no cards there, it has none to carry: the
+column is no drop target, and the arrow keys carry a held card past it.
 
 Columns are 288px, Binder's 18rem, side by side and scrolling sideways; set
 `--tenon-board-column-width` on the board for wider cards. Below 768px they stay side

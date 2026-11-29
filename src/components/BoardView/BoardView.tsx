@@ -58,9 +58,14 @@ import './BoardView.css';
    the board reads whether it is shut off the page rather than from its
    config: a folded column takes no drop, the arrow keys carry a card past
    it, and its cards are no tab stops because a shut <details> draws none of
-   them. A card held over a column that is folded under it goes back. */
+   them. A card held over a column that is folded under it goes back.
 
-export interface BoardColumnConfig {
+   A column can also draw its own body, for one that holds groups, warnings
+   or notes between its cards rather than a list of them: Overview's Tasks
+   finished, or Quick wins with what it left out. The board draws that in
+   place of the cards and leaves the column out of the drag and the keys. */
+
+export interface BoardColumnConfig<T = unknown> {
   key: string;
   label: ReactNode;
   /** One line under the title: what the column is for. */
@@ -90,6 +95,11 @@ export interface BoardColumnConfig {
   open?: boolean;
   /** Written to data-column-collapse, for whatever remembers the state. */
   collapseKey?: string;
+  /** The column's own body, drawn in place of its cards: groups, warnings,
+   *  notes between cards. A function is handed the items in the column. A
+   *  column with a body is no drop target, and the arrow keys carry a held
+   *  card past it. `count` still counts its items unless it says otherwise. */
+  body?: ReactNode | ((items: T[]) => ReactNode);
 }
 
 export interface BoardMove<T> {
@@ -119,7 +129,7 @@ export interface BoardCardContext {
 }
 
 export interface BoardViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  columns: BoardColumnConfig[];
+  columns: BoardColumnConfig<T>[];
   /** In the order each column shows them. An item whose column is not in
    *  `columns` is not drawn. */
   items: T[];
@@ -158,7 +168,7 @@ type Over = { column: string; index: number; allowed: boolean };
 /** Lay the items into their columns, then put each card the board is holding
  *  (a keyboard pick-up, a drop awaiting its answer) where it is held. */
 function layout<T>(
-  columns: BoardColumnConfig[], items: T[], getKey: (i: T) => string, getColumn: (i: T) => string,
+  columns: BoardColumnConfig<T>[], items: T[], getKey: (i: T) => string, getColumn: (i: T) => string,
   holds: Map<string, Place>,
 ): Map<string, T[]> {
   const out = new Map<string, T[]>(columns.map((c) => [c.key, []]));
@@ -413,9 +423,11 @@ export function BoardView<T>({
 
   /* ---- keyboard ---- */
 
-  /** Whether a column can be carried into: not folded. Read off the page when
-   *  it is drawn, and off the config before it is. */
-  const takes = (col: BoardColumnConfig) => {
+  /** Whether a column can be carried into: it draws cards, not its own
+   *  body, and is not folded. The fold is read off the page when the column
+   *  is drawn, and off the config before it is. */
+  const takes = (col: BoardColumnConfig<T>) => {
+    if (col.body !== undefined) return false;
     const el = columnEls().find((c) => c.dataset.boardColumn === col.key);
     return el ? !foldedAt(el) : !(col.collapsible && col.open === false);
   };
@@ -585,6 +597,9 @@ export function BoardView<T>({
     >
       {columns.map((col) => {
         const list = placed.get(col.key) ?? [];
+        /* A column with its own body draws that, takes no drop and is never
+           where a held card is, so none of the card drawing below applies. */
+        const own = col.body !== undefined;
         const k = held?.to === col.key ? held : null;
         let dropState: ColumnDropState | undefined;
         if (over?.column === col.key && drag.current) {
@@ -603,7 +618,7 @@ export function BoardView<T>({
 
         const body: ReactNode[] = [];
         let n = 0;
-        for (const item of list) {
+        for (const item of own ? [] : list) {
           const key = getKey(item);
           if (key !== carried) {
             if (n === line) body.push(<DropLine key="tenon-board-dropline" />);
@@ -659,9 +674,9 @@ export function BoardView<T>({
             collapseKey={col.collapseKey}
             onToggle={col.collapsible ? (ev) => onFold(ev, col.key) : undefined}
             data-board-column={col.key}
-            bodyProps={{ role: list.length ? 'list' : undefined, ...(locked ? {} : bodyDrop(col.key)) }}
+            bodyProps={own ? undefined : { role: list.length ? 'list' : undefined, ...(locked ? {} : bodyDrop(col.key)) }}
           >
-            {list.length ? body : (
+            {own ? (typeof col.body === 'function' ? col.body(list) : col.body) : list.length ? body : (
               <>
                 {line === 0 && <DropLine key="tenon-board-dropline" />}
                 <ColumnEmpty>{col.empty ?? 'Nothing here'}</ColumnEmpty>

@@ -348,6 +348,41 @@ describe('BoardView options', async () => {
       assert.equal(cols.get('done').props.onToggle, undefined);
     });
   });
+
+  describe('own body', () => {
+    const own = (body, extra = {}) => columns.map((c) => (c.key === 'todo' ? { ...c, body, ...extra } : c));
+
+    it('draws the body in place of the cards, with no list and no empty line', () => {
+      const html = render({ columns: own(h('p', { id: 'mine' }, 'Left out: two')) });
+      const todo = html.match(/<section[^>]*data-board-column="todo">(.*?)<\/section>/)?.[1] ?? '';
+      assert.match(todo, /<div class="tenon-column__body"><p id="mine">Left out: two<\/p><\/div>$/);
+      assert.doesNotMatch(todo, /data-tenon-board-item|role="list"|tenon-column-empty/);
+      assert.match(html, /data-tenon-board-item="b"/, 'the other columns still draw their cards');
+    });
+
+    it('hands a function body the items in the column', () => {
+      const html = render({ columns: own((list) => h('i', null, list.map((i) => i.title).join('+'))) });
+      assert.match(html, /<div class="tenon-column__body"><i>First\+Third<\/i><\/div>/);
+    });
+
+    it('counts the column\'s items unless the config gives a count', () => {
+      const count = (html) => html.match(/data-board-column="todo">.*?<span class="tenon-column__count">([^<]*)<\/span>/)?.[1];
+      assert.equal(count(render({ columns: own('x') })), '2');
+      assert.equal(count(render({ columns: own('x', { count: 7 }) })), '7');
+      assert.doesNotMatch(render({ columns: own('x', { count: null }) }).match(/data-board-column="todo">.*?<\/section>/)[0], /tenon-column__count/);
+    });
+
+    it('is no drop target', () => {
+      const cols = columnsOf(tree({ columns: own('x') }));
+      assert.equal(cols.get('todo').props.bodyProps, undefined, 'no drop handlers, no list role');
+      assert.equal(typeof cols.get('done').props.bodyProps.onDragOver, 'function');
+    });
+
+    it('folds like any other column', () => {
+      const html = render({ columns: own('x', { collapsible: true, open: false }) });
+      assert.match(html, /<details class="tenon-column" data-board-column="todo"><summary[^>]*>.*?<\/summary><div class="tenon-column__body">x<\/div><\/details>/);
+    });
+  });
 });
 
 describe('ColumnAdd', async () => {

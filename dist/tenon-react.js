@@ -2520,6 +2520,7 @@ function Ht({ columns: e, items: t, getKey: n, getColumn: r, onMove: i, canDrop:
 			X(), r && r.column === e && r.allowed && pe(n.key, n.from, e, r.index, "drag");
 		}
 	}), ge = (e) => {
+		if (e.body !== void 0) return !1;
 		let t = Z().find((t) => t.dataset.boardColumn === e.key);
 		return t ? !Vt(t) : !(e.collapsible && e.open === !1);
 	}, _e = (e, t, n) => `${J(t)}, ${n + 1} of ${Y(t, e).length + 1}`, ve = (t, r, i) => {
@@ -2635,36 +2636,36 @@ function Ht({ columns: e, items: t, getKey: n, getColumn: r, onMove: i, canDrop:
 		...k,
 		children: [
 			e.map((e) => {
-				let t = K.get(e.key) ?? [], r = z?.to === e.key ? z : null, i;
-				I?.column === e.key && H.current ? i = I.allowed ? H.current.from === e.key ? void 0 : "accept" : H.current.from === e.key ? void 0 : "deny" : r && r.to !== r.from && (i = ce(r.key, r.from, e.key) ? "accept" : "deny");
-				let a = H.current?.key ?? null, o = I?.column === e.key && I.allowed && x ? I.index : -1;
-				o >= 0 && H.current?.from === e.key && t.findIndex((e) => n(e) === a) === o && (o = -1);
-				let s = [], c = 0;
-				for (let r of t) {
-					let t = n(r);
-					t !== a && (c === o && s.push(/* @__PURE__ */ f(kt, {}, "tenon-board-dropline")), c += 1);
-					let i = {
+				let t = K.get(e.key) ?? [], r = e.body !== void 0, i = z?.to === e.key ? z : null, a;
+				I?.column === e.key && H.current ? a = I.allowed ? H.current.from === e.key ? void 0 : "accept" : H.current.from === e.key ? void 0 : "deny" : i && i.to !== i.from && (a = ce(i.key, i.from, e.key) ? "accept" : "deny");
+				let o = H.current?.key ?? null, s = I?.column === e.key && I.allowed && x ? I.index : -1;
+				s >= 0 && H.current?.from === e.key && t.findIndex((e) => n(e) === o) === s && (s = -1);
+				let c = [], l = 0;
+				for (let i of r ? [] : t) {
+					let t = n(i);
+					t !== o && (l === s && c.push(/* @__PURE__ */ f(kt, {}, "tenon-board-dropline")), l += 1);
+					let r = {
 						column: e.key,
 						dragging: t === P,
 						pending: oe(t),
 						held: z?.key === t
-					}, l = !S && !i.pending;
-					s.push(/* @__PURE__ */ f("div", {
+					}, a = !S && !r.pending;
+					c.push(/* @__PURE__ */ f("div", {
 						ref: Pt(ie.current, t),
-						className: g("tenon-board__item", l && "tenon-board__item--draggable", i.pending && "tenon-board__item--pending", i.held && "tenon-board__item--held"),
+						className: g("tenon-board__item", a && "tenon-board__item--draggable", r.pending && "tenon-board__item--pending", r.held && "tenon-board__item--held"),
 						"data-tenon-board-item": t,
-						"data-tenon-dragging": i.dragging ? "" : void 0,
+						"data-tenon-dragging": r.dragging ? "" : void 0,
 						role: "listitem",
 						tabIndex: S && !y ? void 0 : 0,
 						"aria-describedby": S ? void 0 : A,
-						"aria-busy": i.pending || void 0,
+						"aria-busy": r.pending || void 0,
 						onKeyDown: (n) => ve(n, t, e.key),
 						onBlur: (e) => ye(e, t),
-						...l ? me(t, e.key) : {},
-						children: m ? m(r, i) : Ce(r)
+						...a ? me(t, e.key) : {},
+						children: m ? m(i, r) : Ce(i)
 					}, t));
 				}
-				return o >= 0 && c === o && s.push(/* @__PURE__ */ f(kt, {}, "tenon-board-dropline")), /* @__PURE__ */ f(w, {
+				return s >= 0 && l === s && c.push(/* @__PURE__ */ f(kt, {}, "tenon-board-dropline")), /* @__PURE__ */ f(w, {
 					title: e.label,
 					titleAs: C,
 					desc: e.description,
@@ -2676,17 +2677,17 @@ function Ht({ columns: e, items: t, getKey: n, getColumn: r, onMove: i, canDrop:
 					tone: e.tone,
 					muted: e.muted,
 					dashed: e.dashed,
-					dropState: i,
+					dropState: a,
 					collapsible: e.collapsible,
 					open: e.open,
 					collapseKey: e.collapseKey,
 					onToggle: e.collapsible ? (t) => be(t, e.key) : void 0,
 					"data-board-column": e.key,
-					bodyProps: {
+					bodyProps: r ? void 0 : {
 						role: t.length ? "list" : void 0,
 						...S ? {} : he(e.key)
 					},
-					children: t.length ? s : /* @__PURE__ */ p(d, { children: [o === 0 && /* @__PURE__ */ f(kt, {}, "tenon-board-dropline"), /* @__PURE__ */ f(T, { children: e.empty ?? "Nothing here" })] })
+					children: r ? typeof e.body == "function" ? e.body(t) : e.body : t.length ? c : /* @__PURE__ */ p(d, { children: [s === 0 && /* @__PURE__ */ f(kt, {}, "tenon-board-dropline"), /* @__PURE__ */ f(T, { children: e.empty ?? "Nothing here" })] })
 				}, e.key);
 			}),
 			!S && /* @__PURE__ */ f("span", {
