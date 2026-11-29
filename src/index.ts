@@ -104,6 +104,8 @@ export type { DrawerProps } from './components/Drawer/Drawer';
    their own way: three slots, a clear-all, and the parts that go in them. */
 export { FilterBar } from './components/FilterBar/FilterBar';
 export type { FilterBarProps } from './components/FilterBar/FilterBar';
+export { OwnerFilter } from './components/FilterBar/OwnerFilter';
+export type { OwnerFilterProps, OwnerFilterOwner } from './components/FilterBar/OwnerFilter';
 
 /* Added for the chat window, which became a React component in the chat
    engine and needed more than the first fourteen had. Each is a thing another

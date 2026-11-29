@@ -448,6 +448,38 @@ interface FilterBarProps {
 }
 ```
 
+`OwnerFilter` is the one owner filter for both apps, for the left slot. Bench's
+"mine" chip and Binder's Handled by dropdown were the same question asked two
+ways, so it keeps what each needed: Bench's face and count on the signed-in
+person's choice, and Binder's order and its rule for a stale link. The choices
+are Everyone, then Me when `me` is one of the `owners`, then the others in the
+order the app gave, then Unassigned when `unassigned` is set, a number being
+its count. A value no choice matches, from an old link say, is still listed and
+picked, so the filter narrowing the page is visible. Up to `segmentedMax`
+choices (4) it is a `SegmentedControl`, so the answer is in view; past that it
+folds into a `Dropdown`, since a row of every teammate stops fitting. `form`
+forces one or the other. `''` is everyone and `unassignedValue` (`'none'`,
+Binder's) is nobody's. The app sorts the owners, leaves out anyone with
+nothing, and works out the counts. The labels are props, so Binder keeps its
+Anyone and Nobody.
+
+```ts
+interface OwnerFilterOwner { key: string; label: string; avatar?: ReactNode; initial?: string; count?: number }
+interface OwnerFilterProps {
+  owners: OwnerFilterOwner[];
+  value: string;                         // '' everyone, unassignedValue nobody, else an owner's key
+  onChange: (value: string) => void;
+  me?: string;                           // in owners: listed second, as Me
+  total?: number;                        // the count on Everyone
+  unassigned?: boolean | number;
+  unassignedValue?: string;              // default 'none'
+  everyoneLabel?: string; meLabel?: string; unassignedLabel?: string;
+  form?: 'auto' | 'segmented' | 'dropdown';
+  segmentedMax?: number;                 // default 4
+  'aria-label'?: string;                 // default 'Owner'
+}
+```
+
 **0.24.0 fixes the bar at 53px**, where 0.23.0 only set it a floor. Binder's
 search box is 33.6px, taller than Tenon's small input, and pushed its bar to
 54.6px while Bench's sat at 53px. The height is now one fixed value,

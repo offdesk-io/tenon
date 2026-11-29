@@ -1065,3 +1065,60 @@ describe('FilterBar', async () => {
     for (const r of own) assert.doesNotMatch(r, /#[0-9a-f]{3,8}\b|rgba?\(/i, r);
   });
 });
+
+describe('OwnerFilter', async () => {
+  const { OwnerFilter } = await import('../dist/tenon-react.js');
+  const owners = [
+    { key: 'me@x', label: 'Tiago P.', initial: 'TP', count: 3 },
+    { key: 'j@x', label: 'Jerome D.', count: 2 },
+  ];
+  const render = (props) => renderToStaticMarkup(h(OwnerFilter, { owners, value: '', onChange: () => {}, ...props }));
+  const labels = (html) => [...html.matchAll(/data-value="([^"]*)"/g)].map((m) => m[1]);
+
+  it('is segmented for a few choices, named Owner by default', () => {
+    const html = render({});
+    assert.match(html, /^<div role="radiogroup" class="tenon-segmented tenon-owner-filter" aria-label="Owner">/);
+    assert.deepEqual(labels(html), ['', 'me@x', 'j@x']);
+  });
+
+  it('puts Me second, with their face, and does not list them again by name', () => {
+    const html = render({ me: 'me@x' });
+    assert.deepEqual(labels(html), ['', 'me@x', 'j@x']);
+    assert.match(html, /data-value="me@x"[^>]*><span class="tenon-owner-filter__choice"><span class="tenon-owner-filter__face tenon-owner-filter__face--initial" aria-hidden="true">TP<\/span><span>Me<\/span><span class="tenon-owner-filter__count">3<\/span><\/span>/);
+    assert.doesNotMatch(html, /Tiago P\./);
+  });
+
+  it('lists no Me when the signed-in person owns nothing here', () => {
+    assert.doesNotMatch(render({ me: 'other@x' }), />Me</);
+  });
+
+  it('ends with Unassigned when asked, a number being its count', () => {
+    const html = render({ unassigned: 4, total: 9 });
+    assert.deepEqual(labels(html), ['', 'me@x', 'j@x', 'none']);
+    assert.match(html, /<span>Everyone<\/span><span class="tenon-owner-filter__count">9<\/span>/);
+    assert.match(html, /<span>Unassigned<\/span><span class="tenon-owner-filter__count">4<\/span>/);
+    assert.match(render({ unassigned: true, unassignedValue: '-', unassignedLabel: 'Nobody' }), /data-value="-"[^>]*><span class="tenon-owner-filter__choice"><span>Nobody<\/span><\/span>/);
+  });
+
+  it('folds into a dropdown past segmentedMax, with counts in the words', () => {
+    const many = [...owners, { key: 'a@x', label: 'Ana S.' }, { key: 'v@x', label: 'Vasco P.' }];
+    const html = render({ owners: many, value: 'j@x' });
+    assert.match(html, /^<div class="tenon-dropdown tenon-owner-filter tenon-owner-filter--dropdown">/);
+    assert.match(html, /aria-label="Owner"[^>]*><span>Jerome D\. 2<\/span><\/button>/);
+    assert.match(render({ form: 'dropdown' }), /tenon-dropdown/);
+    assert.match(render({ owners: many, form: 'segmented' }), /role="radiogroup"/);
+    assert.match(render({ owners: many.slice(0, 3), segmentedMax: 3 }), /tenon-dropdown/, 'four choices against a max of three');
+  });
+
+  it('still lists a value no choice matches, picked, so the narrowing shows', () => {
+    const html = render({ value: 'gone@x' });
+    assert.deepEqual(labels(html), ['', 'me@x', 'j@x', 'gone@x']);
+    assert.match(html, /aria-checked="true" data-value="gone@x"/);
+    assert.match(render({ value: 'none' }), /data-value="none"[^>]*><span class="tenon-owner-filter__choice"><span>Unassigned<\/span>/);
+  });
+
+  it('draws an avatar in place of the initial', () => {
+    const html = render({ owners: [{ key: 'a', label: 'A', avatar: h('img', { src: 'a.png', alt: '' }), initial: 'A' }] });
+    assert.match(html, /<span class="tenon-owner-filter__face" aria-hidden="true"><img src="a.png" alt=""\/><\/span><span>A<\/span>/);
+  });
+});
