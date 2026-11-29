@@ -280,7 +280,7 @@ function cssFiles(dir) {
 /* Local custom properties a component sets on its own element from a prop.
    They are not tokens and will not be found in the built CSS, which is the
    whole reason this list has to be written down. */
-const LOCALS = new Set(['--tenon-card-accent', '--tenon-tag-colour', '--tenon-column-tone', '--tenon-column-drop', '--tenon-modal-width', '--tenon-dropline-color', '--tenon-reorder-gap', '--tenon-toggle-colour', '--tenon-app-header-height', '--tenon-board-column-width', '--tenon-board-column-min', '--tenon-board-grow', '--tenon-board-min']);
+const LOCALS = new Set(['--tenon-card-accent', '--tenon-tag-colour', '--tenon-column-tone', '--tenon-column-drop', '--tenon-modal-width', '--tenon-dropline-color', '--tenon-reorder-gap', '--tenon-toggle-colour', '--tenon-app-header-height', '--tenon-board-column-width', '--tenon-board-column-min', '--tenon-board-grow', '--tenon-board-min', '--tenon-drawer-width', '--tenon-drawer-min-width']);
 
 const componentCss = cssFiles(join(ROOT, 'src')).map((f) => [f, readFileSync(f, 'utf8')]);
 

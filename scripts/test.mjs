@@ -1505,6 +1505,192 @@ describe('FilterBar on a phone', async () => {
   });
 });
 
+/* What Drawer took on from the task board's drawer: a caption beside the
+   title, a width, and a handle that drags it and remembers it. All of it
+   is optional, so a drawer given none of it is pinned byte for byte to the
+   markup 0.26.0 drew. Drawer portals into document.body, which Node has
+   none of, so a stand-in body is set for the render and the portal's
+   children are rendered on their own. */
+describe('Drawer', async () => {
+  const { Drawer } = await import('../dist/tenon-react.js');
+  const base = { open: true, title: 'Acme Ltd', onClose: () => {}, actions: h('button', null, 'Edit'), children: h('p', null, 'Body') };
+  const sha = (html) => createHash('sha256').update(html.replace(/:R[^:"]*:/g, 'ID')).digest('hex');
+  const withDocument = (fn) => {
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'document');
+    globalThis.document = { body: { nodeType: 1 } };
+    try { return fn(); } finally {
+      if (had) Object.defineProperty(globalThis, 'document', had); else delete globalThis.document;
+    }
+  };
+  const withStorage = (items, fn) => {
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    const store = new Map(Object.entries(items));
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
+    });
+    try { return fn(store); } finally {
+      if (had) Object.defineProperty(globalThis, 'localStorage', had); else delete globalThis.localStorage;
+    }
+  };
+  const render = (props = {}) => withDocument(() => {
+    let out;
+    const Probe = () => { out = Drawer({ ...base, ...props }); return null; };
+    renderToStaticMarkup(h(Probe));
+    return renderToStaticMarkup(out.children);
+  });
+  /* The grip's element and its props, from the tree the portal holds. */
+  const grip = (props = {}) => withDocument(() => {
+    let out;
+    const Probe = () => { out = Drawer({ ...base, resizable: true, ...props }); return null; };
+    renderToStaticMarkup(h(Probe));
+    const panel = out.children.props.children[1];
+    return panel.props.children.at(-1).props;
+  });
+  /* A stand-in for the handle and the panel it sits in. */
+  const fakeGrip = (value, right = 1000) => {
+    const attrs = new Map([['aria-valuenow', String(value)]]);
+    const listeners = new Map();
+    const classes = new Set();
+    const panelStyle = new Map();
+    return {
+      attrs, listeners, classes, panelStyle,
+      getAttribute: (k) => attrs.get(k) ?? null,
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      setPointerCapture() {},
+      classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) },
+      addEventListener: (t, f) => listeners.set(t, f),
+      removeEventListener: (t) => listeners.delete(t),
+      parentElement: {
+        style: { setProperty: (k, v) => panelStyle.set(k, v) },
+        getBoundingClientRect: () => ({ right }),
+      },
+    };
+  };
+  const key = (k, shiftKey = false) => {
+    const ev = { key: k, shiftKey, prevented: false, preventDefault() { ev.prevented = true; } };
+    return ev;
+  };
+
+  it('draws what 0.26.0 drew when given none of the new props', () => {
+    assert.equal(sha(render()), '45604a21abeef05235d09c7b21d387f87b50459b61bf3f7e3abbf0c27df7f02c');
+  });
+
+  it('draws a caption after the title, and Close in other words', () => {
+    const html = render({ caption: 'Changes save automatically', closeLabel: 'Done' });
+    assert.match(html, /<div class="tenon-drawer__head tenon-drawer__head--captioned"><h2 id="[^"]+" class="tenon-drawer__title">Acme Ltd<\/h2><span class="tenon-drawer__caption">Changes save automatically<\/span><div class="tenon-drawer__tools">/);
+    assert.match(html, /tenon-button--sm">Done<\/button>/);
+  });
+
+  it('sets a width on the panel without a handle unless resizable', () => {
+    const html = render({ width: 520 });
+    assert.match(html, /<div class="tenon-drawer" style="--tenon-drawer-width:520px" data-drawer="true"/);
+    assert.doesNotMatch(html, /tenon-drawer__grip/);
+  });
+
+  it('draws the handle last in the panel as a named, valued separator', () => {
+    const html = render({ resizable: true });
+    assert.match(html, /<div class="tenon-drawer tenon-drawer--resizable" style="--tenon-drawer-width:440px;--tenon-drawer-min-width:340px"/);
+    assert.match(html, /<\/div><div class="tenon-drawer__grip" role="separator" aria-orientation="vertical" aria-label="Resize the panel" aria-valuenow="440" aria-valuemin="340" aria-valuemax="1200" tabindex="0" title="[^"]+"><\/div><\/div>$/);
+  });
+
+  it('starts from the kept width, under the given one, held between the limits', () => {
+    withStorage({ 'bench-drawer': '610' }, () => {
+      assert.match(render({ resizable: true, storageKey: 'bench-drawer' }), /--tenon-drawer-width:610px/);
+      assert.match(render({ resizable: true, storageKey: 'bench-drawer', width: 500 }), /--tenon-drawer-width:500px/);
+      assert.match(render({ resizable: true, storageKey: 'other' }), /--tenon-drawer-width:440px/, 'nothing kept: the default');
+    });
+    withStorage({ k: '5000' }, () => {
+      assert.match(render({ resizable: true, storageKey: 'k' }), /aria-valuenow="1200"/);
+    });
+    assert.match(render({ resizable: true, defaultWidth: 400, minWidth: 360, maxWidth: 900 }),
+      /--tenon-drawer-width:400px;--tenon-drawer-min-width:360px.*aria-valuenow="400" aria-valuemin="360" aria-valuemax="900"/);
+    assert.match(render({ resizable: true, width: 100 }), /aria-valuenow="340"/);
+  });
+
+  it('moves from the keyboard, keeps the width and says so', () => {
+    withStorage({}, (store) => {
+      const told = [];
+      const p = grip({ storageKey: 'w', onWidthChange: (w) => told.push(w) });
+      const g = fakeGrip(440);
+      const press = (k, shift) => { const ev = key(k, shift); p.onKeyDown({ ...ev, currentTarget: g }); return ev; };
+      press('ArrowLeft');
+      assert.equal(g.attrs.get('aria-valuenow'), '456', 'Left widens by 16');
+      press('ArrowLeft', true);
+      assert.equal(g.attrs.get('aria-valuenow'), '520', 'Shift moves 64');
+      press('ArrowRight');
+      assert.equal(g.attrs.get('aria-valuenow'), '504');
+      press('Home');
+      assert.equal(g.attrs.get('aria-valuenow'), '340');
+      press('End');
+      assert.equal(g.attrs.get('aria-valuenow'), '1200');
+      press('Enter');
+      assert.equal(g.attrs.get('aria-valuenow'), '440', 'Enter resets');
+      assert.deepEqual(told, [456, 520, 504, 340, 1200, 440]);
+      assert.equal(store.get('w'), '440');
+      assert.equal(g.panelStyle.get('--tenon-drawer-width'), '440px');
+    });
+  });
+
+  it('leaves other keys alone', () => {
+    const p = grip();
+    const g = fakeGrip(440);
+    let prevented = false;
+    p.onKeyDown({ key: 'Tab', shiftKey: false, preventDefault() { prevented = true; }, currentTarget: g });
+    p.onKeyDown({ key: 'Escape', shiftKey: false, preventDefault() { prevented = true; }, currentTarget: g });
+    assert.equal(prevented, false, 'Tab still moves focus and Escape still closes');
+    assert.equal(g.attrs.get('aria-valuenow'), '440');
+  });
+
+  it('drags the edge, and keeps and reports the width once, on release', () => {
+    withStorage({}, (store) => {
+      const told = [];
+      const bodyClasses = new Set();
+      const had = Object.getOwnPropertyDescriptor(globalThis, 'document');
+      globalThis.document = { body: { classList: { add: (c) => bodyClasses.add(c), remove: (c) => bodyClasses.delete(c) } } };
+      try {
+        const p = grip({ storageKey: 'w', onWidthChange: (w) => told.push(w) });
+        const g = fakeGrip(440, 1000);
+        p.onPointerDown({ button: 0, pointerId: 1, preventDefault() {}, currentTarget: g });
+        assert.ok(bodyClasses.has('tenon-drawer-resizing'));
+        assert.ok(g.classes.has('tenon-drawer__grip--active'));
+        g.listeners.get('pointermove')({ clientX: 400 });
+        assert.equal(g.panelStyle.get('--tenon-drawer-width'), '600px', 'from the right edge to the pointer');
+        g.listeners.get('pointermove')({ clientX: 950 });
+        assert.equal(g.panelStyle.get('--tenon-drawer-width'), '340px', 'not under the minimum');
+        g.listeners.get('pointermove')({ clientX: 300 });
+        assert.deepEqual(told, [], 'nothing said mid-drag');
+        assert.equal(store.has('w'), false);
+        g.listeners.get('pointerup')();
+        assert.deepEqual(told, [700]);
+        assert.equal(store.get('w'), '700');
+        assert.equal(g.listeners.size, 0, 'listeners gone');
+        assert.ok(!bodyClasses.has('tenon-drawer-resizing'));
+        assert.ok(!g.classes.has('tenon-drawer__grip--active'));
+
+        p.onPointerDown({ button: 0, pointerId: 2, preventDefault() {}, currentTarget: g });
+        g.listeners.get('pointerup')();
+        assert.deepEqual(told, [700], 'a press that never moved says nothing');
+
+        p.onPointerDown({ button: 2, pointerId: 3, preventDefault() {}, currentTarget: g });
+        assert.equal(g.listeners.size, 0, 'only the main button drags');
+
+        p.onDoubleClick({ currentTarget: g });
+        assert.deepEqual(told, [700, 440], 'double-click resets');
+      } finally {
+        if (had) Object.defineProperty(globalThis, 'document', had); else delete globalThis.document;
+      }
+    });
+  });
+
+  it('fits a resizable panel to the window, and hides the handle and caption where there is no room', () => {
+    assert.match(css, /\.tenon-drawer--resizable\{width:min\(var\(--tenon-drawer-width\), max\(var\(--tenon-drawer-min-width\), 100vw - var\(--tenon-dimension-1400\)\)\)\}/);
+    assert.match(css, /@media \(width<=767px\)\{\.tenon-drawer,\.tenon-drawer--resizable\{border-left:0;width:100%\}\.tenon-drawer__grip\{display:none\}/);
+    assert.match(css, /@container tenon-drawer-head \(width<=520px\)\{\.tenon-drawer__caption\{display:none\}\}/);
+    assert.match(css, /\.tenon-drawer\{[^}]*width:var\(--tenon-drawer-width,440px\)/, '440px with nothing set');
+  });
+});
+
 /* The task board's drawer sections and its two columns. None of them uses a
    hook, which is what lets an app with its own copy of React render them, so
    each is called here as a plain function, outside any render. */

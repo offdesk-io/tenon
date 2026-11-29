@@ -257,11 +257,11 @@ rows it prints, in light and dark.
 
 ## Components
 
-Thirty-six: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, then `Modal`, `Textarea`,
+Thirty-eight: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, then `Modal`, `Textarea`,
 `Input`, `Select`, `Spinner`, `Pill`, `Alert`, `Switch` and `SegmentedControl`, then `ToggleGroup`, `ToggleChip`, `StepSlider`, `TagChip`, `Calendar` with its `DateButton`, and `Dropdown` (the task board's bucket tabs, filter chip, Impact slider, task tags, date pickers and Delegate to field), then `Window`, `Markdown`,
 `EditableText` and `Disclosure`, then `DragHandle` and `DropLine`, which come with the
-`useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`, then `Progress`, then `FilterBar` and `BottomSheet`. `LinkButton` is `Button`'s anchor form and is not counted
-separately, and nor are `ColumnEmpty`, `ColumnAdd`, `ColumnSort` and `ColumnFilter`, which are parts of a `Column`, or `OwnerFilter` and `FilterSearch`, which are parts of a `FilterBar`. Over them sit the page-level views, counted apart because each is a
+`useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`, then `Progress`, then `FilterBar` and `BottomSheet`, then `DrawerSection` and `DrawerFields`. `LinkButton` is `Button`'s anchor form and is not counted
+separately, and nor are `ColumnEmpty`, `ColumnAdd`, `ColumnSort` and `ColumnFilter`, which are parts of a `Column`, `OwnerFilter` and `FilterSearch`, which are parts of a `FilterBar`, or `DrawerField` and `DrawerFieldRow`, which are parts of `DrawerFields`. Over them sit the page-level views, counted apart because each is a
 whole screen built from the components rather than one more of them: `BoardView`,
 `CalendarView`, `ListView`, `TableView` and `TimelineView`, with `Sparkline` as the one small chart
 `TableView` needed. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
@@ -651,6 +651,16 @@ interface DrawerProps {
   children: ReactNode;
   returnFocus?: () => HTMLElement | null;
   className?: string;
+  caption?: ReactNode;          // beside the title, gone under 520px of drawer
+  closeLabel?: ReactNode;       // default 'Close'
+  width?: number;               // px, read on each render; unset: 440
+  resizable?: boolean;          // a handle on the left edge
+  defaultWidth?: number;        // default 440, and what a reset puts back
+  minWidth?: number;            // default 340
+  maxWidth?: number;            // default 1200
+  storageKey?: string;          // localStorage key for the dragged width
+  onWidthChange?: (width: number) => void;
+  resizeLabel?: string;         // default 'Resize the panel'
 }
 ```
 
@@ -666,6 +676,84 @@ components' classes are `tenon-app-header*` and `tenon-drawer*` where Binder's
 were `tn-custom-appbar*`, `tn-custom-pill*`, `tn-custom-scrim` and
 `tn-custom-drawer*`, and the scrim keeps `data-testid="drawer-scrim"`. Binder's
 filter chips reuse the pill's classes, so those rules stay in Binder.
+
+**The task board's drawer came next** (unreleased), since its task panel is the
+one the other two were drawn after and it had gone further than either. Its
+shell came across as options on `Drawer`, each off unless asked for, so a
+drawer given none of them draws the markup 0.26.0 drew, which a test holds it
+to byte for byte. `resizable` puts a handle on the left edge. A drag sets the
+width between `minWidth` and `maxWidth`, 340 and 1200 as on the board,
+double-click puts `defaultWidth` back, and the handle is a separator in the Tab
+order, last so the head's buttons come first: the arrows move it 16px, 64px
+with Shift, Home and End go to the limits and Enter resets. What was chosen
+and what is drawn are kept apart, as the board kept them: the stylesheet fits
+the chosen width to the window, never under the minimum and always leaving
+112px of page to click back to, so a narrow window draws a narrower panel and
+the width comes back when the window does. `storageKey` keeps the width in
+`localStorage`, so it outlasts a reload, and `onWidthChange` reports it once a
+drag ends or a key moves it, for an app that keeps it elsewhere. Without
+either, a drag lasts until the drawer closes. The handle is plain event
+handlers that write the width onto the panel while the pointer is down, so it
+adds no hook. `caption` is the board's line beside the title, "Changes save
+automatically" there, and the first thing to go: it takes the room the title
+leaves and disappears once the drawer is under 520px, measured on the head,
+since a drag changes the drawer's width without the window changing.
+`closeLabel` names Close.
+
+The panel's insides came as three components rather than as more options,
+since they belong to whatever is in the drawer and can stand in any panel.
+`DrawerSection` is one section of the board's task panel: a rule above it, a
+title in `overline` that folds it, a count and buttons beside the title, and
+8px between what is inside, or 12px with `layout="form"` for whole fields. It
+is a native `<details>`, as a folding `Column` is, with the same chevron, so
+the browser holds it open or shut: `open` is read on each render,
+`collapseKey` lands on `data-drawer-collapse` and `onToggle(open)` says when
+the reader changes it, for an app that remembers. A click on the action does
+not fold the section, a link or a form control there keeps its own click, and
+`collapsible={false}` is a heading that does not fold with its title still
+lined up with those that do. `sub` is a section inside another, with no rule
+and a fainter title, and `empty` is drawn when there are no children; a
+subsection holding only that has nothing to fold, so it is drawn as a heading.
+
+`DrawerFields` is the board's two columns, the thing's own fields in
+`children` and what hangs off it in `side`, side by side once the box is 700px
+wide and stacked in the same order under that. It is a container of its own,
+so a drawer dragged wider gets the second column. `DrawerField` is a label over
+any control, a `Dropdown` or a `StepSlider` or a row of `TagChip`s, which
+`Field` cannot hold because it draws its own input. It wears `Field`'s label
+and note, makes no id, and takes the control's own as `htmlFor`, which makes
+the label a `<label for>` and the note's id `${htmlFor}-note`. `action` sits
+at the right of the label row. `DrawerFieldRow` puts two fields side by side,
+half each, at every width. None of the three uses a hook, so an app that links
+Tenon by path with its own copy of React can render them, which is where
+`useId` once crashed. `Drawer` keeps the hooks it had, since moving focus in
+and back out is effects, and adds none.
+
+```ts
+interface DrawerSectionProps {     // and the HTML attributes of the section
+  title: ReactNode;
+  titleAs?: ElementType;           // default h3
+  count?: ReactNode;
+  action?: ReactNode;
+  collapsible?: boolean;           // default true
+  open?: boolean;                  // open unless false
+  collapseKey?: string;
+  onToggle?: (open: boolean) => void;
+  sub?: boolean;
+  layout?: 'list' | 'form';        // 8px or 12px between what is inside
+  empty?: ReactNode;
+  children?: ReactNode;
+}
+interface DrawerFieldsProps { children?: ReactNode; side?: ReactNode }   // and div attributes
+interface DrawerFieldProps {       // and div attributes
+  label: ReactNode;
+  htmlFor?: string;
+  hint?: ReactNode;
+  action?: ReactNode;
+  children?: ReactNode;
+}
+interface DrawerFieldRowProps { children?: ReactNode }                    // and div attributes
+```
 
 **0.21.0 adds the highlight and spotlight colours.** They are the last of the
 task board's own colours, from its focus prompt and the ring round a card being

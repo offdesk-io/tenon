@@ -19,7 +19,8 @@
   right: 0;
   z-index: 31;
   height: 100%;
-  width: 440px;
+  /* Set on the element from the width prop, and while the edge is dragged. */
+  width: var(--tenon-drawer-width, 440px);
   max-width: 100vw;
   display: flex;
   flex-direction: column;
@@ -31,8 +32,49 @@
   outline: none;
 }
 
-/* Title, tools and Close on one row; the body scrolls under it. */
+/* Resizable, the width asked for is fitted to the window, never narrower
+   than the minimum and always leaving a strip of the page to click back
+   to, so a narrow window draws a narrower panel without changing what was
+   chosen. */
+.tenon-drawer--resizable {
+  width: min(var(--tenon-drawer-width), max(var(--tenon-drawer-min-width), 100vw - var(--tenon-dimension-1400)));
+}
+
+/* A strip over the left edge, wider than the line it draws so it is easy
+   to catch. The line shows on hover, while dragging and on keyboard focus. */
+.tenon-drawer__grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--tenon-dimension-037));
+  width: calc(3 * var(--tenon-dimension-037));
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.tenon-drawer__grip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--tenon-dimension-037);
+  width: var(--tenon-dimension-037);
+  background: transparent;
+  transition: background 120ms ease;
+}
+.tenon-drawer__grip:hover::after,
+.tenon-drawer__grip--active::after { background: var(--tenon-background-accent); }
+.tenon-drawer__grip:focus-visible::after { background: var(--tenon-stroke-focus); }
+/* While the edge is dragged, the pointer keeps its resize cursor over the
+   page too, and the drag does not select text on its way. */
+body.tenon-drawer-resizing { cursor: col-resize; user-select: none; }
+
+/* Title, tools and Close on one row; the body scrolls under it. The head is
+   a container, so the caption can answer to the drawer's own width, which a
+   drag changes without the window changing. */
 .tenon-drawer__head {
+  container: tenon-drawer-head / inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -52,6 +94,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A caption beside the title: it takes only the room the title leaves and
+   is the first thing to go, cut short and then, on a narrow drawer, gone. */
+.tenon-drawer__head--captioned .tenon-drawer__title { flex: 0 1 auto; }
+.tenon-drawer__caption {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--tenon-text-caption-family);
+  font-size: var(--tenon-text-caption-size);
+  line-height: var(--tenon-text-caption-line-height);
+  color: var(--tenon-text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container tenon-drawer-head (max-width: 520px) {
+  .tenon-drawer__caption { display: none; }
+}
+
 /* Filled by content inside the drawer through useDrawerTools. Empty, it
    takes no room and no gap. */
 .tenon-drawer__tools {
@@ -84,11 +144,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tenon-drawer, .tenon-drawer__scrim { animation: none; }
+  .tenon-drawer__grip::after { transition: none; }
 }
 
 /* Phone width: the whole screen, with the title and Close on the first row
    and the tools on a second. */
 @media (max-width: 767px) {
-  .tenon-drawer { width: 100%; border-left: 0; }
+  .tenon-drawer, .tenon-drawer--resizable { width: 100%; border-left: 0; }
+  .tenon-drawer__grip { display: none; }
   .tenon-drawer__tools { order: 3; flex: 1 1 100%; }
 }

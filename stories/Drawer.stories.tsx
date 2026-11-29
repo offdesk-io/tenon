@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button, Drawer, Field, SegmentedControl, useDrawerTools } from '../src';
+import { TaskFields } from './DrawerFields.stories';
 
 const meta = {
   title: 'Components/Drawer',
@@ -13,7 +14,7 @@ const meta = {
     docs: {
       story: { inline: false, iframeHeight: 520 },
       description: {
-        component: 'A side panel from the right, 440px wide, and the whole screen on a phone. Escape, the scrim and Close shut it. Tab stays inside, the page does not scroll, and focus goes back to the button.',
+        component: 'A side panel from the right, 440px wide, and the whole screen on a phone. Escape, the scrim and Close shut it. Tab stays inside, the page does not scroll, and focus goes back to the button. `resizable` draws a handle on the left edge that drags the width, or moves it with the arrow keys, and `storageKey` keeps it across reloads.',
       },
     },
   },
@@ -72,6 +73,29 @@ export const ToolsInTheHead: Story = {
       {(open, close) => (
         <Drawer open={open} onClose={close} title="Organisation">
           <StagePicker />
+        </Drawer>
+      )}
+    </Opener>
+  ),
+};
+
+/* The task board's task panel: resizable, remembered, with a caption beside
+   the title, and the two columns once it is dragged past about 730px. */
+export const ResizableTaskPanel: Story = {
+  render: () => (
+    <Opener label="Open the task">
+      {(open, close) => (
+        <Drawer
+          open={open}
+          onClose={close}
+          title="Put up the garage shelf"
+          caption="Changes save automatically"
+          actions={<Button size="sm" variant="danger">Delete task</Button>}
+          resizable
+          defaultWidth={400}
+          storageKey="tenon-story-drawer"
+        >
+          <TaskFields />
         </Drawer>
       )}
     </Opener>
