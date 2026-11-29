@@ -404,7 +404,7 @@ which is why they read the same whatever the toolbar is set to. The toolbar's
 switch reads the same list, so a new theme gets its column and its switch entry
 from the build's own file.
 
-**`FilterBar` is the row under the top bar** (untagged). Bench and Binder each
+**`FilterBar` is the row under the top bar** (0.25.0). Bench and Binder each
 had one, and they had drifted: Bench's bucket strip sat sticky under its header
 with the "mine" and "delegated" chips beside it, and Binder's filter row put
 the owner dropdown first, two segmented controls after it and the search box
@@ -469,6 +469,8 @@ row, as it does on the board. All of that is CSS, which is why the tests can
 hold it to a rule; the sheet's open state is the bar's one piece of React
 state, kept in an inner part that only exists when there is a sheet. A bar
 given none of the three just wraps on a phone.
+
+The bar sticks at `--tenon-app-header-height`, a fixed 53px that is right only while the app's top bar stays one row. An app whose top bar wraps, with many tabs or actions or with search kept inside it (which wraps below 768px), or one that sits under its own pinned bar, must pass `top` as the measured height, as Bench does with 57px. Without `:has()` support the BottomSheet shows as a centred dialog and an open search stays inline.
 
 `BottomSheet` is Bench's phone sheet made a part of its own, since nothing in
 it was about filters: a `Modal` docked to the bottom edge, full width, rounded

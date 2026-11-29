@@ -1,6 +1,6 @@
 {
-  "$version": "0.24.0",
-  "$built": "Tenon v0.24.0, built 2026-11-29",
+  "$version": "0.25.0",
+  "$built": "Tenon v0.25.0, built 2026-11-29",
   "primitives": {
     "color.neutral.50": "#f6f7f8",
     "color.neutral.100": "#edeef1",
