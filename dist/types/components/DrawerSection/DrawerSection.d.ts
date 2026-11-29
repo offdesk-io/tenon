@@ -18,7 +18,7 @@ export interface DrawerSectionProps extends Omit<HTMLAttributes<HTMLElement>, 't
     open?: boolean;
     /** Written to data-drawer-collapse, for whatever remembers the state. */
     collapseKey?: string;
-    /** Told when the reader opens or shuts it. */
+    /** Told when the reader opens or shuts it, and not when it is first drawn. */
     onToggle?: (open: boolean) => void;
     /** Inside another section: no rule above it, and a fainter title. */
     sub?: boolean;

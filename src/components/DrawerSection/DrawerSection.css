@@ -23,7 +23,8 @@
 .tenon-drawer-section__head {
   display: flex;
   align-items: center;
-  gap: var(--tenon-dimension-075);
+  /* The task board's is 5px; 4px is the nearest step on the scale. */
+  gap: var(--tenon-dimension-050);
   min-width: 0;
   color: var(--tenon-text-default);
 }
@@ -40,24 +41,27 @@ summary.tenon-drawer-section__head:focus-visible { outline: 2px solid var(--teno
 .tenon-drawer-section[open] > .tenon-drawer-section__head .tenon-drawer-section__caret::before { transform: rotate(90deg); }
 .tenon-drawer-section--static .tenon-drawer-section__caret { visibility: hidden; }
 
-/* A name, so it reads in capitals, as a Field's label does. A top-level
-   section's is in full ink, since the quiet label colour is for fields. */
+/* A name, so it reads in capitals: the task board's field label, 12px,
+   heavy, spaced out. Its 650 weight is drawn bold, the loaded weight a
+   browser picks for it, and its .04em is the nearest spacing token, caps.
+   A top-level section's is in full ink, since the quiet label colour is
+   for fields. */
 .tenon-drawer-section__title {
   margin: 0;
   min-width: 0;
-  font-family: var(--tenon-text-overline-family);
-  font-size: var(--tenon-text-overline-size);
-  font-weight: var(--tenon-text-overline-weight);
-  line-height: var(--tenon-text-overline-line-height);
-  letter-spacing: var(--tenon-text-overline-letter-spacing);
-  text-transform: var(--tenon-text-overline-case);
+  font-family: var(--tenon-text-label-family);
+  font-size: var(--tenon-typography-size-sm);
+  font-weight: var(--tenon-typography-weight-bold);
+  line-height: var(--tenon-typography-line-height-normal);
+  letter-spacing: var(--tenon-typography-letter-spacing-caps);
+  text-transform: uppercase;
   color: inherit;
 }
 .tenon-drawer-section--sub > .tenon-drawer-section__head { color: var(--tenon-text-faint); }
 
 .tenon-drawer-section__count {
   flex: none;
-  margin-left: var(--tenon-dimension-050);
+  margin-left: var(--tenon-dimension-075);
   font-family: var(--tenon-text-caption-family);
   font-size: var(--tenon-text-caption-size);
   font-weight: var(--tenon-typography-weight-medium);

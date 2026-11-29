@@ -1,5 +1,5 @@
 import { Children } from 'react';
-import type { ElementType, HTMLAttributes, MouseEvent, ReactNode } from 'react';
+import type { ElementType, HTMLAttributes, MouseEvent, ReactNode, SyntheticEvent } from 'react';
 import { cx } from '../../utils';
 import './DrawerSection.css';
 
@@ -23,7 +23,7 @@ export interface DrawerSectionProps extends Omit<HTMLAttributes<HTMLElement>, 't
   open?: boolean;
   /** Written to data-drawer-collapse, for whatever remembers the state. */
   collapseKey?: string;
-  /** Told when the reader opens or shuts it. */
+  /** Told when the reader opens or shuts it, and not when it is first drawn. */
   onToggle?: (open: boolean) => void;
   /** Inside another section: no rule above it, and a fainter title. */
   sub?: boolean;
@@ -39,6 +39,21 @@ export interface DrawerSectionProps extends Omit<HTMLAttributes<HTMLElement>, 't
 /* toArray already drops null, undefined and booleans; an empty string is
    nothing to show either. */
 const hasContent = (children: ReactNode) => Children.toArray(children).some((c) => c !== '');
+
+/* The state each section was last seen in, by element, so a toggle event
+   that changes nothing is not passed on. Some browsers fire one when a
+   <details> is first drawn open; that is the section being drawn, not the
+   reader opening it. A WeakMap rather than a ref keeps this free of hooks. */
+const seen = new WeakMap<Element, boolean>();
+
+function toggled(drawnOpen: boolean, onToggle: (open: boolean) => void) {
+  return (e: SyntheticEvent<HTMLElement>) => {
+    const el = e.currentTarget as HTMLDetailsElement;
+    const was = seen.has(el) ? seen.get(el) : drawnOpen;
+    seen.set(el, el.open);
+    if (el.open !== was) onToggle(el.open);
+  };
+}
 
 /* A click in the title row's action must not also fold the section. A link
    or a form control there keeps its own click, since cancelling it would
@@ -95,7 +110,7 @@ export function DrawerSection({
       className={classes}
       data-drawer-collapse={collapseKey}
       open={open !== false}
-      onToggle={onToggle ? (e) => onToggle((e.currentTarget as HTMLDetailsElement).open) : undefined}
+      onToggle={onToggle ? toggled(open !== false, onToggle) : undefined}
       {...rest}
     >
       <summary className="tenon-drawer-section__head" onClick={action ? keepFold : undefined}>{head}</summary>

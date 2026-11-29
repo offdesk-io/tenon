@@ -64,6 +64,15 @@ const current = (grip: HTMLElement, o: DrawerResize) => {
   return Number.isFinite(n) && n > 0 ? n : o.reset;
 };
 
+/* The drag under way, if any: there is one pointer, so at most one. */
+let live: (() => void) | null = null;
+
+/** Ends a drag under way without keeping its width: the drawer calls it as
+ *  it closes, so Escape mid-drag leaves no resize cursor on the page. */
+export function endResize() {
+  live?.();
+}
+
 export function gripHandlers(o: DrawerResize) {
   return {
     onPointerDown(e: PointerEvent<HTMLElement>) {
@@ -77,23 +86,33 @@ export function gripHandlers(o: DrawerResize) {
       document.body.classList.add('tenon-drawer-resizing');
       const from = current(grip, o);
       let last = from;
+      /* On the document rather than the handle, so a release still ends
+         the drag when the handle has gone from the page under it. */
+      const end = () => {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        document.removeEventListener('pointercancel', up);
+        grip.classList.remove('tenon-drawer__grip--active');
+        document.body.classList.remove('tenon-drawer-resizing');
+        if (live === end) live = null;
+      };
       /* The panel's right edge is the window's, so the width is the
-         distance from it to the pointer. */
+         distance from it to the pointer. A drawer shut mid-drag ends it
+         and keeps nothing. */
       const move = (ev: globalThis.PointerEvent) => {
+        if (!grip.isConnected) { end(); return; }
         last = apply(grip, panel.getBoundingClientRect().right - ev.clientX, o, false);
       };
       const up = () => {
-        grip.removeEventListener('pointermove', move);
-        grip.removeEventListener('pointerup', up);
-        grip.removeEventListener('pointercancel', up);
-        grip.classList.remove('tenon-drawer__grip--active');
-        document.body.classList.remove('tenon-drawer-resizing');
+        end();
         // A press that never moved the edge changes nothing, and says nothing.
-        if (last !== from) apply(grip, last, o, true);
+        if (last !== from && grip.isConnected) apply(grip, last, o, true);
       };
-      grip.addEventListener('pointermove', move);
-      grip.addEventListener('pointerup', up);
-      grip.addEventListener('pointercancel', up);
+      live?.();
+      live = end;
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+      document.addEventListener('pointercancel', up);
     },
     onDoubleClick(e: MouseEvent<HTMLElement>) {
       apply(e.currentTarget, o.reset, o, true);

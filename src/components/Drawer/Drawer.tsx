@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '../../utils';
 import { Button } from '../Button/Button';
-import { clampWidth, gripHandlers, storedWidth } from './drawerResize';
+import { clampWidth, endResize, gripHandlers, storedWidth } from './drawerResize';
 import './Drawer.css';
 
 export interface DrawerProps {
@@ -125,6 +125,7 @@ export function Drawer({
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
+      endResize();
       root.style.overflow = overflow;
       // The preferred element first; if it is gone (or not given), what had focus on open; else nothing.
       const target = [giveBack.current?.(), before.current].find((el) => el?.isConnected);

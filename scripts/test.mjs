@@ -1554,7 +1554,7 @@ describe('Drawer', async () => {
     const classes = new Set();
     const panelStyle = new Map();
     return {
-      attrs, listeners, classes, panelStyle,
+      attrs, listeners, classes, panelStyle, isConnected: true,
       getAttribute: (k) => attrs.get(k) ?? null,
       setAttribute: (k, v) => attrs.set(k, String(v)),
       setPointerCapture() {},
@@ -1642,45 +1642,81 @@ describe('Drawer', async () => {
     assert.equal(g.attrs.get('aria-valuenow'), '440');
   });
 
+  /* A stand-in document whose body and listeners the drag uses. */
+  const withDragDocument = (fn) => {
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'document');
+    const bodyClasses = new Set();
+    const listeners = new Map();
+    globalThis.document = {
+      body: { classList: { add: (c) => bodyClasses.add(c), remove: (c) => bodyClasses.delete(c) } },
+      addEventListener: (t, f) => listeners.set(t, f),
+      removeEventListener: (t, f) => { if (listeners.get(t) === f) listeners.delete(t); },
+    };
+    try { return fn(bodyClasses, listeners); } finally {
+      if (had) Object.defineProperty(globalThis, 'document', had); else delete globalThis.document;
+    }
+  };
+
   it('drags the edge, and keeps and reports the width once, on release', () => {
-    withStorage({}, (store) => {
+    withStorage({}, (store) => withDragDocument((bodyClasses, doc) => {
       const told = [];
-      const bodyClasses = new Set();
-      const had = Object.getOwnPropertyDescriptor(globalThis, 'document');
-      globalThis.document = { body: { classList: { add: (c) => bodyClasses.add(c), remove: (c) => bodyClasses.delete(c) } } };
-      try {
-        const p = grip({ storageKey: 'w', onWidthChange: (w) => told.push(w) });
-        const g = fakeGrip(440, 1000);
-        p.onPointerDown({ button: 0, pointerId: 1, preventDefault() {}, currentTarget: g });
-        assert.ok(bodyClasses.has('tenon-drawer-resizing'));
-        assert.ok(g.classes.has('tenon-drawer__grip--active'));
-        g.listeners.get('pointermove')({ clientX: 400 });
-        assert.equal(g.panelStyle.get('--tenon-drawer-width'), '600px', 'from the right edge to the pointer');
-        g.listeners.get('pointermove')({ clientX: 950 });
-        assert.equal(g.panelStyle.get('--tenon-drawer-width'), '340px', 'not under the minimum');
-        g.listeners.get('pointermove')({ clientX: 300 });
-        assert.deepEqual(told, [], 'nothing said mid-drag');
-        assert.equal(store.has('w'), false);
-        g.listeners.get('pointerup')();
-        assert.deepEqual(told, [700]);
-        assert.equal(store.get('w'), '700');
-        assert.equal(g.listeners.size, 0, 'listeners gone');
-        assert.ok(!bodyClasses.has('tenon-drawer-resizing'));
-        assert.ok(!g.classes.has('tenon-drawer__grip--active'));
+      const p = grip({ storageKey: 'w', onWidthChange: (w) => told.push(w) });
+      const g = fakeGrip(440, 1000);
+      p.onPointerDown({ button: 0, pointerId: 1, preventDefault() {}, currentTarget: g });
+      assert.ok(bodyClasses.has('tenon-drawer-resizing'));
+      assert.ok(g.classes.has('tenon-drawer__grip--active'));
+      doc.get('pointermove')({ clientX: 400 });
+      assert.equal(g.panelStyle.get('--tenon-drawer-width'), '600px', 'from the right edge to the pointer');
+      doc.get('pointermove')({ clientX: 950 });
+      assert.equal(g.panelStyle.get('--tenon-drawer-width'), '340px', 'not under the minimum');
+      doc.get('pointermove')({ clientX: 300 });
+      assert.deepEqual(told, [], 'nothing said mid-drag');
+      assert.equal(store.has('w'), false);
+      doc.get('pointerup')();
+      assert.deepEqual(told, [700]);
+      assert.equal(store.get('w'), '700');
+      assert.equal(doc.size, 0, 'listeners gone');
+      assert.ok(!bodyClasses.has('tenon-drawer-resizing'));
+      assert.ok(!g.classes.has('tenon-drawer__grip--active'));
 
-        p.onPointerDown({ button: 0, pointerId: 2, preventDefault() {}, currentTarget: g });
-        g.listeners.get('pointerup')();
-        assert.deepEqual(told, [700], 'a press that never moved says nothing');
+      p.onPointerDown({ button: 0, pointerId: 2, preventDefault() {}, currentTarget: g });
+      doc.get('pointerup')();
+      assert.deepEqual(told, [700], 'a press that never moved says nothing');
 
-        p.onPointerDown({ button: 2, pointerId: 3, preventDefault() {}, currentTarget: g });
-        assert.equal(g.listeners.size, 0, 'only the main button drags');
+      p.onPointerDown({ button: 2, pointerId: 3, preventDefault() {}, currentTarget: g });
+      assert.equal(doc.size, 0, 'only the main button drags');
 
-        p.onDoubleClick({ currentTarget: g });
-        assert.deepEqual(told, [700, 440], 'double-click resets');
-      } finally {
-        if (had) Object.defineProperty(globalThis, 'document', had); else delete globalThis.document;
-      }
-    });
+      p.onDoubleClick({ currentTarget: g });
+      assert.deepEqual(told, [700, 440], 'double-click resets');
+    }));
+  });
+
+  /* Escape mid-drag unmounts the drawer under the pointer. Its close also
+     ends the drag at once (checked in a browser, since effects do not run
+     here); these are the handle's own checks, which catch it either way. */
+  it('ends a drag whose drawer has gone, keeping nothing and leaving no cursor behind', () => {
+    withStorage({}, (store) => withDragDocument((bodyClasses, doc) => {
+      const told = [];
+      const p = grip({ storageKey: 'w', onWidthChange: (w) => told.push(w) });
+      const g = fakeGrip(440, 1000);
+      p.onPointerDown({ button: 0, pointerId: 1, preventDefault() {}, currentTarget: g });
+      doc.get('pointermove')({ clientX: 400 });
+      g.isConnected = false;
+      doc.get('pointermove')({ clientX: 300 });
+      assert.ok(!bodyClasses.has('tenon-drawer-resizing'), 'the next move ends it');
+      assert.equal(doc.size, 0);
+      assert.deepEqual(told, []);
+      assert.equal(store.has('w'), false);
+
+      g.isConnected = true;
+      p.onPointerDown({ button: 0, pointerId: 2, preventDefault() {}, currentTarget: g });
+      doc.get('pointermove')({ clientX: 400 });
+      g.isConnected = false;
+      doc.get('pointerup')();
+      assert.ok(!bodyClasses.has('tenon-drawer-resizing'), 'so does a release');
+      assert.equal(doc.size, 0);
+      assert.deepEqual(told, [], 'and keeps nothing');
+    }));
   });
 
   it('fits a resizable panel to the window, and hides the handle and caption where there is no room', () => {
@@ -1740,13 +1776,33 @@ describe('DrawerSection', async () => {
     assert.match(css, /\.tenon-drawer-section--form>\.tenon-drawer-section__body\{gap:var\(--tenon-dimension-150\)\}/);
   });
 
-  it('says when it is opened or shut', () => {
+  it('says when it is opened or shut, and not when it is first drawn open', () => {
     const told = [];
     const el = DrawerSection({ title: 'T', onToggle: (o) => told.push(o), children: 'x' });
-    el.props.onToggle({ currentTarget: { open: false } });
-    el.props.onToggle({ currentTarget: { open: true } });
-    assert.deepEqual(told, [false, true]);
+    const details = { open: true };
+    el.props.onToggle({ currentTarget: details });
+    assert.deepEqual(told, [], 'the toggle a browser fires on drawing it open');
+    details.open = false;
+    el.props.onToggle({ currentTarget: details });
+    details.open = true;
+    el.props.onToggle({ currentTarget: details });
+    el.props.onToggle({ currentTarget: details });
+    assert.deepEqual(told, [false, true], 'each change once');
+    const shut = DrawerSection({ title: 'T', open: false, onToggle: (o) => told.push(o), children: 'x' });
+    const other = { open: true };
+    shut.props.onToggle({ currentTarget: other });
+    assert.deepEqual(told, [false, true, true], 'one drawn shut and then opened');
     assert.equal(DrawerSection({ title: 'T', children: 'x' }).props.onToggle, undefined);
+  });
+
+  it('sets its title as the task board\'s field label, in tokens', () => {
+    const rule = css.match(/\.tenon-drawer-section__title\{([^}]*)\}/)?.[1] ?? '';
+    for (const decl of [
+      'font-family:var(--tenon-text-label-family)', 'font-size:var(--tenon-typography-size-sm)',
+      'font-weight:var(--tenon-typography-weight-bold)', 'letter-spacing:var(--tenon-typography-letter-spacing-caps)',
+      'text-transform:uppercase',
+    ]) assert.ok(rule.split(';').includes(decl), decl);
+    assert.match(css, /\.tenon-drawer-section__head\{[^}]*gap:var\(--tenon-dimension-050\)/, 'the caret 4px from the title');
   });
 
   it('keeps a click on its action from folding it, but not a link\'s or one outside it', () => {
