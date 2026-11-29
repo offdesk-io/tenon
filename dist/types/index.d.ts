@@ -64,6 +64,8 @@ export { OwnerFilter } from './components/FilterBar/OwnerFilter';
 export type { OwnerFilterProps, OwnerFilterOwner } from './components/FilterBar/OwnerFilter';
 export { FilterSearch } from './components/FilterBar/FilterSearch';
 export type { FilterSearchProps } from './components/FilterBar/FilterSearch';
+export { BottomSheet } from './components/BottomSheet/BottomSheet';
+export type { BottomSheetProps } from './components/BottomSheet/BottomSheet';
 export { Window } from './components/Window/Window';
 export type { WindowProps, WindowRect, WindowOrigin } from './components/Window/Window';
 export { Markdown, inlineNodes } from './components/Markdown/Markdown';

@@ -1210,3 +1210,79 @@ describe('FilterSearch', async () => {
     assert.match(renderToStaticMarkup(h(FilterBar, { 'aria-label': 'F', search: h('i') })), /tenon-filter-bar__right/, 'search alone opens the right slot');
   });
 });
+
+describe('FilterBar on a phone', async () => {
+  const { FilterBar, BottomSheet } = await import('../dist/tenon-react.js');
+  const bar = (props) => renderToStaticMarkup(h(FilterBar, { 'aria-label': 'Filter tasks', ...props }));
+
+  it('draws no phone pieces and no collapse class without something to collapse to', () => {
+    const html = bar({ left: 'l', right: 'r' });
+    assert.doesNotMatch(html, /--collapses|narrow-|sheet-button/);
+  });
+
+  it('adds the phone pieces after the slots, in the page at every width', () => {
+    const html = bar({
+      left: h('i', { id: 'l' }), search: h('i', { id: 's' }), right: h('i', { id: 'r' }),
+      narrowStart: h('i', { id: 'ns' }), sheet: h('i', { id: 'sh' }), narrowEnd: h('i', { id: 'ne' }), activeCount: 2, onClearAll: () => {},
+    });
+    assert.match(html, /^<div role="search" aria-label="Filter tasks" class="tenon-filter-bar tenon-filter-bar--collapses">/);
+    const tail = html.slice(html.indexOf('tenon-filter-bar__narrow-start') - 12);
+    assert.equal(tail,
+      '<div class="tenon-filter-bar__narrow-start"><i id="ns"></i></div>'
+      + '<button type="button" class="tenon-button tenon-button--secondary tenon-button--md tenon-filter-bar__sheet-button" aria-haspopup="dialog" aria-label="Filters, 2 filters on">Filters<span class="tenon-badge tenon-badge--accent" aria-hidden="true">2</span></button>'
+      + '<div class="tenon-filter-bar__narrow-end"><i id="ne"></i></div></div>');
+    assert.doesNotMatch(html, /id="sh"/, 'the sheet is shut until the button opens it');
+  });
+
+  it('names the Filters button plainly with nothing on, and takes other words', () => {
+    const html = bar({ sheet: 'x', sheetLabel: 'Options' });
+    assert.match(html, /aria-label="Options">Options<\/button>/);
+  });
+
+  it('collapses below 640px: slots put away, the phone row in its order', () => {
+    const c = '.tenon-filter-bar--collapses';
+    assert.ok(narrowRule(`${c}>.tenon-filter-bar__left`, 'display:none'));
+    assert.ok(narrowRule(`${c}>.tenon-filter-bar__center`, 'display:none'));
+    assert.ok(narrowRule(`${c}>.tenon-filter-bar__right>:not(.tenon-filter-bar__search)`, 'display:none'), 'all of the right end but search');
+    assert.ok(narrowRule(`${c}>.tenon-filter-bar__narrow-start`, 'display:flex'));
+    assert.ok(narrowRule(`${c}>.tenon-filter-bar__narrow-start`, 'order:1'));
+    assert.ok(narrowRule(`${c}>.tenon-filter-bar__sheet-button`, 'display:inline-flex'));
+    assert.ok(narrowRule(`${c}>.tenon-filter-bar__sheet-button`, 'order:2'));
+    assert.ok(narrowRule(`${c}>.tenon-filter-bar__right`, 'order:3'));
+    assert.ok(narrowRule(`${c}>.tenon-filter-bar__narrow-end`, 'order:4'));
+    assert.ok(narrowRule(`${c}`, 'flex-wrap:nowrap'));
+    assert.ok(narrowRule(`${c}:has(.tenon-filter-search[data-open])>:not(.tenon-filter-bar__right)`, 'display:none'), 'an open search takes the row');
+  });
+
+  it('hides the phone pieces at desktop width', () => {
+    assert.match(css, /\.tenon-filter-bar__narrow-start,\.tenon-filter-bar__narrow-end,\.tenon-filter-bar>\.tenon-filter-bar__sheet-button\{display:none\}/);
+  });
+
+  it('docks BottomSheet to the bottom edge, full width, rounded at the top', () => {
+    assert.match(css, /\.tenon-modal:has\(>\.tenon-bottom-sheet\)\{[^}]*align-items:flex-end/);
+    const box = css.match(/\.tenon-modal__box\.tenon-bottom-sheet\{([^}]*)\}/)?.[1] ?? '';
+    assert.match(box, /--tenon-modal-width:100%/);
+    assert.match(box, /border-radius:var\(--tenon-radius-xl\) var\(--tenon-radius-xl\) 0 0/);
+    assert.match(box, /animation-name:tenon-bottom-sheet-in/);
+    assert.equal(renderToStaticMarkup(h(BottomSheet, { open: false, onClose: () => {}, title: 'T' }, 'x')), '', 'shut, it draws nothing');
+  });
+
+  /* The swipe handlers read and write the element alone, so they can be driven with a fake. */
+  it('closes on a swipe down of more than 60px, unless the body was scrolled', () => {
+    const tree = BottomSheet({ open: true, onClose: () => closed++, title: 'T', children: 'x' });
+    const inner = tree.props.children.props;
+    let closed = 0;
+    const swipe = (scrollTop, from, to) => {
+      const el = { dataset: {}, parentElement: { scrollTop } };
+      inner.onTouchStart({ currentTarget: el, touches: [{ clientY: from }] });
+      inner.onTouchMove({ currentTarget: el, touches: [{ clientY: to }] });
+      inner.onTouchEnd({ currentTarget: el });
+    };
+    swipe(0, 100, 150);
+    assert.equal(closed, 0, '50px is not a swipe');
+    swipe(40, 100, 300);
+    assert.equal(closed, 0, 'a scrolled body keeps the swipe');
+    swipe(0, 100, 200);
+    assert.equal(closed, 1);
+  });
+});

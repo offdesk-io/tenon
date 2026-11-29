@@ -20,5 +20,14 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ro
     clearLabel?: string;
     /** Names the landmark: Filter tasks, Filter organisations. */
     'aria-label': string;
+    /** Below 640px, what stays at the start of the row, usually the left slot's segmented control. */
+    narrowStart?: ReactNode;
+    /** Below 640px, what stays at the end, after search: a New button. */
+    narrowEnd?: ReactNode;
+    /** Below 640px, the filters that move into a bottom sheet, opened from a Filters button with the count. */
+    sheet?: ReactNode;
+    /** The sheet's title and the button's word. */
+    sheetLabel?: string;
+    doneLabel?: string;
 }
-export declare function FilterBar({ left, center, search, right, top, sticky, activeCount, onClearAll, clearLabel, className, style, 'aria-label': label, ...rest }: FilterBarProps): import("react").JSX.Element;
+export declare function FilterBar({ left, center, search, right, top, sticky, activeCount, onClearAll, clearLabel, narrowStart, narrowEnd, sheet, sheetLabel, doneLabel, className, style, 'aria-label': label, ...rest }: FilterBarProps): import("react").JSX.Element;

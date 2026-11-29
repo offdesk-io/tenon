@@ -1,0 +1,37 @@
+/* Modal docked to the bottom edge, from the task board's phone sheets
+   (.phonesheet), which were the same thing written into its own stylesheet.
+   The grip is drawn on the box rather than in the body, so it sits above the
+   title where a thumb looks for it. */
+
+.tenon-modal:has(> .tenon-bottom-sheet) { align-items: flex-end; padding: 0; }
+
+.tenon-modal__box.tenon-bottom-sheet {
+  --tenon-modal-width: 100%;
+  max-height: 80vh;
+  border-bottom: 0;
+  border-radius: var(--tenon-radius-xl) var(--tenon-radius-xl) 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  transform: translateY(var(--tenon-dimension-300));
+  animation-name: tenon-bottom-sheet-in;
+}
+.tenon-modal__box.tenon-bottom-sheet::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: var(--tenon-dimension-500);
+  height: var(--tenon-dimension-050);
+  margin-top: var(--tenon-dimension-100);
+  border-radius: var(--tenon-radius-full);
+  background: var(--tenon-stroke-default);
+}
+@keyframes tenon-bottom-sheet-in { to { opacity: 1; transform: none; } }
+
+.tenon-bottom-sheet .tenon-modal__head { border-bottom: 0; padding-bottom: var(--tenon-dimension-050); }
+.tenon-bottom-sheet .tenon-modal__body { padding: var(--tenon-dimension-100) var(--tenon-dimension-200) var(--tenon-dimension-200); }
+
+/* The answers share the width, at the 44px a thumb needs. */
+.tenon-bottom-sheet .tenon-modal__footer { flex-wrap: nowrap; }
+.tenon-bottom-sheet .tenon-modal__footer > .tenon-button {
+  flex: 1 1 0;
+  height: calc(var(--tenon-dimension-500) + var(--tenon-dimension-050));
+}

@@ -55,3 +55,58 @@
   .tenon-filter-bar__search { flex: 0 0 auto; }
   .tenon-filter-bar__search:has(> .tenon-filter-search[data-open]) { flex: 1 1 auto; }
 }
+
+/* ---- below 640px: the task board's phone row ----
+   Only for a bar given something to collapse to. The left and middle slots
+   and everything at the right end but search are put away, not removed, and
+   the phone's own pieces stand in, in this order: what stays, Filters, the
+   folded search, what stays at the end. Targets are 44px, the board's. */
+.tenon-filter-bar__narrow-start,
+.tenon-filter-bar__narrow-end,
+.tenon-filter-bar > .tenon-filter-bar__sheet-button { display: none; }
+
+@media (max-width: 639px) {
+  .tenon-filter-bar--collapses {
+    flex-wrap: nowrap;
+    gap: var(--tenon-dimension-100);
+    padding: var(--tenon-dimension-075) var(--tenon-dimension-150);
+    border-bottom: var(--tenon-dimension-012) solid var(--tenon-stroke-subtle);
+  }
+  .tenon-filter-bar--collapses > .tenon-filter-bar__left,
+  .tenon-filter-bar--collapses > .tenon-filter-bar__center,
+  .tenon-filter-bar--collapses > .tenon-filter-bar__right > :not(.tenon-filter-bar__search),
+  .tenon-filter-bar--collapses > .tenon-filter-bar__right:not(:has(> .tenon-filter-bar__search)) { display: none; }
+
+  .tenon-filter-bar--collapses > .tenon-filter-bar__narrow-start {
+    display: flex; order: 1; flex: 1 1 auto; min-width: 0; overflow-x: auto;
+  }
+  .tenon-filter-bar--collapses > .tenon-filter-bar__sheet-button { display: inline-flex; order: 2; flex: none; }
+  .tenon-filter-bar--collapses > .tenon-filter-bar__right { order: 3; flex: 0 0 auto; flex-wrap: nowrap; margin-left: 0; }
+  .tenon-filter-bar--collapses > .tenon-filter-bar__narrow-end { display: flex; order: 4; flex: none; gap: var(--tenon-dimension-100); }
+
+  .tenon-filter-bar--collapses > .tenon-filter-bar__sheet-button,
+  .tenon-filter-bar--collapses > .tenon-filter-bar__narrow-end > .tenon-button,
+  .tenon-filter-bar--collapses > .tenon-filter-bar__narrow-start > .tenon-segmented,
+  .tenon-filter-bar--collapses > .tenon-filter-bar__narrow-start > .tenon-toggle-group {
+    height: calc(var(--tenon-dimension-500) + var(--tenon-dimension-050));
+    box-sizing: border-box;
+  }
+
+  /* An open search takes the row, as it does on the board. */
+  .tenon-filter-bar--collapses:has(.tenon-filter-search[data-open]) > :not(.tenon-filter-bar__right) { display: none; }
+  .tenon-filter-bar--collapses:has(.tenon-filter-search[data-open]) > .tenon-filter-bar__right { flex: 1 1 auto; }
+}
+
+/* The sheet's body: the same controls stacked, each on its own line. It is
+   portalled to the page's end, so it is styled by its own class, not as a
+   child of the bar. */
+.tenon-filter-bar__sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tenon-dimension-200);
+}
+.tenon-filter-bar__sheet > .tenon-dropdown { align-self: stretch; }
+.tenon-filter-bar__sheet .tenon-segmented,
+.tenon-filter-bar__sheet .tenon-toggle-group { flex-wrap: wrap; max-width: 100%; }
+.tenon-filter-bar__sheet-button .tenon-badge { margin-right: calc(-1 * var(--tenon-dimension-050)); }

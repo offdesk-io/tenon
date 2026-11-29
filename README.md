@@ -257,11 +257,11 @@ rows it prints, in light and dark.
 
 ## Components
 
-Thirty-five: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, then `Modal`, `Textarea`,
+Thirty-six: `Button`, `Card`, `Column`, `Badge`, `Tag`, `Stat` and `Field`, then `Modal`, `Textarea`,
 `Input`, `Select`, `Spinner`, `Pill`, `Alert`, `Switch` and `SegmentedControl`, then `ToggleGroup`, `ToggleChip`, `StepSlider`, `TagChip`, `Calendar` with its `DateButton`, and `Dropdown` (the task board's bucket tabs, filter chip, Impact slider, task tags, date pickers and Delegate to field), then `Window`, `Markdown`,
 `EditableText` and `Disclosure`, then `DragHandle` and `DropLine`, which come with the
-`useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`, then `Progress`, then `FilterBar`. `LinkButton` is `Button`'s anchor form and is not counted
-separately, and nor are `ColumnEmpty`, `ColumnAdd`, `ColumnSort` and `ColumnFilter`, which are parts of a `Column`. Over them sit the page-level views, counted apart because each is a
+`useReorder` hook, then `Menu` and `Toast`, then `AppHeader` and `Drawer`, then `Progress`, then `FilterBar` and `BottomSheet`. `LinkButton` is `Button`'s anchor form and is not counted
+separately, and nor are `ColumnEmpty`, `ColumnAdd`, `ColumnSort` and `ColumnFilter`, which are parts of a `Column`, or `OwnerFilter` and `FilterSearch`, which are parts of a `FilterBar`. Over them sit the page-level views, counted apart because each is a
 whole screen built from the components rather than one more of them: `BoardView`,
 `CalendarView`, `ListView`, `TableView` and `TimelineView`, with `Sparkline` as the one small chart
 `TableView` needed. Written in TypeScript so the `.d.ts` gives prop autocomplete in a plain
@@ -431,8 +431,8 @@ above nought. A narrowed list should say so, and a control that clears nothing
 is noise. The bar never works out the number itself: which filters are on, and
 what clearing them does, are the app's, as is all the filtering and sorting.
 The bar is a search landmark named by its `aria-label`, since a page can have
-more than one, and it uses no hooks, so an app that links Tenon by `file:` path
-with its own copy of React renders it safely.
+more than one. Without a `sheet` it uses no hooks, so an app that links Tenon
+by `file:` path with its own copy of React renders it safely.
 
 ```ts
 interface FilterBarProps {
@@ -446,6 +446,49 @@ interface FilterBarProps {
   onClearAll?: () => void;
   clearLabel?: string;          // default 'Clear all'
   'aria-label': string;
+  narrowStart?: ReactNode;      // below 640px: kept at the row's start
+  narrowEnd?: ReactNode;        // below 640px: kept at the end, after search
+  sheet?: ReactNode;            // below 640px: the filters in the bottom sheet
+  sheetLabel?: string;          // default 'Filters'
+  doneLabel?: string;           // default 'Done'
+}
+```
+
+Below 640px the bar collapses the same way in both apps, to Bench's phone
+row, as long as it is given something to collapse to: `narrowStart`,
+`narrowEnd` or `sheet`. The row is what `narrowStart` holds, usually the left
+slot's segmented control, then a Filters button with the active count on an
+accent badge, then the search folded to its magnifier, then `narrowEnd`, a
+New button say. `sheet` is the rest of the filters, and the Filters button
+opens it in a `BottomSheet` with Clear all, when anything is on, and Done at
+its foot. The app passes the same controls it put in the slots, so they read
+and change the same state; React draws them twice, and only one copy is ever
+visible. The slots are hidden rather than removed, so the desktop row comes
+back unchanged when the window widens, and an open search takes the whole
+row, as it does on the board. All of that is CSS, which is why the tests can
+hold it to a rule; the sheet's open state is the bar's one piece of React
+state, kept in an inner part that only exists when there is a sheet. A bar
+given none of the three just wraps on a phone.
+
+`BottomSheet` is Bench's phone sheet made a part of its own, since nothing in
+it was about filters: a `Modal` docked to the bottom edge, full width, rounded
+at the top, with a grip above the title, padded for the home bar. A swipe down
+of more than 60px on the body closes it, unless the body has been scrolled,
+when the swipe is the body's. The focus trap, Escape, the scrim and
+`aria-modal` are `Modal`'s, and footer buttons share the width at 44px. The
+swipe is read from the touch events with its start kept on the element, so it
+adds no hooks of its own to `Modal`'s. Bench can draw its board, account and
+bucket sheets with it in place of `.phonesheet`.
+
+```ts
+interface BottomSheetProps {
+  open: boolean;
+  onClose: () => void;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  footer?: ReactNode;
+  className?: string;
+  children: ReactNode;
 }
 ```
 
