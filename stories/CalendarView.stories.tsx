@@ -71,6 +71,22 @@ export const OwnEntry: Story = {
   ),
 };
 
+/* Market day has six things on it. Past three it folds behind "See all (6)",
+   which opens the day in place; the rest of its week keeps its height. */
+const MARKET: Event[] = [
+  { id: 'm1', on: '2026-11-21', title: 'Stall rota posted', state: 'Booked' },
+  { id: 'm2', on: '2026-11-21T07:30', title: 'Set up the trestles', state: 'Booked' },
+  { id: 'm3', on: '2026-11-21T09:00', title: 'Market opens', state: 'Booked' },
+  { id: 'm4', on: '2026-11-21T11:00', title: 'Jam judging', state: 'Idea' },
+  { id: 'm5', on: '2026-11-21T13:00', title: 'Raffle draw', state: 'Moved' },
+  { id: 'm6', on: '2026-11-21T15:30', title: 'Pack down', state: 'Booked' },
+];
+
+export const BusyDay: Story = {
+  name: 'A busy day folds past three',
+  render: () => <CalendarView {...common} items={[...EVENTS, ...MARKET]} months={['2026-11']} maxPerDay={3} onOpen={() => {}} />,
+};
+
 export const Empty: Story = {
   name: 'Nothing dated: this month',
   render: () => <CalendarView items={[] as Event[]} getKey={(e) => e.id} getDate={(e) => e.on} today="2026-11-18" />,

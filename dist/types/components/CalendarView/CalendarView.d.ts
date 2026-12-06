@@ -34,6 +34,14 @@ export interface CalendarViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement
     outsideDays?: 'muted' | 'blank';
     /** The month titles' element. */
     monthTitleAs?: ElementType;
+    /** The most items a day draws. A day with more draws that many, in its
+     *  usual order, and a button that opens its whole list in place and
+     *  folds it again. Unset: every item. */
+    maxPerDay?: number;
+    /** The button's words on a folded day: 'See all (n)' unless set. */
+    seeAllLabel?: (count: number) => ReactNode;
+    /** The button's words on an opened day: 'Show fewer' unless set. */
+    showFewerLabel?: ReactNode;
 }
 /** `YYYY-MM-DD` and `HH:MM` out of what an app stores, or null. */
 export declare function splitDateTime(value: string | null | undefined): {
@@ -43,4 +51,4 @@ export declare function splitDateTime(value: string | null | undefined): {
 /** The weeks of a month, Monday first, each day as `YYYY-MM-DD`, with the
  *  days of the months either side filling the first and last week. */
 export declare function monthWeeks(year: number, month: number): string[][];
-export declare function CalendarView<T>({ items, getKey, getDate, getTime, renderItem, getTitle, getStatus, onOpen, months, today, layout, outsideDays, monthTitleAs: Title, className, ...rest }: CalendarViewProps<T>): import("react").JSX.Element;
+export declare function CalendarView<T>({ items, getKey, getDate, getTime, renderItem, getTitle, getStatus, onOpen, months, today, layout, outsideDays, monthTitleAs: Title, maxPerDay, seeAllLabel, showFewerLabel, className, ...rest }: CalendarViewProps<T>): import("react").JSX.Element;

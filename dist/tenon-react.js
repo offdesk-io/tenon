@@ -2972,20 +2972,23 @@ function mn(e, t) {
 	for (; r < a || r === a && i <= o;) n.push(`${r}-${String(i).padStart(2, "0")}`), i += 1, i > 12 && (i = 1, r += 1);
 	return n;
 }
-function hn({ items: e, getKey: t, getDate: n, getTime: r, renderItem: i, getTitle: a, getStatus: o, onOpen: c, months: l, today: u, layout: d = "grid", outsideDays: h = "muted", monthTitleAs: g = "h2", className: v, ...y }) {
-	let b = s(), x = u ?? X(/* @__PURE__ */ new Date()), S = /* @__PURE__ */ new Map();
+function hn({ items: e, getKey: t, getDate: n, getTime: r, renderItem: i, getTitle: a, getStatus: o, onOpen: c, months: l, today: d, layout: h = "grid", outsideDays: g = "muted", monthTitleAs: v = "h2", maxPerDay: y, seeAllLabel: b = (e) => `See all (${e})`, showFewerLabel: x = "Show fewer", className: S, ...C }) {
+	let w = s(), T = d ?? X(/* @__PURE__ */ new Date()), E = y != null && y >= 1 ? Math.floor(y) : Infinity, [D, O] = u(() => /* @__PURE__ */ new Set()), k = (e) => O((t) => {
+		let n = new Set(t);
+		return n.delete(e) || n.add(e), n;
+	}), A = /* @__PURE__ */ new Map();
 	e.forEach((e, t) => {
 		let i = fn(n(e));
 		if (!i) return;
-		let a = r?.(e) || i.time, o = S.get(i.date) ?? [];
+		let a = r?.(e) || i.time, o = A.get(i.date) ?? [];
 		o.push({
 			item: e,
 			date: i.date,
 			time: a,
 			order: t
-		}), S.set(i.date, o);
-	}), S.forEach((e) => e.sort((e, t) => (e.time === t.time ? 0 : e.time ? t.time && e.time < t.time ? -1 : 1 : -1) || e.order - t.order));
-	let C = [...S.keys()].sort(), w = l ?? (C.length ? mn(C[0].slice(0, 7), C[C.length - 1].slice(0, 7)) : [x.slice(0, 7)]), T = (e) => {
+		}), A.set(i.date, o);
+	}), A.forEach((e) => e.sort((e, t) => (e.time === t.time ? 0 : e.time ? t.time && e.time < t.time ? -1 : 1 : -1) || e.order - t.order));
+	let j = [...A.keys()].sort(), M = l ?? (j.length ? mn(j[0].slice(0, 7), j[j.length - 1].slice(0, 7)) : [T.slice(0, 7)]), N = (e) => {
 		if (i) return i(e.item, {
 			date: e.date,
 			time: e.time
@@ -3013,15 +3016,15 @@ function hn({ items: e, getKey: t, getDate: n, getTime: r, renderItem: i, getTit
 		});
 	};
 	return /* @__PURE__ */ p("div", {
-		className: _("tenon-calendar-view", `tenon-calendar-view--${d}`, v),
-		...y,
-		children: w.map((e) => {
-			let [n, r] = e.split("-").map(Number), i = `${b}-${e}`;
+		className: _("tenon-calendar-view", `tenon-calendar-view--${h}`, S),
+		...C,
+		children: M.map((e) => {
+			let [n, r] = e.split("-").map(Number), i = `${w}-${e}`;
 			return /* @__PURE__ */ m("section", {
 				className: "tenon-calendar-view__month",
 				"aria-labelledby": i,
 				"data-month": e,
-				children: [/* @__PURE__ */ m(g, {
+				children: [/* @__PURE__ */ m(v, {
 					id: i,
 					className: "tenon-calendar-view__title",
 					children: [
@@ -3037,19 +3040,31 @@ function hn({ items: e, getKey: t, getDate: n, getTime: r, renderItem: i, getTit
 						abbr: e,
 						children: e.slice(0, 3)
 					}, e)) }) }), /* @__PURE__ */ p("tbody", { children: pn(n, r - 1).map((n) => /* @__PURE__ */ p("tr", { children: n.map((n) => {
-						let r = n.slice(0, 7) !== e, i = r ? [] : S.get(n) ?? [];
+						let r = n.slice(0, 7) !== e, i = r ? [] : A.get(n) ?? [], a = i.length > E, o = a && D.has(n), s = `${w}-${n}`;
 						return /* @__PURE__ */ m("td", {
 							"data-day": n,
-							"aria-current": n === x && !r ? "date" : void 0,
-							className: _("tenon-calendar-view__day", r && "tenon-calendar-view__day--outside", n === x && !r && "tenon-calendar-view__day--today"),
-							children: [r && h === "blank" ? null : /* @__PURE__ */ p("time", {
-								className: "tenon-calendar-view__date",
-								dateTime: n,
-								children: Number(n.slice(8))
-							}), i.length > 0 && /* @__PURE__ */ p("ul", {
-								className: "tenon-calendar-view__items",
-								children: i.map((e) => /* @__PURE__ */ p("li", { children: T(e) }, t(e.item)))
-							})]
+							"aria-current": n === T && !r ? "date" : void 0,
+							className: _("tenon-calendar-view__day", r && "tenon-calendar-view__day--outside", n === T && !r && "tenon-calendar-view__day--today"),
+							children: [
+								r && g === "blank" ? null : /* @__PURE__ */ p("time", {
+									className: "tenon-calendar-view__date",
+									dateTime: n,
+									children: Number(n.slice(8))
+								}),
+								i.length > 0 && /* @__PURE__ */ p("ul", {
+									id: a ? s : void 0,
+									className: "tenon-calendar-view__items",
+									children: (a && !o ? i.slice(0, E) : i).map((e) => /* @__PURE__ */ p("li", { children: N(e) }, t(e.item)))
+								}),
+								a && /* @__PURE__ */ p("button", {
+									type: "button",
+									className: "tenon-calendar-view__more",
+									"aria-expanded": o,
+									"aria-controls": s,
+									onClick: () => k(n),
+									children: o ? x : b(i.length)
+								})
+							]
 						}, n);
 					}) }, n[0])) })]
 				})]

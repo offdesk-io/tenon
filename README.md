@@ -1059,6 +1059,17 @@ default entry is the dashboard's: the time, the title in bold and a status `Pill
 them, and a button when there is an `onOpen`. `renderItem(item, { date, time })` draws
 the app's own.
 
+A busy day would stretch its whole week, so `maxPerDay` caps what a day draws. A day
+with more shows that many, the first in its usual order, and a "See all (n)" button
+under them, n being the day's whole count. The button opens the full list in place,
+where the day grows rather than a popover covering its neighbours, and reads "Show
+fewer" until it is pressed again. It is one button in both states, with
+`aria-expanded` and `aria-controls` on the list, so focus stays put as the list opens.
+Tenon never reorders to choose what shows: an app that wants some items first puts
+them first in `items` and leaves them untimed, as Binder does with next steps.
+`seeAllLabel(count)` and `showFewerLabel` change the words. Left unset, every item is
+drawn, as before.
+
 `months` takes the months to draw as `YYYY-MM`; left unset it is every month from the
 first item's to the last's, gaps included, so an empty month reads as empty rather than
 missing, and this month when there is nothing dated. `layout="grid"` puts months side

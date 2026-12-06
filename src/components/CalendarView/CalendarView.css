@@ -78,6 +78,26 @@
   margin-top: var(--tenon-dimension-050);
 }
 
+/* "See all (n)" under a folded day, and "Show fewer" once it is open: small
+   accent text, so it reads as a way in without competing with the entries. */
+.tenon-calendar-view__more {
+  display: block;
+  margin: var(--tenon-dimension-050) 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tenon-radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--tenon-text-body-sm-size);
+  line-height: var(--tenon-text-body-sm-line-height);
+  font-weight: var(--tenon-text-label-weight);
+  color: var(--tenon-text-accent);
+  text-align: left;
+  cursor: pointer;
+}
+.tenon-calendar-view__more:hover { text-decoration: underline; }
+.tenon-calendar-view__more:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 2px; }
+
 /* The default entry: time, title in bold, the pill on its own line under. A
    button when the app can open it, drawn as text until hovered. */
 .tenon-calendar-view__entry {

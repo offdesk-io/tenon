@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { ElementType, HTMLAttributes, ReactNode } from 'react';
 import { cx } from '../../utils';
 import { toIsoDate } from '../Calendar/Calendar';
@@ -57,6 +57,14 @@ export interface CalendarViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement
   outsideDays?: 'muted' | 'blank';
   /** The month titles' element. */
   monthTitleAs?: ElementType;
+  /** The most items a day draws. A day with more draws that many, in its
+   *  usual order, and a button that opens its whole list in place and
+   *  folds it again. Unset: every item. */
+  maxPerDay?: number;
+  /** The button's words on a folded day: 'See all (n)' unless set. */
+  seeAllLabel?: (count: number) => ReactNode;
+  /** The button's words on an opened day: 'Show fewer' unless set. */
+  showFewerLabel?: ReactNode;
 }
 
 type Dated<T> = { item: T; date: string; time: string; order: number };
@@ -95,10 +103,21 @@ function monthRange(first: string, last: string): string[] {
 
 export function CalendarView<T>({
   items, getKey, getDate, getTime, renderItem, getTitle, getStatus, onOpen, months, today,
-  layout = 'grid', outsideDays = 'muted', monthTitleAs: Title = 'h2', className, ...rest
+  layout = 'grid', outsideDays = 'muted', monthTitleAs: Title = 'h2', maxPerDay,
+  seeAllLabel = (count) => `See all (${count})`, showFewerLabel = 'Show fewer', className, ...rest
 }: CalendarViewProps<T>) {
   const base = useId();
   const now = today ?? toIsoDate(new Date());
+  /* A busy day would stretch its whole week, so past the limit it folds. The
+     days opened are held here by date, so one stays open while the items
+     change around it. A limit under 1 is no limit. */
+  const limit = maxPerDay != null && maxPerDay >= 1 ? Math.floor(maxPerDay) : Infinity;
+  const [openDays, setOpenDays] = useState<ReadonlySet<string>>(() => new Set());
+  const toggleDay = (day: string) => setOpenDays((prev) => {
+    const next = new Set(prev);
+    if (!next.delete(day)) next.add(day);
+    return next;
+  });
 
   const byDay = new Map<string, Dated<T>[]>();
   items.forEach((item, order) => {
@@ -153,6 +172,9 @@ export function CalendarView<T>({
                     {week.map((day) => {
                       const outside = day.slice(0, 7) !== ym;
                       const list = outside ? [] : byDay.get(day) ?? [];
+                      const folds = list.length > limit;
+                      const open = folds && openDays.has(day);
+                      const listId = `${base}-${day}`;
                       return (
                         <td
                           key={day}
@@ -168,9 +190,22 @@ export function CalendarView<T>({
                             <time className="tenon-calendar-view__date" dateTime={day}>{Number(day.slice(8))}</time>
                           )}
                           {list.length > 0 && (
-                            <ul className="tenon-calendar-view__items">
-                              {list.map((d) => <li key={getKey(d.item)}>{entry(d)}</li>)}
+                            <ul id={folds ? listId : undefined} className="tenon-calendar-view__items">
+                              {(folds && !open ? list.slice(0, limit) : list).map((d) => <li key={getKey(d.item)}>{entry(d)}</li>)}
                             </ul>
+                          )}
+                          {/* One button for both states, so focus stays on it
+                              when the list opens above it. */}
+                          {folds && (
+                            <button
+                              type="button"
+                              className="tenon-calendar-view__more"
+                              aria-expanded={open}
+                              aria-controls={listId}
+                              onClick={() => toggleDay(day)}
+                            >
+                              {open ? showFewerLabel : seeAllLabel(list.length)}
+                            </button>
                           )}
                         </td>
                       );

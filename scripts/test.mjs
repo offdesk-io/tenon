@@ -656,6 +656,33 @@ describe('CalendarView', async () => {
     assert.ok(id);
     assert.match(html, new RegExp(`<table class="tenon-calendar-view__table" aria-labelledby="${id}">`));
   });
+
+  it('draws every item and no button without maxPerDay', () => {
+    const html = render();
+    assert.equal([...cell(html, '2026-11-03').matchAll(/tenon-calendar-view__entry-title/g)].length, 3);
+    assert.doesNotMatch(html, /tenon-calendar-view__more/);
+    assert.doesNotMatch(html, /<ul id=/);
+  });
+
+  it('folds a day past maxPerDay behind See all, keeping the day\'s order', () => {
+    const day = cell(render({ maxPerDay: 2 }), '2026-11-03');
+    const order = [...day.matchAll(/tenon-calendar-view__entry-title">(\w[\w ]*)</g)].map((m) => m[1]);
+    assert.deepEqual(order, ['All day', 'Early']);
+    const id = day.match(/<ul id="([^"]+)" class="tenon-calendar-view__items">/)?.[1];
+    assert.ok(id, 'the list carries an id for the button to point at');
+    assert.match(day, new RegExp(`<button type="button" class="tenon-calendar-view__more" aria-expanded="false" aria-controls="${id}">See all \\(3\\)</button>`));
+  });
+
+  it('leaves a day at or under the limit alone, and reads a limit under 1 as none', () => {
+    assert.doesNotMatch(render({ maxPerDay: 3 }), /tenon-calendar-view__more/);
+    assert.doesNotMatch(render({ maxPerDay: 0 }), /tenon-calendar-view__more/);
+    assert.equal([...cell(render({ maxPerDay: 1, months: ['2027-01'] }), '2027-01-20').matchAll(/<li>/g)].length, 1);
+    assert.doesNotMatch(cell(render({ maxPerDay: 1, months: ['2027-01'] }), '2027-01-20'), /__more/);
+  });
+
+  it('takes its own words for the button', () => {
+    assert.match(cell(render({ maxPerDay: 1, seeAllLabel: (n) => `Ver todos (${n})` }), '2026-11-03'), />Ver todos \(3\)<\/button>/);
+  });
 });
 
 describe('ListView', async () => {
