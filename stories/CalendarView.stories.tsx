@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CalendarView, Tag } from '../src';
 import type { ViewStatus } from '../src';
@@ -85,6 +86,68 @@ const MARKET: Event[] = [
 export const BusyDay: Story = {
   name: 'A busy day folds past three',
   render: () => <CalendarView {...common} items={[...EVENTS, ...MARKET]} months={['2026-11']} maxPerDay={3} onOpen={() => {}} />,
+};
+
+/* Drag an event to another day, or focus it, press Space and carry it with
+   the arrows. The app keeps the time and changes the day. Market day still
+   folds past three, and a drop onto it opens it. */
+const moveTo = (e: Event, day: string): Event => ({ ...e, on: day + e.on.slice(10) });
+
+function Movable() {
+  const [events, setEvents] = useState([...EVENTS, ...MARKET]);
+  return (
+    <CalendarView
+      {...common}
+      items={events}
+      maxPerDay={3}
+      onOpen={() => {}}
+      onMoveItem={(item, day) => setEvents((all) => all.map((e) => (e.id === item.id ? moveTo(e, day) : e)))}
+    />
+  );
+}
+
+export const DragToAnotherDay: Story = {
+  name: 'Drag to another day',
+  render: () => <Movable />,
+};
+
+/* The app asks a server first: the event waits on its new day, faded and not
+   draggable, for a second, and a Sunday is refused and goes back. Each entry
+   has its own checkbox, which still ticks with a click. */
+function Waiting() {
+  const [events, setEvents] = useState(EVENTS);
+  const [done, setDone] = useState<ReadonlySet<string>>(() => new Set(['e1']));
+  const onMoveItem = (item: Event, day: string) => new Promise<void>((resolve, reject) => {
+    setTimeout(() => {
+      if (new Date(`${day}T12:00`).getDay() === 0) { reject(new Error('Closed on Sundays')); return; }
+      setEvents((all) => all.map((e) => (e.id === item.id ? moveTo(e, day) : e)));
+      resolve();
+    }, 1000);
+  });
+  return (
+    <CalendarView
+      {...common}
+      items={events}
+      months={['2026-11']}
+      layout="stack"
+      onMoveItem={onMoveItem}
+      renderItem={(e, { time, pending }) => (
+        <label style={{ display: 'flex', gap: 6, alignItems: 'baseline' }}>
+          <input
+            type="checkbox"
+            checked={done.has(e.id)}
+            onChange={() => setDone((prev) => { const next = new Set(prev); if (!next.delete(e.id)) next.add(e.id); return next; })}
+          />
+          <span>{time ? `${time} ` : ''}{e.title}{pending ? ' (saving)' : ''}</span>
+        </label>
+      )}
+    />
+  );
+}
+
+export const WaitingOnTheApp: Story = {
+  name: 'Drag, waiting on the app',
+  render: () => <Waiting />,
 };
 
 export const Empty: Story = {

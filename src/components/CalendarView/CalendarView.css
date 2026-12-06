@@ -2,7 +2,8 @@
    two fit at 680px each, as the dashboard's did, and stack below that. A day
    is at least 128px tall so three entries fit before it grows. Today is the
    selected fill; days of the months either side sit on the subtle fill with a
-   faint number, which reads as "not this month" without hiding the date. */
+   faint number, which reads as "not this month" without hiding the date.
+   With onMoveItem the day an item is carried over is lit as a drop target. */
 
 .tenon-calendar-view { min-width: 0; }
 .tenon-calendar-view--grid {
@@ -132,6 +133,48 @@
 /* The pill takes its own line, under the time and title. */
 .tenon-calendar-view__entry .tenon-pill { order: 3; }
 .tenon-calendar-view__entry::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
+
+/* ---- drag, with onMoveItem ----
+
+   The wrapper each item sits in, BoardView's card wrapper at the calendar's
+   size: it is what is dragged and what takes focus. Faded while it is in the
+   air, by Reorder.css's [data-tenon-dragging], and faded the same way while
+   the app answers the drop. Picked up from the keyboard it is lifted and
+   outlined in the accent rather than the focus ring. */
+.tenon-calendar-view__item { position: relative; border-radius: var(--tenon-radius-sm); }
+.tenon-calendar-view__item--draggable { cursor: grab; }
+.tenon-calendar-view__item--draggable:active { cursor: grabbing; }
+.tenon-calendar-view__item:focus-visible { outline: 2px solid var(--tenon-stroke-focus); outline-offset: 2px; }
+.tenon-calendar-view__item--held {
+  outline: 2px solid var(--tenon-stroke-accent);
+  outline-offset: 2px;
+  background: var(--tenon-background-raised);
+  box-shadow: var(--tenon-elevation-popover);
+}
+.tenon-calendar-view__item--held:focus-visible { outline-color: var(--tenon-stroke-accent); }
+.tenon-calendar-view__item--pending { opacity: 0.55; cursor: progress; }
+
+/* The day an item will land on, lit as a Column is when it accepts a card:
+   a dashed accent outline inside the cell's rules, on a faint accent wash.
+   Last, so it wins over today's fill. */
+.tenon-calendar-view__day--drop {
+  outline: 2px dashed var(--tenon-stroke-accent);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--tenon-stroke-accent) 7%, var(--tenon-background-raised));
+}
+
+/* Heard and not seen. */
+.tenon-calendar-view__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 @media (max-width: 600px) {
   .tenon-calendar-view__day { padding: var(--tenon-dimension-025); }

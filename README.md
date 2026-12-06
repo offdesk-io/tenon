@@ -1070,6 +1070,34 @@ them first in `items` and leaves them untimed, as Binder does with next steps.
 `seeAllLabel(count)` and `showFewerLabel` change the words. Left unset, every item is
 drawn, as before.
 
+`onMoveItem(item, newDate)` lets an item be dragged to another day, so a page that
+plans by date can be rescheduled where it is read. It is off unless set, and without it
+the markup is byte for byte what it was. The drag is `BoardView`'s, on the same
+`reorderCore`: each item sits in a `li.tenon-calendar-view__item` wrapper that is what
+is dragged and what takes focus, the whole item is the picture, it fades while in the
+air, and the day under the pointer is lit with `tenon-calendar-view__day--drop`, a
+dashed accent outline on a faint accent wash. Any day of the months shown takes a drop,
+past ones included. The days either side of a month belong to another grid and take
+none, and dropping an item on its own day does nothing. `newDate` is `YYYY-MM-DD`; the
+time is the app's to keep, so an app that stores `2026-11-03T09:30` writes back the new
+day with its old time. The calendar never moves anything itself. Returning nothing keeps
+the move, and the item stays on its new day until the app's `items` show it off the old
+one, so a state update a render later never shows it snapping back. A promise holds it
+there faded, `--pending` and not draggable, while the app asks whatever it needs to;
+reject it, or throw, and the item goes back. A drop onto a day that `maxPerDay` folds
+opens that day, so the item is seen landing.
+
+The keyboard way is the board's. Tab reaches each item's wrapper and then the controls
+the app drew inside it, a click on a button or checkbox in an item still reaches it,
+and a key pressed on one of those is left to it. Space on the wrapper picks the item up
+(`--held`), the left and right arrows carry it a day, across the gap between months
+that are not side by side, up and down a week, stopping at the edge of what is shown,
+and Space or Enter puts it down through the same `onMoveItem`. Escape, or tabbing away,
+puts it back. Each step is said in a live region, day and date in full. Enter on an item
+that is not held calls `onOpen`, and the default entry's button leaves the tab order so
+the item is one stop. `renderItem`'s context says `dragging`, `pending` and `held`, for
+an entry that wants to show them itself.
+
 `months` takes the months to draw as `YYYY-MM`; left unset it is every month from the
 first item's to the last's, gaps included, so an empty month reads as empty rather than
 missing, and this month when there is nothing dated. `layout="grid"` puts months side

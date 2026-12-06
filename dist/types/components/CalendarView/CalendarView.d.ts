@@ -6,6 +6,12 @@ export interface CalendarViewItemContext {
     date: string;
     /** `HH:MM`, or empty for an item with no time. */
     time: string;
+    /** Being dragged, so drawn faded. Always false without `onMoveItem`. */
+    dragging: boolean;
+    /** Dropped and waiting on the app's answer. */
+    pending: boolean;
+    /** Picked up from the keyboard. */
+    held: boolean;
 }
 export interface CalendarViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
     items: T[];
@@ -42,6 +48,13 @@ export interface CalendarViewProps<T> extends Omit<HTMLAttributes<HTMLDivElement
     seeAllLabel?: (count: number) => ReactNode;
     /** The button's words on an opened day: 'Show fewer' unless set. */
     showFewerLabel?: ReactNode;
+    /** Makes every item draggable to another day of the months shown, by
+     *  pointer or keyboard, and answers the drop with the item and its new day
+     *  as `YYYY-MM-DD`; the time is the app's to keep. Returning nothing keeps
+     *  the move. A promise holds the item on the new day, faded, until it
+     *  settles, and a rejected one, or a throw, puts it back. Unset: nothing
+     *  can be dragged and the markup is as it was. */
+    onMoveItem?: (item: T, newDate: string) => void | Promise<void>;
 }
 /** `YYYY-MM-DD` and `HH:MM` out of what an app stores, or null. */
 export declare function splitDateTime(value: string | null | undefined): {
@@ -51,4 +64,4 @@ export declare function splitDateTime(value: string | null | undefined): {
 /** The weeks of a month, Monday first, each day as `YYYY-MM-DD`, with the
  *  days of the months either side filling the first and last week. */
 export declare function monthWeeks(year: number, month: number): string[][];
-export declare function CalendarView<T>({ items, getKey, getDate, getTime, renderItem, getTitle, getStatus, onOpen, months, today, layout, outsideDays, monthTitleAs: Title, maxPerDay, seeAllLabel, showFewerLabel, className, ...rest }: CalendarViewProps<T>): import("react").JSX.Element;
+export declare function CalendarView<T>({ items, getKey, getDate, getTime, renderItem, getTitle, getStatus, onOpen, months, today, layout, outsideDays, monthTitleAs: Title, maxPerDay, seeAllLabel, showFewerLabel, onMoveItem, className, ...rest }: CalendarViewProps<T>): import("react").JSX.Element;

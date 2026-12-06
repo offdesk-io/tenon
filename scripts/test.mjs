@@ -683,6 +683,163 @@ describe('CalendarView', async () => {
   it('takes its own words for the button', () => {
     assert.match(cell(render({ maxPerDay: 1, seeAllLabel: (n) => `Ver todos (${n})` }), '2026-11-03'), />Ver todos \(3\)<\/button>/);
   });
+
+  /* Drag to another day. As with BoardView, the drag and the keys need a
+     browser and are checked in Storybook; here the markup, and the handlers
+     read off the element tree, which a probe component gets by calling
+     CalendarView inside its own render, so its hooks are the probe's. */
+  describe('onMoveItem', () => {
+    const sha = (html) => createHash('sha256').update(html.replace(/:R[^:"]*:/g, 'ID')).digest('hex');
+    const tree = (props = {}) => {
+      let out;
+      const Probe = () => (out = CalendarView({ ...base, ...props }));
+      renderToStaticMarkup(h(Probe));
+      return out;
+    };
+    /* Every element in the tree whose props pass `test`, by `attr`. */
+    const collect = (el, attr) => {
+      const found = new Map();
+      const walk = (n) => {
+        if (Array.isArray(n)) return n.forEach(walk);
+        if (!n || typeof n !== 'object' || !n.props) return;
+        if (n.props[attr] !== undefined) found.set(n.props[attr], n.props);
+        walk(n.props.children);
+      };
+      walk(el);
+      return found;
+    };
+    const dragEv = () => ({
+      clientX: 0, clientY: 0, dataTransfer: { dropEffect: '' }, prevented: 0, relatedTarget: null,
+      preventDefault() { this.prevented += 1; }, stopPropagation() {},
+      currentTarget: { getBoundingClientRect: () => ({ left: 0, top: 0 }), contains: () => false },
+    });
+    const setup = (onMoveItem, props = {}) => {
+      const t = tree({ onMoveItem, ...props });
+      return { days: collect(t, 'data-day'), entries: collect(t, 'data-calendar-item') };
+    };
+    const pickUp = (entries, key) => entries.get(key).onDragStart({ ...dragEv(), dataTransfer: null });
+
+    it('draws the calendar byte for byte as 0.28.0 did without it', () => {
+      assert.equal(sha(render()), '494700c1f371042d3caba4543f2bd20678bef830f3d90e3a0ff421dbde423c2e');
+      assert.equal(sha(render({ onOpen: () => {} })), '96a063fa99815ab93014fbe97873268206ee05b7a69a1e1af33fd56f55abc37d');
+      assert.equal(sha(render({ maxPerDay: 2 })), '6ba2b44ebd901a186455032e38a631853f5cdae6bb70c629a7fc8829e2616a4c');
+    });
+
+    it('wraps each item in a draggable, focusable item described by the hint, with a live region', () => {
+      const html = render({ onMoveItem: () => {} });
+      const hint = html.match(/<span id="([^"]+)" class="tenon-calendar-view__hint" hidden="">Space picks the item up\./)?.[1];
+      assert.ok(hint);
+      assert.match(cell(html, '2026-11-03'), new RegExp(`<li class="tenon-calendar-view__item tenon-calendar-view__item--draggable" data-calendar-item="b" tabindex="0" aria-describedby="${hint}" draggable="true"><div class="tenon-calendar-view__entry">`));
+      assert.match(html, /<div class="tenon-calendar-view__live" role="status" aria-live="polite"><\/div><\/div>$/);
+      assert.doesNotMatch(html, /tenon-calendar-view__day--drop/, 'nothing lit before a drag');
+    });
+
+    it('keeps maxPerDay folding as it did', () => {
+      const day = cell(render({ onMoveItem: () => {}, maxPerDay: 2 }), '2026-11-03');
+      assert.equal([...day.matchAll(/data-calendar-item=/g)].length, 2);
+      assert.match(day, /See all \(3\)<\/button>/);
+    });
+
+    it('hands the item and its new day to onMoveItem on a drop on another day, past days included', () => {
+      const calls = [];
+      const { days, entries } = setup((item, day) => { calls.push([item.id, day]); });
+      pickUp(entries, 'a');
+      const over = dragEv();
+      days.get('2026-11-02').onDragOver(over);
+      assert.equal(over.prevented, 1, 'the day claims it');
+      assert.equal(over.dataTransfer.dropEffect, 'move');
+      const drop = dragEv();
+      days.get('2026-11-02').onDrop(drop);
+      assert.equal(drop.prevented, 1);
+      assert.deepEqual(calls, [['a', '2026-11-02']]);
+    });
+
+    it('does nothing with a drop on the item\'s own day, and says no while over it', () => {
+      const calls = [];
+      const { days, entries } = setup((item, day) => { calls.push([item.id, day]); });
+      pickUp(entries, 'a');
+      const over = dragEv();
+      days.get('2026-11-03').onDragOver(over);
+      assert.equal(over.prevented, 1, 'claimed, so nothing above acts on it');
+      assert.equal(over.dataTransfer.dropEffect, 'none');
+      days.get('2026-11-03').onDrop(dragEv());
+      assert.deepEqual(calls, []);
+    });
+
+    it('takes no drop on the days outside the months shown, nor a drag it did not start', () => {
+      const { days } = setup(() => {});
+      assert.equal(days.get('2026-10-26').onDragOver, undefined);
+      assert.equal(days.get('2026-10-26').onDrop, undefined);
+      const stray = dragEv();
+      days.get('2026-11-10').onDragOver(stray);
+      days.get('2026-11-10').onDrop(stray);
+      assert.equal(stray.prevented, 0, 'a file or another list\'s drag is left alone');
+    });
+
+    it('swallows a throw from onMoveItem as a no', () => {
+      const { days, entries } = setup(() => { throw new Error('nope'); });
+      pickUp(entries, 'd');
+      assert.doesNotThrow(() => days.get('2027-01-21').onDrop(dragEv()));
+    });
+
+    it('opens on Enter and picks up on Space, leaving keys inside the entry to their control', () => {
+      const opened = [];
+      const { entries } = setup(() => {}, { onOpen: (i) => opened.push(i.id) });
+      const el = {};
+      const key = (k, target = el) => {
+        const ev = { key: k, target, currentTarget: el, prevented: 0, preventDefault() { this.prevented += 1; }, stopPropagation() {} };
+        entries.get('a').onKeyDown(ev);
+        return ev;
+      };
+      assert.equal(key('Enter').prevented, 1);
+      assert.deepEqual(opened, ['a']);
+      assert.equal(key(' ').prevented, 1, 'Space picks it up rather than scrolling');
+      assert.equal(key(' ', {}).prevented, 0, 'a Space on a checkbox inside is the checkbox\'s');
+    });
+
+    it('tells renderItem whether the item is dragging, pending or held', () => {
+      const html = render({ onMoveItem: () => {}, renderItem: (i, c) => h('i', null, `${i.id}:${c.dragging}:${c.pending}:${c.held}`) });
+      assert.match(html, /<i>a:false:false:false<\/i>/);
+    });
+  });
+});
+
+/* The arithmetic behind CalendarView's drag, which needs no React. */
+describe('CalendarView drag arithmetic', async () => {
+  const { addDays, stepDay, calendarHoldStands } = await import('../src/components/CalendarView/calendarDrag.ts');
+  const { monthWeeks } = await import('../dist/tenon-react.js');
+  const november = monthWeeks(2026, 10).flat().filter((d) => d.startsWith('2026-11'));
+  const january = monthWeeks(2027, 0).flat().filter((d) => d.startsWith('2027-01'));
+
+  it('adds whole days across months, years and a change of clocks', () => {
+    assert.equal(addDays('2026-11-30', 1), '2026-12-01');
+    assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+    assert.equal(addDays('2026-03-29', 1), '2026-03-30');
+    assert.equal(addDays('2026-10-25', -7), '2026-10-18');
+  });
+
+  it('carries a held item a day with left and right, across a gap between months', () => {
+    const days = [...november, ...january];
+    assert.equal(stepDay(days, '2026-11-03', 'ArrowRight'), '2026-11-04');
+    assert.equal(stepDay(days, '2026-11-03', 'ArrowLeft'), '2026-11-02');
+    assert.equal(stepDay(days, '2026-11-30', 'ArrowRight'), '2027-01-01');
+    assert.equal(stepDay(days, '2026-11-01', 'ArrowLeft'), null);
+  });
+
+  it('carries it a week with up and down, and stops at the edge of what is shown', () => {
+    assert.equal(stepDay(november, '2026-11-03', 'ArrowDown'), '2026-11-10');
+    assert.equal(stepDay(november, '2026-11-10', 'ArrowUp'), '2026-11-03');
+    assert.equal(stepDay(november, '2026-11-03', 'ArrowUp'), null);
+    assert.equal(stepDay(november, '2026-11-28', 'ArrowDown'), null);
+    assert.equal(stepDay(november, '2026-11-03', 'Home'), null);
+  });
+
+  it('keeps a hold while it waits, and a settled one until the item leaves the day it came from', () => {
+    assert.equal(calendarHoldStands({ to: '2026-11-10', was: '2026-11-03', settled: false }, '2026-11-03'), true);
+    assert.equal(calendarHoldStands({ to: '2026-11-10', was: '2026-11-03', settled: true }, '2026-11-03'), true);
+    assert.equal(calendarHoldStands({ to: '2026-11-10', was: '2026-11-03', settled: true }, '2026-11-10'), false);
+    assert.equal(calendarHoldStands({ to: '2026-11-10', was: '2026-11-03', settled: true }, undefined), false, 'gone from the items');
+  });
 });
 
 describe('ListView', async () => {
