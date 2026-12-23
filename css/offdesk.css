@@ -1,0 +1,237 @@
+/* The OFFDESK theme: `theme-offdesk` with `light` or `dark` on <html>. The variables come first, then the rules for
+ * standard shadcn parts, found by their `data-slot`. The rules are unlayered, so they beat Tailwind's utilities. Load it
+ * after base.css, so `.theme-offdesk` wins over `.dark`. */
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+.theme-offdesk {
+    color-scheme: light;
+    --sans-font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+    --heading-font: var(--sans-font);
+    --mono-font: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    --orange: #e2481c;
+    --hover: #f4f2ee;
+
+    --background: #e7e5e0;
+    --foreground: #141414;
+    --card: #ffffff;
+    --card-foreground: #141414;
+    --popover: #ffffff;
+    --popover-foreground: #141414;
+    --primary: #141414;
+    --primary-foreground: #e7e5e0;
+    --secondary: var(--hover);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--hover);
+    --muted-foreground: #4a4a48;
+    --accent: var(--hover);
+    --accent-foreground: var(--foreground);
+    --border: #c9c7c1;
+    --input: #c9c7c1;
+    /* A control's own line: the lightest of this grey that reaches 3:1 against both the field's fill and the ground. */
+    --field-line: #83837f;
+    --ring: var(--orange);
+    --focus-accent: var(--orange);
+    --destructive: #c02b29;
+    --accent-text: var(--foreground);
+    --selected: #ffe9e3;
+    --faint: #5f5f5c;
+
+    --success-text: #17713e;
+    --success-subtle: #e2f4e6;
+    --success-border: #328d55;
+    --warning-text: #845200;
+    --warning-subtle: #faecdc;
+    --warning-border: #a56a11;
+    --error-text: #c02b29;
+    --error-subtle: #ffe9e6;
+    --error-border: #d13a35;
+    --info-text: #1a55c6;
+    --info-subtle: #e6efff;
+    --info-border: #3070ec;
+    --running-text: #9b3f00;
+    --running-subtle: #ffe9e0;
+    --running-border: #c35100;
+    --due-over: #9a1417;
+    --due-soon: #734700;
+    --tag-1: #826900;
+    --tag-2: #2440a8;
+    --tag-3: #be3100;
+    --tag-4: #006792;
+    --tag-5: #6d3fc8;
+    --tag-6: #a80075;
+    --tag-7: #006e64;
+    --tag-8: #676202;
+    --tag-9: #7d5626;
+    --tag-10: #b4326b;
+
+    --sidebar: var(--background);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+}
+
+.theme-offdesk.dark {
+    color-scheme: dark;
+    --hover: #242423;
+    --background: #141414;
+    --foreground: #e7e5e0;
+    --card: #1c1c1b;
+    --card-foreground: #e7e5e0;
+    --popover: #1c1c1b;
+    --popover-foreground: #e7e5e0;
+    --primary: #e7e5e0;
+    --primary-foreground: #141414;
+    --muted-foreground: #9a9a96;
+    --border: #3a3a38;
+    --input: #3a3a38;
+    --field-line: #676763;
+    --destructive: #ff887c;
+    --selected: #420a00;
+    --faint: #868682;
+
+    --success-text: #67b680;
+    --success-subtle: #042913;
+    --success-border: #53a970;
+    --warning-text: #e2b480;
+    --warning-subtle: #321c00;
+    --warning-border: #cd9551;
+    --error-text: #ff887c;
+    --error-subtle: #440607;
+    --error-border: #ef5c53;
+    --info-text: #6c9fff;
+    --info-subtle: #051d4e;
+    --info-border: #548fff;
+    --running-text: #fc8e59;
+    --running-subtle: #3c1300;
+    --running-border: #f27b3e;
+    --due-over: #ff887c;
+    --due-soon: #e2b480;
+    --tag-1: #f2c500;
+    --tag-2: #8cacff;
+    --tag-3: #ff8a6b;
+    --tag-4: #1a9bd7;
+    --tag-5: #9c75ff;
+    --tag-6: #e94ead;
+    --tag-7: #2e998c;
+    --tag-8: #8f8a32;
+    --tag-9: #ae8250;
+    --tag-10: #ec6f9f;
+}
+
+/* Type: headings at 600, and the wide cut on the page title only. */
+.theme-offdesk :is(h1, h2, h3, h4, .font-heading, [data-slot="dialog-title"], [data-slot="sheet-title"]) {
+    font-weight: 600;
+}
+.theme-offdesk main h1 { font-stretch: 112%; }
+
+/* Small printed labels. `data-mono` puts any other label in the same type. Never for sentences or names. */
+.theme-offdesk :is([data-mono], [data-slot="table-head"], [data-slot="tabs-trigger"]) {
+    font-family: var(--mono-font);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+.theme-offdesk :is([data-mono], [data-slot="table-head"]) { color: var(--muted-foreground); }
+/* A label holding a figure keeps its case: "7d", "€13k". */
+.theme-offdesk [data-figure] { text-transform: none; }
+
+/* No shadows. Rings are box-shadows of their own and are left to the rules below. */
+.theme-offdesk * { --tw-shadow: 0 0 #0000; }
+
+/* Surfaces: a panel with a 1px line edge. */
+.theme-offdesk :is([data-slot="card"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="dialog-content"],
+  [data-slot="sheet-content"]) {
+    box-shadow: 0 0 0 1px var(--border);
+}
+.theme-offdesk [data-slot="dialog-footer"] { background-color: transparent; }
+
+/* Tables: rows and hairlines, no box and no bands. */
+.theme-offdesk [data-slot="table-row"] { background-color: transparent; }
+.theme-offdesk [data-slot="table-body"] [data-slot="table-row"]:hover:not(:has(th)) { background-color: var(--hover); }
+.theme-offdesk [data-slot="table-body"] [data-slot="table-row"]:last-child { border-bottom-width: 1px; }
+
+/* Buttons: primary is solid; secondary is a line with no fill. */
+.theme-offdesk [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]) {
+    background-color: transparent;
+    border-color: var(--border);
+}
+.theme-offdesk [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]):hover {
+    background-color: var(--hover);
+}
+
+/* A dialog's foot can mix two button sizes, which leaves them a few pixels apart, so all take the field height. */
+.theme-offdesk [data-slot="dialog-footer"] [data-slot="button"] { height: 32px; }
+
+/* Fields: panel fill, a 1px line darker than a panel's, square. */
+.theme-offdesk :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"],
+  [data-slot="command-input"], [data-slot="input-group"], [data-slot="checkbox"]) {
+    background-color: var(--card);
+    border: 1px solid var(--field-line);
+    border-radius: 0;
+}
+.theme-offdesk [data-slot="checkbox"]:is([data-checked], [data-indeterminate]) {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+.theme-offdesk [data-slot="input-group"] [data-slot="input-group-control"] { background-color: transparent; border: 0; }
+.theme-offdesk :is([data-slot][aria-invalid="true"], [data-slot="input-group"]:has([aria-invalid="true"])) {
+    border-color: var(--destructive);
+}
+
+/* Tabs: the selected tab fills its whole cell, the rest have no fill. */
+.theme-offdesk [data-slot="tabs-list"]:not([data-variant="line"]) {
+    background-color: var(--card);
+    border: 1px solid var(--field-line);
+    padding: 0;
+}
+.theme-offdesk [data-slot="tabs-list"]:not([data-variant="line"]) > [data-slot="tabs-trigger"] {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    padding-inline: 12px;
+    background-color: transparent;
+    color: var(--foreground);
+}
+.theme-offdesk [data-slot="tabs-list"]:not([data-variant="line"]) > [data-slot="tabs-trigger"][data-active] {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+}
+
+/* Focus: a 2px orange outline, in place of the see-through glow. */
+.theme-offdesk :focus-visible {
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+}
+/* Flush against a neighbor, so the outline is drawn inside. */
+.theme-offdesk :is([role^="menuitem"], [role="option"], [data-slot="tabs-trigger"]):focus-visible {
+    outline-offset: -2px;
+}
+/* A panel that takes focus only so keys reach it. */
+.theme-offdesk :is(main, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"],
+  [data-slot="dropdown-menu-content"], [data-slot="select-content"]):focus-visible {
+    outline: none;
+}
+/* A stretched link draws its own outline round the whole row, on ::after. */
+.theme-offdesk [class*="focus-visible:after:outline-2"]:focus-visible { outline: none; }
+.theme-offdesk [class*="focus-visible:after:outline-2"]:focus-visible::after { outline-color: var(--orange); }
+/* Fields: the outline sits against the line. */
+.theme-offdesk :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"],
+  [data-slot="command-input"]):focus-visible {
+    outline-offset: 0;
+}
+.theme-offdesk [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible) {
+    outline: 2px solid var(--orange);
+    outline-offset: 0;
+}
+.theme-offdesk [data-slot="input-group-control"]:focus-visible { outline: none; }

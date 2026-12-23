@@ -1,65 +1,41 @@
 {
   "name": "@tiagopedras/tenon",
-  "version": "0.29.0",
-  "description": "A design system: colour, type, dimension and elevation tokens built to one CSS file, plus React components.",
+  "version": "1.0.0",
+  "description": "A shared theme for shadcn/ui apps on Tailwind 4: the variables, the fonts and the rules that style shadcn's own parts, as plain CSS.",
   "type": "module",
   "files": [
-    "dist",
-    "tokens",
-    "DESIGN.md",
-    "design-md/assets"
+    "css"
   ],
   "exports": {
-    ".": {
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/tenon-react.js"
-    },
-    "./tenon.css": "./dist/tenon.css",
-    "./tenon-react.css": "./dist/tenon-react.css",
-    "./tn-page.css": "./design-md/assets/tn-page.css",
-    "./fonts/*": "./dist/fonts/*",
-    "./tokens": "./dist/tenon.tokens.json",
-    "./tokens/*": "./tokens/*"
+    "./theme.css": "./css/theme.css",
+    "./base.css": "./css/base.css",
+    "./offdesk.css": "./css/offdesk.css",
+    "./1984.css": "./css/1984.css",
+    "./package.json": "./package.json"
   },
-  "scripts": {
-    "generate": "node scripts/generate-ramps.mjs",
-    "tokens": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --quiet && tsc --noEmit -p tsconfig.json",
-    "build": "npm run tokens && vite build",
-    "test": "npm run build && node --test scripts/test.mjs",
-    "all": "npm run generate && npm run build",
-    "dev": "npm run storybook",
-    "storybook": "npm run tokens && storybook dev -p 5199 --no-open",
-    "build-storybook": "npm run tokens && storybook build -o storybook-static"
-  },
-  "devDependencies": {
-    "@storybook/addon-docs": "^10.6.0",
-    "@storybook/react-vite": "^10.6.0",
-    "@types/react": "^18.3.31",
-    "@types/react-dom": "^18.3.7",
-    "@vitejs/plugin-react": "^6.1.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "storybook": "^10.6.0",
-    "typescript": "^5.9.3",
-    "vite": "^8.3.0",
-    "vite-plugin-dts": "^4.5.4"
-  },
-  "main": "./dist/tenon-react.js",
-  "types": "./dist/types/index.d.ts",
   "sideEffects": [
     "*.css"
   ],
-  "peerDependencies": {
-    "react": ">=18",
-    "react-dom": ">=18"
+  "scripts": {
+    "test": "node --test test/theme.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/fraunces": "5.3.2",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/ibm-plex-mono": "5.3.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "postcss": "8.5.32",
+    "tailwindcss": "4.3.5",
+    "tw-animate-css": "1.5.0",
+    "vite": "5.4.21"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tiagopedras/tenon.git"
   },
-  "license": "MIT",
-  "dependencies": {
-    "thinking-orbs": "^0.3.2"
-  }
+  "license": "MIT"
 }
