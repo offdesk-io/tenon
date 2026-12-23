@@ -88,8 +88,17 @@ for (const [layout, name] of [['hoisted', '@tiagopedras/tenon'], ['nested', '@ti
 test('every export resolves from an app', () => {
   const root = app('exports', '@tiagopedras/tenon', 'hoisted')
   const require = createRequire(path.join(root, 'app.js'))
-  for (const [name, target] of Object.entries(pkg.exports)) {
-    const file = require.resolve(`@tiagopedras/tenon/${name.slice(2)}`)
+  // Spelled out, so dropping an export fails here.
+  const EXPORTS = {
+    'theme.css': 'css/theme.css',
+    'base.css': 'css/base.css',
+    'offdesk.css': 'css/offdesk.css',
+    '1984.css': 'css/1984.css',
+    'package.json': 'package.json',
+  }
+  assert.deepEqual(Object.keys(pkg.exports), Object.keys(EXPORTS).map((name) => `./${name}`))
+  for (const [name, target] of Object.entries(EXPORTS)) {
+    const file = require.resolve(`@tiagopedras/tenon/${name}`)
     assert.equal(file, path.join(root, 'node_modules/@tiagopedras/tenon', target))
   }
 })
