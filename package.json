@@ -1,36 +1,60 @@
 {
   "name": "@tiagopedras/tenon",
-  "version": "1.0.0",
-  "description": "A shared theme for shadcn/ui apps on Tailwind 4: the variables, the fonts and the rules that style shadcn's own parts, as plain CSS.",
+  "version": "1.1.0",
+  "description": "A shared theme for shadcn/ui apps on Tailwind 4, as plain CSS, with a few React components that wear it.",
   "type": "module",
   "files": [
-    "css"
+    "css",
+    "dist"
   ],
   "exports": {
     "./theme.css": "./css/theme.css",
     "./base.css": "./css/base.css",
     "./offdesk.css": "./css/offdesk.css",
     "./1984.css": "./css/1984.css",
+    "./react": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [
     "*.css"
   ],
   "scripts": {
-    "test": "node --test test/theme.test.mjs"
+    "build": "rm -rf dist && tsc",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.1",
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource-variable/fraunces": "5.3.2",
     "@fontsource-variable/inter": "5.3.2",
-    "@fontsource/ibm-plex-mono": "5.3.2"
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "tailwind-merge": "3.7.3"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/react": "16.1.0",
+    "@testing-library/user-event": "14.5.2",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "25.0.1",
     "postcss": "8.5.32",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tailwindcss": "4.3.5",
     "tw-animate-css": "1.5.0",
+    "typescript": "5.6.3",
     "vite": "5.4.21"
   },
   "repository": {

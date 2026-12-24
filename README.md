@@ -2,22 +2,24 @@
 
 Tenon 1 is a theme for apps built on [shadcn/ui](https://ui.shadcn.com) and Tailwind 4. It is plain CSS: the variables
 shadcn components read, the fonts they draw in, and the rules that give shadcn's own parts their look. Two or more apps
-can load it and look like one family, and a color changed here changes in all of them.
+can load it and look like one family, and a color changed here changes in all of them. Three React components come with
+it, for the parts those apps had each drawn for themselves.
 
-## Why it is only a theme
+## Why it is mostly a theme
 
 shadcn components are copied into an app and edited there, so each app owns its markup. What the apps have in common is
-the look, and a look can travel as CSS alone. Shipping no components means Tenon asks nothing of an app's React version
-or its choice of primitives, and it needs no build step: the files in `css/` are the source and the thing you install.
+the look, and a look can travel as CSS alone. An app that loads only the CSS needs no React for it, and the files in
+`css/` are the source and the thing you install.
 
-Parts an app makes for itself stay in that app. Tenon reaches only the `data-slot` names shadcn gives its own parts, so
-an app styles its own pieces in its own stylesheet, with Tenon's variables.
+A component moves in here once a second app needs the same one and shadcn has none to copy. The rest of what an app makes
+for itself stays in that app. Tenon's rules reach only the `data-slot` names of shadcn's parts and of its own, so an app
+styles its own pieces in its own stylesheet, with Tenon's variables.
 
 ## Installing it
 
 ```json
 "dependencies": {
-  "@tiagopedras/tenon": "github:tiagopedras/tenon#v1.0.0"
+  "@tiagopedras/tenon": "github:tiagopedras/tenon#v1.1.0"
 }
 ```
 
@@ -71,6 +73,36 @@ layer would lose to them. It also means a utility cannot override a themed prope
 writes a rule of its own after the import. The selectors are kept light for that reason, mostly a class and an attribute
 or two. When you group selectors in `:is(...)`, remember the whole group weighs as much as its heaviest member.
 
+## The React parts
+
+`Stat` is one figure with a label and a caption, `TrendChart` draws counts over time as lines or stacked bars, and
+`SeriesToggles` is the row of chips that names a chart's lines and hides them. They need React 18 or later, and the CSS
+import above is all the setup there is: `base.css` tells Tailwind to read their classes.
+
+```tsx
+import { SeriesToggles, Stat, TrendChart } from '@tiagopedras/tenon/react'
+
+const series = [
+  { name: 'Calls', colour: 'var(--tag-1)', values: [2, 3], hidden: hidden.includes('Calls') },
+  { name: 'Emails', colour: 'var(--tag-4)', values: [1, 3], hidden: hidden.includes('Emails') },
+]
+
+<Stat eyebrow="Calls" value={5} caption="Past two weeks" />
+<TrendChart label="Messages, per week" points={[{ key: 'w1', label: '23 Nov' }, { key: 'w2', label: '30 Nov' }]} series={series} totals={[3, 6]} />
+<SeriesToggles series={series} onToggle={toggle} showTotals />
+```
+
+The app keeps the state. It says which series are hidden and whether the chart is lines or bars, because an app may want
+to remember either one, and the two parts can then sit wherever the page needs them. Colors are any CSS color, so an app
+keeps its own palette. A `Stat` with `onClick` is a real button.
+
+Pointing at a value or tabbing to it opens a tip. Lines often meet at the same count, and only the top one can be pointed
+at, so the tip lists every line at that spot. `renderTip` writes it another way, and `hitProps` puts an app's own class
+or `data-` attributes on the point itself. Points at zero are left out, since a quiet series would add a row of them to
+tab through, and `showZeros` brings them back.
+
+Each part takes a `className`, a `style`, a ref and any attribute its element does.
+
 ## Running it beside version 0
 
 Version 0 was a different thing, a token set with its own React components, and it stays available at its tags. Nothing
@@ -80,7 +112,7 @@ alias:
 ```json
 "dependencies": {
   "@tiagopedras/tenon": "github:tiagopedras/tenon#v0.29.0",
-  "@tiagopedras/tenon-v1": "github:tiagopedras/tenon#v1.0.0"
+  "@tiagopedras/tenon-v1": "github:tiagopedras/tenon#v1.1.0"
 }
 ```
 
@@ -90,8 +122,12 @@ collide.
 
 ## Changing it
 
-`npm test` packs the theme, installs it in throwaway apps and compiles it through Tailwind, then checks that every
-variable read is defined, that OFFDESK's light and dark sets match, and that no app's own parts have crept in. A new
+The components are in `src/`, and `npm run build` compiles them into `dist/`. The built files are committed. An install
+from a git tag then needs no compiler and no install scripts, which some package managers refuse to run.
+
+`npm test` packs the package, installs it in throwaway apps and compiles it through Tailwind, then checks that every
+variable read is defined, that OFFDESK's light and dark sets match, and that no app's own parts have crept in. It tests
+the components as built, and fails when `dist/` is behind `src/`. A new
 color goes in `:root` and `.dark` in `base.css` first, then in each theme that wants its own.
 
 MIT licensed. The fonts keep their own licenses, in their packages.

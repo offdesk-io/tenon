@@ -3,6 +3,9 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/dm-sans";
 
+/* The classes Tenon's React components use. Tailwind skips node_modules unless a stylesheet names a folder in it. */
+@source "../dist/*.js";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

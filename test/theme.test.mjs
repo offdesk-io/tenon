@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import postcss from 'postcss'
 import { build } from 'vite'
@@ -74,6 +74,9 @@ for (const [layout, name] of [['hoisted', '@tiagopedras/tenon'], ['nested', '@ti
     assert.match(rule('.border-border-accent'), /border-color: var\(--focus-accent\)/)
     assert.match(rule('.font-heading'), /font-family: var\(--heading-font\)/)
     assert.match(sheet, /\.dark\\:bg-card[^}]*:is\(\.dark \*\)/)
+    // Classes only the components use, so they come from the package and not from the app's page.
+    assert.match(rule('.\\[vector-effect\\:non-scaling-stroke\\]'), /vector-effect: non-scaling-stroke/)
+    assert.match(rule('.text-success-text'), /color: var\(--success-text\)/)
 
     const order = ['\n:root {\n  --background', '\n.dark {', '\n.theme-offdesk {', '\n.theme-offdesk.dark {', '\n.theme-1984 {'].map((s) => sheet.indexOf(s))
     assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), `themes out of order: ${order}`)
@@ -85,7 +88,7 @@ for (const [layout, name] of [['hoisted', '@tiagopedras/tenon'], ['nested', '@ti
   })
 }
 
-test('every export resolves from an app', () => {
+test('every export resolves from an app', async () => {
   const root = app('exports', '@tiagopedras/tenon', 'hoisted')
   const require = createRequire(path.join(root, 'app.js'))
   // Spelled out, so dropping an export fails here.
@@ -94,6 +97,7 @@ test('every export resolves from an app', () => {
     'base.css': 'css/base.css',
     'offdesk.css': 'css/offdesk.css',
     '1984.css': 'css/1984.css',
+    react: 'dist/index.js',
     'package.json': 'package.json',
   }
   assert.deepEqual(Object.keys(pkg.exports), Object.keys(EXPORTS).map((name) => `./${name}`))
@@ -101,10 +105,24 @@ test('every export resolves from an app', () => {
     const file = require.resolve(`@tiagopedras/tenon/${name}`)
     assert.equal(file, path.join(root, 'node_modules/@tiagopedras/tenon', target))
   }
+  fs.symlinkSync(path.join(ROOT, 'node_modules/react'), path.join(root, 'node_modules/react'))
+  const parts = await import(pathToFileURL(require.resolve('@tiagopedras/tenon/react')))
+  assert.deepEqual(Object.keys(parts), ['SeriesToggles', 'Stat', 'TrendChart'])
 })
 
 test('the tarball holds only what ships', () => {
-  assert.deepEqual(packed, ['LICENSE', 'README.md', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css', 'package.json'])
+  assert.deepEqual(packed, ['LICENSE', 'README.md', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
+    ...['SeriesToggles', 'Stat', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]), 'package.json'])
+})
+
+test('dist/ is what src/ builds to', () => {
+  const fresh = path.join(tmp, 'dist')
+  execFileSync(path.join(ROOT, 'node_modules/.bin/tsc'), ['-p', ROOT, '--outDir', fresh])
+  const files = fs.readdirSync(fresh).sort()
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'dist')).sort(), files)
+  for (const file of files) {
+    assert.equal(fs.readFileSync(path.join(ROOT, 'dist', file), 'utf8'), fs.readFileSync(path.join(fresh, file), 'utf8'), `${file}: run npm run build`)
+  }
 })
 
 test('every variable @theme reads is defined, in light and dark', () => {
@@ -137,11 +155,12 @@ test('the OFFDESK light and dark sets are complete', () => {
   assert.deepEqual(Object.keys(dark).filter((name) => !(name in light)), [])
 })
 
-test('the rules reach only standard shadcn parts and the documented hooks', () => {
+test('the rules reach only standard shadcn parts, Tenon\'s own and the documented hooks', () => {
   const SLOTS = ['button', 'card', 'checkbox', 'command-input', 'dialog-content', 'dialog-footer', 'dialog-title',
     'dropdown-menu-content', 'dropdown-menu-separator', 'dropdown-menu-sub-content', 'input', 'input-group',
     'input-group-control', 'popover-content', 'select-content', 'select-trigger', 'sheet-content', 'sheet-title',
-    'table-body', 'table-head', 'table-row', 'tabs-list', 'tabs-trigger', 'textarea']
+    'table-body', 'table-head', 'table-row', 'tabs-list', 'tabs-trigger', 'textarea',
+    'stat', 'trend-tip']
   const ATTRIBUTES = ['data-slot', 'data-variant', 'data-active', 'data-checked', 'data-indeterminate', 'data-mono', 'data-figure']
   for (const file of FILES) {
     css[file].walkRules(({ selector }) => {

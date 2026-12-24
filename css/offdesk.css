@@ -1,5 +1,5 @@
 /* The OFFDESK theme: `theme-offdesk` with `light` or `dark` on <html>. The variables come first, then the rules for
- * standard shadcn parts, found by their `data-slot`. The rules are unlayered, so they beat Tailwind's utilities. Load it
+ * standard shadcn parts and Tenon's own, found by their `data-slot`. The rules are unlayered, so they beat Tailwind's utilities. Load it
  * after base.css, so `.theme-offdesk` wins over `.dark`. */
 @import "@fontsource-variable/archivo/wdth.css";
 @import "@fontsource/ibm-plex-mono/400.css";
@@ -149,9 +149,11 @@
 /* Surfaces: a panel with a 1px line edge. */
 .theme-offdesk :is([data-slot="card"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"],
   [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="dialog-content"],
-  [data-slot="sheet-content"]) {
+  [data-slot="sheet-content"], [data-slot="stat"], [data-slot="trend-tip"]) {
     box-shadow: 0 0 0 1px var(--border);
 }
+/* A number tile that can be pressed. */
+.theme-offdesk button[data-slot="stat"]:hover { background-color: var(--hover); }
 .theme-offdesk [data-slot="dialog-footer"] { background-color: transparent; }
 
 /* Tables: rows and hairlines, no box and no bands. */
