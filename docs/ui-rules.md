@@ -4,7 +4,7 @@ Rules for every agent that builds UI with Tenon. They come from Addy Osmani's Li
 (about 25 Dec 2026, crediting Gokhan Egri and Grant Evans, https://lnkd.in/p/ebwZMDkg) and from the `deslop-ui` skill in
 github.com/gwevans/skills (MIT, read only, not installed). Both are credited here; the Tenon wording and examples are ours.
 
-Where an app's own design rules conflict with these, follow the app. The last section lists where Tenon itself clashes. Known exceptions are listed in the last section.
+Where an app's own design rules conflict with these, follow the app. The Settled exceptions section lists where Tenon and our apps break these rules on purpose.
 
 The test behind every rule: a screen is finished when you cannot delete anything more without the user losing something
 they would act on.
@@ -73,35 +73,27 @@ they would act on.
 - When you remove UI, remove its zombie code too: the styles, the props, the empty state, the unused import.
 - Look at the real thing in a browser at laptop width, in light and dark, before saying it is done.
 
-## Where Tenon and our apps already break these rules
+## Settled exceptions
 
-Each line names the clash and where it lives. Under each, a question for Tiago, since the answer changes either the rule
-or the app.
+Tiago decided each of these on 27 Dec 2026. The rules above stand for new work; these stay as they are.
 
-**a. Mono capital labels in OFFDESK.** `css/offdesk.css:135-144` sets table heads, tabs (`data-slot="tabs-trigger"`) and anything with `data-mono` in 10.5px IBM Plex Mono, uppercase, wide letter spacing. The segmented control repeats it (`css/offdesk.css:217-230`). This breaks "no all caps" and "mono only for machine text". README line 68 calls it a feature of the theme.
-Permanent exception, chosen by Tiago on 27 Dec 2026 as decoration: OFFDESK's small mono capital labels (table heads, tabs, segments, data-mono) stay.
+**a. Mono capital labels in OFFDESK.** `css/offdesk.css:135-144` sets table heads, tabs (`data-slot="tabs-trigger"`) and anything with `data-mono` in 10.5px IBM Plex Mono, uppercase, wide letter spacing. The segmented control repeats it (`css/offdesk.css:217-230`). Permanent exception, kept as decoration.
 
-**b. Zero-padded or separator text.** Nothing in `src/` or `css/` prints "01" or "word · word". Apps may; Bench's board columns were not read here. Settled by Tiago on 27 Dec 2026: no sweep of the apps for zero-padded numbers or dot separators. The rule applies to new work.
+**b. Zero-padded numbers and dot separators.** Nothing in `src/` or `css/` prints "01" or "word · word". The apps are not swept for them. The rule applies to new work.
 
-**c. Count badges.** `PanelCount` (`src/Panel.tsx:50`) is a filled chip beside every panel title, and `SegmentedControl` options take a `count` (`src/SegmentedControl.tsx:16`, drawn at line 142). A count on every panel and segment is the "N ITEMS" pattern, and it repeats what the list below already shows.
-2. Should `PanelCount` stay for panels where the number is a decision aid (unread, overdue) and be dropped elsewhere, or should it go from the part?
+**c. Counts.** `PanelCount` (`src/Panel.tsx:50`) and the `SegmentedControl` option `count` (`src/SegmentedControl.tsx:16`, drawn at `:142`) stay everywhere. Exception.
 
-**d. Stat as a tile.** `Stat` (`src/Stat.tsx`) is a ring-edged card with a 2xl figure. Used for every number on an overview, it is the KPI-tile pattern the rule discourages. The part is fine; the use is the question. It also takes an `eyebrow` prop, named after the label style the rules forbid, though it renders plain sentence case text.
-3. Should overview pages show only the one or two figures people act on as `Stat`, with the rest in text? Should `eyebrow` be renamed `label`?
+**e. Badges on default states.** The README example for `ToneBadge` now shows a badge on the exception only (`<ToneBadge variant="error" dot>Overdue</ToneBadge>`). The rule in section 2 stands.
 
-**e. Badges on default states.** `ToneBadge` has a `dot` and a tone for every status, including `success`, and the README's own example shows `<ToneBadge variant="success" dot>Active</ToneBadge>` on an ordinary row (README.md, "The shadcn parts"). That teaches the pattern rule 2 warns against.
-4. Is the example changed to show a badge on the exception only, such as "Overdue"?
+**f. Colored top line on board columns.** Bench's board draws a 3px colored rule on top of each column. It stays. Exception, living in Bench, not in this repo.
 
-**f. Colored top rules on board columns.** Not in this repo. Bench's board draws a 3px colored rule on top of each column, which is the colored border rule applied to the top edge. I did not open the Bench files.
-5. Should the board columns lose the colored rule, or does the color code the column's meaning enough to stay?
+**g. TrendChart's look.** Bezier curves (`src/TrendChart.tsx:142-149`), a gradient fade under the first line (`:233-239`) and round dots (`:247`) stay. Exception. Zero points are still left out unless `showZeros` is set (`:138`).
 
-**g. Chart curves, fade and round marks.** `TrendChart` draws bezier curves (`src/TrendChart.tsx:142-149`), a gradient fade under the first line (`:233-239`) and round dots with `r="2.5"` (`:247`). The rules ask for straight lines, square marks and no gradients. A zero value is also left out of lines unless `showZeros` (`:138`), so a single zero point after a run of values never shows.
-6. Does `TrendChart` move to straight segments, a flat or no area fill and square marks, which would be a visible change in every app that draws it?
+**i. Borders inside a panel.** `ModalFooter` keeps its `border-t` and `bg-muted/50` (`src/Modal.tsx:172`), and table rows keep their hairlines inside a `Panel` (`css/offdesk.css:160-162`). Allowed exception, since they separate rows and actions.
 
-**h. Shadows and glow in the plain theme.** `base.css` themes keep `shadow-xl` on `Dialog` and `Sheet`, `shadow-sm` on `Panel` and `Stat`, and a 3px `ring-ring/50` focus glow on `Badge`, `Tabs` and `AppHeader` links (`src/Dialog.tsx:55`, `src/Panel.tsx:14`, `src/AppHeader.tsx:36`). OFFDESK cancels shadows and swaps the ring for an outline; plain shadcn and unthemed apps keep them.
-7. Is it enough that the two named themes remove them, or should the parts stop carrying them?
+**j. Selected tab.** `TabsTrigger` and `AppHeader` tabs use fills and OFFDESK fills the whole selected cell with `--primary`. Neither changes font weight, so the no-shift rule holds. Not a clash.
 
-**i. Nested edges inside a Panel.** `ModalFooter` draws its own `border-t` and `bg-muted/50` (`src/Modal.tsx:172`), and OFFDESK clears only the dialog footer's fill (`css/offdesk.css:157`). A `Panel` with tables inside it gets row hairlines (`css/offdesk.css:160-162`) inside a bordered box. That is borders nested in borders.
-8. Should the footer rule and the table hairlines inside a panel stay, since they separate rows and actions, or should the rule allow them as the exception?
+## Parked
 
-**j. A highlight pill for the selected tab.** The plain theme gives `TabsTrigger` and `AppHeader` tabs rounded fills and a ring on focus. OFFDESK fills the whole selected cell with `--primary`. Neither changes weight, so the no-shift rule holds; the sizes stay fixed. No clash, noted so nobody fixes it.
+- **d. `Stat` tiles.** `Stat` (`src/Stat.tsx`) is a ring-edged card with a 2xl figure, and used for every number on an overview it is the KPI-tile pattern. No change for now.
+- **h. Shadows and focus glows.** `shadow-xl` on `Dialog` and `Sheet`, `shadow-sm` on `Panel` and `Stat`, and a 3px focus glow on `Badge`, `Tabs` and `AppHeader` links (`src/Dialog.tsx:55`, `src/Panel.tsx:14`, `src/AppHeader.tsx:36`). The themes handle it; no change for now.

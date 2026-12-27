@@ -240,7 +240,7 @@ import { Panel, PanelAction, PanelContent, PanelCount, PanelHeader, PanelTitle, 
     <PanelTitle>People<PanelCount>4</PanelCount></PanelTitle>
     <PanelAction><ToggleChip pressed={mine} onClick={toggleMine}>Mine</ToggleChip></PanelAction>
   </PanelHeader>
-  <PanelContent>Ana <ToneBadge variant="success" dot>Active</ToneBadge></PanelContent>
+  <PanelContent>Ana <ToneBadge variant="error" dot>Overdue</ToneBadge></PanelContent>
 </Panel>
 ```
 
