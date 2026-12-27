@@ -1,15 +1,8 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { JSDOM } from 'jsdom'
 import { createElement as h, createRef } from 'react'
+import { window } from './dom.mjs'
 
-// The page has to be in place before Testing Library loads.
-const { window } = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true, url: 'http://localhost' })
-for (const name of ['window', 'document', 'Element', 'HTMLElement', 'Node', 'MutationObserver', 'getComputedStyle', 'DocumentFragment']) {
-  globalThis[name] = name === 'window' ? window : window[name]
-}
-Object.defineProperty(globalThis, 'navigator', { value: window.navigator, configurable: true })
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const { cleanup, fireEvent, render, screen } = await import('@testing-library/react')
 const { default: userEvent } = await import('@testing-library/user-event')
 const { SeriesToggles, Stat, TrendChart } = await import('../dist/index.js')

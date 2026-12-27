@@ -10,3 +10,6 @@ export interface TrendSeries {
   values: number[]
   hidden?: boolean
 }
+
+/** A Base UI part's props with `className` as text only. Base UI also takes a function there, which `cn` cannot join. */
+export type TextClass<P> = Omit<P, 'className'> & { className?: string }

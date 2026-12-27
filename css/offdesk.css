@@ -208,6 +208,10 @@
     color: var(--primary-foreground);
 }
 
+/* The top bar's current view is in the text color and marked in orange. */
+.theme-offdesk [data-slot="app-header"] nav a[aria-current="page"] { color: var(--foreground); }
+.theme-offdesk [data-slot="app-header"] nav a::after { bottom: -4px; background-color: var(--orange); }
+
 /* Focus: a 2px orange outline, in place of the see-through glow. */
 .theme-offdesk :focus-visible {
     --tw-ring-shadow: 0 0 #0000;
@@ -219,6 +223,8 @@
 .theme-offdesk :is([role^="menuitem"], [role="option"], [data-slot="tabs-trigger"]):focus-visible {
     outline-offset: -2px;
 }
+/* The bar's tabs too. A rule of its own, so the one above gains no weight. */
+.theme-offdesk [data-slot="app-header"] nav a:focus-visible { outline-offset: -2px; }
 /* A panel that takes focus only so keys reach it. */
 .theme-offdesk :is(main, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"],
   [data-slot="dropdown-menu-content"], [data-slot="select-content"]):focus-visible {

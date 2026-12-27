@@ -77,6 +77,9 @@ for (const [layout, name] of [['hoisted', '@tiagopedras/tenon'], ['nested', '@ti
     // Classes only the components use, so they come from the package and not from the app's page.
     assert.match(rule('.\\[vector-effect\\:non-scaling-stroke\\]'), /vector-effect: non-scaling-stroke/)
     assert.match(rule('.text-success-text'), /color: var\(--success-text\)/)
+    assert.match(sheet, /bottom: -5px/)
+    // The bar's height, for whatever sits under it.
+    assert.match(rule(':root:has([data-slot="app-header"])'), /--tenon-app-header-height: calc\(3rem \+ 1px\)/)
 
     const order = ['\n:root {\n  --background', '\n.dark {', '\n.theme-offdesk {', '\n.theme-offdesk.dark {', '\n.theme-1984 {'].map((s) => sheet.indexOf(s))
     assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), `themes out of order: ${order}`)
@@ -105,14 +108,22 @@ test('every export resolves from an app', async () => {
     const file = require.resolve(`@tiagopedras/tenon/${name}`)
     assert.equal(file, path.join(root, 'node_modules/@tiagopedras/tenon', target))
   }
-  fs.symlinkSync(path.join(ROOT, 'node_modules/react'), path.join(root, 'node_modules/react'))
+  // What the app itself brings.
+  for (const dep of Object.keys(pkg.peerDependencies)) {
+    const at = path.join(root, 'node_modules', dep)
+    fs.mkdirSync(path.dirname(at), { recursive: true })
+    fs.symlinkSync(path.join(ROOT, 'node_modules', dep), at)
+  }
   const parts = await import(pathToFileURL(require.resolve('@tiagopedras/tenon/react')))
-  assert.deepEqual(Object.keys(parts), ['SeriesToggles', 'Stat', 'TrendChart'])
+  assert.deepEqual(Object.keys(parts), ['AccountMenu', 'AppHeader', 'Button',
+    ...['', 'CheckboxItem', 'Content', 'Group', 'Item', 'Label', 'Portal', 'RadioGroup', 'RadioItem', 'Separator', 'Shortcut', 'Sub',
+      'SubContent', 'SubTrigger', 'Trigger'].map((part) => `DropdownMenu${part}`),
+    'SeriesToggles', 'Stat', 'TrendChart', 'buttonVariants'])
 })
 
 test('the tarball holds only what ships', () => {
   assert.deepEqual(packed, ['LICENSE', 'README.md', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
-    ...['SeriesToggles', 'Stat', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]), 'package.json'])
+    ...['AccountMenu', 'AppHeader', 'Button', 'DropdownMenu', 'SeriesToggles', 'Stat', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]), 'package.json'])
 })
 
 test('dist/ is what src/ builds to', () => {
@@ -160,7 +171,7 @@ test('the rules reach only standard shadcn parts, Tenon\'s own and the documente
     'dropdown-menu-content', 'dropdown-menu-separator', 'dropdown-menu-sub-content', 'input', 'input-group',
     'input-group-control', 'popover-content', 'select-content', 'select-trigger', 'sheet-content', 'sheet-title',
     'table-body', 'table-head', 'table-row', 'tabs-list', 'tabs-trigger', 'textarea',
-    'stat', 'trend-tip']
+    'stat', 'trend-tip', 'app-header', 'app-header-search']
   const ATTRIBUTES = ['data-slot', 'data-variant', 'data-active', 'data-checked', 'data-indeterminate', 'data-mono', 'data-figure']
   for (const file of FILES) {
     css[file].walkRules(({ selector }) => {

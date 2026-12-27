@@ -1,6 +1,6 @@
 {
   "name": "@tiagopedras/tenon",
-  "version": "1.1.0",
+  "version": "1.2.0-next.1",
   "description": "A shared theme for shadcn/ui apps on Tailwind 4, as plain CSS, with a few React components that wear it.",
   "type": "module",
   "files": [
@@ -31,17 +31,28 @@
     "@fontsource-variable/fraunces": "5.3.2",
     "@fontsource-variable/inter": "5.3.2",
     "@fontsource/ibm-plex-mono": "5.3.2",
+    "class-variance-authority": "0.7.1",
     "tailwind-merge": "3.7.3"
   },
   "peerDependencies": {
+    "@base-ui/react": "1.9.0",
+    "@remixicon/react": "4.9.0",
     "react": ">=18"
   },
   "peerDependenciesMeta": {
+    "@base-ui/react": {
+      "optional": true
+    },
+    "@remixicon/react": {
+      "optional": true
+    },
     "react": {
       "optional": true
     }
   },
   "devDependencies": {
+    "@base-ui/react": "1.9.0",
+    "@remixicon/react": "4.9.0",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.0",
     "@testing-library/react": "16.1.0",

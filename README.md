@@ -2,7 +2,7 @@
 
 Tenon 1 is a theme for apps built on [shadcn/ui](https://ui.shadcn.com) and Tailwind 4. It is plain CSS: the variables
 shadcn components read, the fonts they draw in, and the rules that give shadcn's own parts their look. Two or more apps
-can load it and look like one family, and a color changed here changes in all of them. Three React components come with
+can load it and look like one family, and a color changed here changes in all of them. A few React components come with
 it, for the parts those apps had each drawn for themselves.
 
 ## Why it is mostly a theme
@@ -11,8 +11,9 @@ shadcn components are copied into an app and edited there, so each app owns its 
 the look, and a look can travel as CSS alone. An app that loads only the CSS needs no React for it, and the files in
 `css/` are the source and the thing you install.
 
-A component moves in here once a second app needs the same one and shadcn has none to copy. The rest of what an app makes
-for itself stays in that app. Tenon's rules reach only the `data-slot` names of shadcn's parts and of its own, so an app
+A component moves in here once a second app needs the same one and shadcn has none to copy. `Button` and the
+`DropdownMenu` parts are shadcn's own, and are here because the top bar is built from them. The rest of what an app
+makes for itself stays in that app. Tenon's rules reach only the `data-slot` names of shadcn's parts and of its own, so an app
 styles its own pieces in its own stylesheet, with Tenon's variables.
 
 ## Installing it
@@ -76,8 +77,11 @@ or two. When you group selectors in `:is(...)`, remember the whole group weighs 
 ## The React parts
 
 `Stat` is one figure with a label and a caption, `TrendChart` draws counts over time as lines or stacked bars, and
-`SeriesToggles` is the row of chips that names a chart's lines and hides them. They need React 18 or later, and the CSS
-import above is all the setup there is: `base.css` tells Tailwind to read their classes.
+`SeriesToggles` is the row of chips that names a chart's lines and hides them. `AppHeader` and `AccountMenu` are the top
+bar, described below. The CSS import above is all the setup there is: `base.css` tells Tailwind to read their classes.
+
+They need React 18 or later, `@base-ui/react` 1.9.0 and `@remixicon/react` 4.9.0, which the app installs itself. Tenon
+names them as peers so there is only ever one copy of each on the page. An app that takes just the CSS needs none of them.
 
 ```tsx
 import { SeriesToggles, Stat, TrendChart } from '@tiagopedras/tenon/react'
@@ -101,7 +105,32 @@ at, so the tip lists every line at that spot. `renderTip` writes it another way,
 or `data-` attributes on the point itself. Points at zero are left out, since a quiet series would add a row of them to
 tab through, and `showZeros` brings them back.
 
-Each part takes a `className`, a `style`, a ref and any attribute its element does.
+Each part takes a `className`, a `style`, a ref and any attribute its element does. `AccountMenu` is the exception, with
+only the props shown below.
+
+### The top bar
+
+```tsx
+import { AccountMenu, AppHeader } from '@tiagopedras/tenon/react'
+
+<AppHeader
+  brand={<a href="/">Acme</a>}
+  tabs={[{ to: '/', label: 'Home', current: true }, { to: '/list', label: 'List' }]}
+  actions={<AccountMenu name="Ana" signOut="/auth/logout" theme={theme} themes={themes} onTheme={setTheme} />}
+/>
+```
+
+A tab is a plain link unless `renderLink` draws it. That is where a router's link goes in, or an app's own classes and
+`data-` attributes, as long as the link keeps the `className` it is given. `brand` and `actions` take any node and are
+left alone between redraws, so an app can put an empty element in either one and move its existing page into it.
+
+The bar is one row. With `search`, a phone gives the search a second row. The bar's height is
+`--tenon-app-header-height` on the root element, there only while a bar is, so anything sticky under it can sit at
+`top: var(--tenon-app-header-height, 0px)`. It counts 32px controls. An app that puts taller ones in the bar sets the
+variable to its own height on `<body>`.
+
+The names of the themes, their groups (`themes` is a list of lists) and remembering the choice all belong to the app.
+`signOut` is the address Sign out posts to, and without it there is no Sign out.
 
 ## Running it beside version 0
 
@@ -118,7 +147,7 @@ alias:
 
 Then import `@tiagopedras/tenon-v1/theme.css`. A packed file works the same way, as
 `"@tiagopedras/tenon-v1": "file:<path>.tgz"`. Version 0's tokens all start with `--tenon-`, so the two sets do not
-collide.
+collide. The one name they share is `--tenon-app-header-height`, where version 1's wins while its bar is on the page.
 
 ## Changing it
 
