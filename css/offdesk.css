@@ -149,7 +149,7 @@
 /* Surfaces: a panel with a 1px line edge. */
 .theme-offdesk :is([data-slot="card"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"],
   [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="dialog-content"],
-  [data-slot="sheet-content"], [data-slot="stat"], [data-slot="trend-tip"]) {
+  [data-slot="sheet-content"], [data-slot="panel"], [data-slot="stat"], [data-slot="trend-tip"]) {
     box-shadow: 0 0 0 1px var(--border);
 }
 /* A number tile that can be pressed. */

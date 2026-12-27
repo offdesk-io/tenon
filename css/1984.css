@@ -50,7 +50,7 @@
 /* Surfaces: black on black, so each is held by a solid line in place of the see-through ring. */
 .theme-1984 :is([data-slot="card"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"],
   [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="dialog-content"],
-  [data-slot="sheet-content"], [data-slot="stat"], [data-slot="trend-tip"]) {
+  [data-slot="sheet-content"], [data-slot="panel"], [data-slot="stat"], [data-slot="trend-tip"]) {
     box-shadow: 0 0 0 1px var(--edge);
 }
 .theme-1984 [data-slot="dropdown-menu-separator"] { background-color: var(--edge); }

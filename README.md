@@ -11,9 +11,9 @@ shadcn components are copied into an app and edited there, so each app owns its 
 the look, and a look can travel as CSS alone. An app that loads only the CSS needs no React for it, and the files in
 `css/` are the source and the thing you install.
 
-A component moves in here once a second app needs the same one and shadcn has none to copy. `Button` and the
-`DropdownMenu` parts are shadcn's own, and are here because the top bar is built from them. The rest of what an app
-makes for itself stays in that app. Tenon's rules reach only the `data-slot` names of shadcn's parts and of its own, so an app
+A component moves in here once two apps show the same one. Some are shadcn's own, such as `Button`, `Dialog` and
+`Checkbox`: the apps' copies had stayed the same file, so one copy does. The rest of what an app makes for itself stays in
+that app. Tenon's rules reach only the `data-slot` names of shadcn's parts and of its own, so an app
 styles its own pieces in its own stylesheet, with Tenon's variables.
 
 ## Installing it
@@ -78,7 +78,8 @@ or two. When you group selectors in `:is(...)`, remember the whole group weighs 
 
 `Stat` is one figure with a label and a caption, `TrendChart` draws counts over time as lines or stacked bars, and
 `SeriesToggles` is the row of chips that names a chart's lines and hides them. `AppHeader` and `AccountMenu` are the top
-bar, and `SegmentedControl` and `SegmentedToggles` are rows of joined buttons, all described below. The CSS import above is all the setup there is: `base.css` tells Tailwind to read their classes.
+bar, `SegmentedControl` and `SegmentedToggles` are rows of joined buttons, and `FilterBar` is the row over a list, all
+described below. The CSS import above is all the setup there is: `base.css` tells Tailwind to read their classes.
 
 They need React 18 or later, `@base-ui/react` 1.9.0 and `@remixicon/react` 4.9.0, which the app installs itself. Tenon
 names them as peers so there is only ever one copy of each on the page. An app that takes just the CSS needs none of them.
@@ -105,8 +106,9 @@ at, so the tip lists every line at that spot. `renderTip` writes it another way,
 or `data-` attributes on the point itself. Points at zero are left out, since a quiet series would add a row of them to
 tab through, and `showZeros` brings them back.
 
-Each part takes a `className`, a `style`, a ref and any attribute its element does. `AccountMenu` is the exception, with
-only the props shown below.
+Each part takes a `className`, a `style`, a ref and any attribute its element does. `AccountMenu` is one exception, with
+only the props shown below. The other is on React 18, where the smaller pieces of a menu, dialog, sheet, panel or set of
+tabs (a title, a footer, a single tab) take no ref.
 
 ### The top bar
 
@@ -184,6 +186,38 @@ element as `input` and `SearchField` moves it in and gives it the look:
 It is the same element throughout, so its id, its listeners, the focus and what is typed in it stay through every redraw.
 Its placeholder, label and value stay the page's to set, and a `ref` on the `SearchField` is that same element. Pass
 another element, or `null`, and the first one comes out of the page without the look.
+
+### The shadcn parts
+
+`Button`, `Input`, `Textarea`, `Checkbox`, `Badge`, `Tabs`, `Dialog`, `Sheet` and `DropdownMenu` are shadcn's, on Base UI,
+with the props shadcn documents. Three more are drawn from the same pieces:
+
+```tsx
+import { Panel, PanelAction, PanelContent, PanelCount, PanelHeader, PanelTitle, ToggleChip, ToneBadge } from '@tiagopedras/tenon/react'
+
+<Panel>
+  <PanelHeader>
+    <PanelTitle>People<PanelCount>4</PanelCount></PanelTitle>
+    <PanelAction><ToggleChip pressed={mine} onClick={toggleMine}>Mine</ToggleChip></PanelAction>
+  </PanelHeader>
+  <PanelContent>Ana <ToneBadge variant="success" dot>Active</ToneBadge></PanelContent>
+</Panel>
+```
+
+`Panel` is a titled section of a page, with an `h2` unless `PanelTitle` is given another `as`. `ToggleChip` is a filter
+that is on or off by itself, where `SegmentedToggles` is a set of them. `ToneBadge` is a badge in a status tone, a due-date
+tone (`urgent`, `soon`) or one of the ten tag colors (`chart-1` to `chart-10`).
+
+`Tabs` with a `line` list are the sections of a page, underlined as the top bar's views are. The app holds the choice, so
+it can turn a change down, and a strip whose sections are drawn elsewhere on the page needs no `TabsContent`:
+
+```tsx
+<Tabs value={section} onValueChange={(to) => { if (saved) setSection(to) }}>
+  <TabsList variant="line" aria-label="Settings sections">
+    <TabsTrigger value="memory" title="What it remembers">Memory</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
 
 ## Running it beside version 0
 
