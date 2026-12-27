@@ -21,4 +21,5 @@ export { Alert, AlertActions, AlertDescription, AlertTitle, type AlertProps } fr
 export { Spinner, type SpinnerProps } from './Spinner.js';
 export { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, lastTabbable, type ModalContentProps, } from './Modal.js';
 export { FormField, FormFieldGroup, FormFieldLabel, FormFieldNote, type FormFieldProps } from './FormField.js';
+export { DropGhost, useCardDrag, type CardDrag, type CardDragOptions, type CardDrop, type CardMove, type DropGhostProps, } from './CardDrag.js';
 export type { DataAttributes, TrendSeries } from './types.js';

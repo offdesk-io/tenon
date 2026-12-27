@@ -153,6 +153,22 @@
     :root:has([data-slot="app-header-search"]) { --tenon-app-header-height: calc(5.5rem + 1px + env(safe-area-inset-top, 0px)); }
 }
 
+/* The gap a dragged card will land in, shaped as a card. The tag in the selector lets it win over a class an app hangs on
+ * it for its tests. It takes no pointer events, so the column under it stays the thing dropped on. */
+div[data-slot="drop-ghost"] {
+    flex: none;
+    margin: 0;
+    border: 2px dashed var(--focus-accent);
+    border-radius: calc(var(--radius) * 0.8);
+    background: color-mix(in oklab, var(--focus-accent) 12%, transparent);
+    pointer-events: none;
+}
+/* Over its own place the card gives way to the ghost, so nothing round it moves. */
+[data-slot="drop-ghost"][data-own] + * { display: none !important; }
+/* A browser scrolls a page to hold what is on screen still when something above it grows. With the ghost above, that would
+ * move every other column under a pointer that is not moving. */
+[data-drop-over], [data-drop-over] * { overflow-anchor: none; }
+
 @theme inline {
     --font-sans: var(--sans-font);
     --font-heading: var(--heading-font);

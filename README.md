@@ -78,8 +78,8 @@ or two. When you group selectors in `:is(...)`, remember the whole group weighs 
 
 `Stat` is one figure with a label and a caption, `TrendChart` draws counts over time as lines or stacked bars, and
 `SeriesToggles` is the row of chips that names a chart's lines and hides them. `AppHeader` and `AccountMenu` are the top
-bar, `SegmentedControl` and `SegmentedToggles` are rows of joined buttons, and `FilterBar` is the row over a list, all
-described below. The CSS import above is all the setup there is: `base.css` tells Tailwind to read their classes.
+bar, `SegmentedControl` and `SegmentedToggles` are rows of joined buttons, `FilterBar` is the row over a list, and `useCardDrag`
+moves cards on a board, all described below. The CSS import above is all the setup there is: `base.css` tells Tailwind to read their classes.
 
 They need React 18 or later, `@base-ui/react` 1.9.0 and `@remixicon/react` 4.9.0, which the app installs itself. Tenon
 names them as peers so there is only ever one copy of each on the page. An app that takes just the CSS needs none of them.
@@ -186,6 +186,41 @@ element as `input` and `SearchField` moves it in and gives it the look:
 It is the same element throughout, so its id, its listeners, the focus and what is typed in it stay through every redraw.
 Its placeholder, label and value stay the page's to set, and a `ref` on the `SearchField` is that same element. Pass
 another element, or `null`, and the first one comes out of the page without the look.
+
+### Dragging cards
+
+```tsx
+import { useCardDrag } from '@tiagopedras/tenon/react'
+
+const drag = useCardDrag({ onDrop: ({ card, to, after }) => move(card, to, after) })
+
+columns.map((c) => (
+  <section key={c.id} {...drag.columnProps(c.id)} data-over={drag.over?.to === c.id || undefined}>
+    <h2>{c.name}</h2>
+    <div>
+      {drag.withGhost(c.id, c.cards.map((t) => (
+        <article key={t.id} data-card={t.id} {...drag.cardProps(t.id, c.id)} data-faded={drag.dragging === t.id || undefined}>{t.title}</article>
+      )))}
+    </div>
+  </section>
+))
+```
+
+The hook does the dragging and the app keeps its own columns, cards, order and saving. While a card is in the air, a ghost as
+tall as it sits in the list where it will land. `after` is the key of the card it lands under, or `''` for the top. The whole
+column takes the drop: over its head the card goes to the top, and over its foot to the end. In its own place the ghost
+stands in for the card, so the column keeps its height.
+
+Give `columnProps` to the column's outermost element and `cardProps` to each card, whose element carries the card's key in
+`data-card` (`cardAttribute` names another attribute). `withGhost` takes the cards with their keys on them, all children of
+one element. Test what it returns before you draw an empty column's words, since the ghost takes their place.
+
+Some boards decide the place themselves. `place` is asked with the pointer's own answer and says where the card will
+really land, which is what a sorted column needs. It answers `null` for no ghost, and a drop there still counts. `counts` passes over cards the
+dragged one is not ordered against. A column `canDrop` turns down shows no ghost and is `refused` in `drag.over`.
+
+`onEnd` is called once however the drag ends, after `onDrop`. The ghost's look is in `base.css` and it has no class of its
+own, so the class given to `withGhost` is the only one on it. It works with a mouse or a trackpad: browsers start no such drag from a finger.
 
 ### The shadcn parts
 
