@@ -5,7 +5,7 @@ export type DataAttributes = { [name: `data-${string}`]: string | number | boole
 export interface TrendSeries {
   name: string
   /** Any CSS color, a variable included. */
-  colour: string
+  color: string
   /** One count per point, in the order of the points. */
   values: number[]
   hidden?: boolean

@@ -6,6 +6,8 @@ export {
 } from './SegmentedControl.js'
 export { AppHeader, type AppHeaderLinkProps, type AppHeaderProps, type AppTab } from './AppHeader.js'
 export { AccountMenu, type AccountMenuProps } from './AccountMenu.js'
+export { FilterBar, SearchField, type FilterBarProps, type SearchFieldProps } from './FilterBar.js'
+export { Input, type InputProps } from './Input.js'
 export { Button, buttonVariants, type ButtonProps } from './Button.js'
 export {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,

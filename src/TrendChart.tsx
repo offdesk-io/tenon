@@ -110,7 +110,7 @@ const defaultTip = (hits: TrendHit[]) => (
     <div className="text-muted-foreground">{hits[0].point.label}</div>
     {hits.map(({ series, value }) => (
       <div key={series.name} className="flex items-center gap-1.5">
-        <span className="size-2 flex-none rounded-full" style={{ backgroundColor: series.colour }} />
+        <span className="size-2 flex-none rounded-full" style={{ backgroundColor: series.color }} />
         {series.name}
         <strong className="ml-auto pl-2 font-semibold tabular-nums">{value}</strong>
       </div>
@@ -216,7 +216,7 @@ export const TrendChart = forwardRef<HTMLDivElement, TrendChartProps>(function T
                 y={f(cy(sum))}
                 width={f(col * 0.6)}
                 height={f(from - cy(sum))}
-                fill={s.colour}
+                fill={s.color}
               />
             )
           })
@@ -225,19 +225,19 @@ export const TrendChart = forwardRef<HTMLDivElement, TrendChartProps>(function T
             {shown.filter((s) => s === series[0]).map((s) => (
               <g key={s.name}>
                 <linearGradient id={`${id}fade`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" style={{ stopColor: s.colour, stopOpacity: 0.22 }} />
-                  <stop offset="1" style={{ stopColor: s.colour, stopOpacity: 0 }} />
+                  <stop offset="0" style={{ stopColor: s.color, stopOpacity: 0.22 }} />
+                  <stop offset="1" style={{ stopColor: s.color, stopOpacity: 0 }} />
                 </linearGradient>
                 <path stroke="none" d={`${curve(s)}L${W},${BASE}L0,${BASE}Z`} fill={`url(#${id}fade)`} />
               </g>
             ))}
             {/* The first series is drawn last, so it stays on top where lines meet. */}
             {[...shown].reverse().map((s) => (
-              <path key={s.name} data-slot="trend-line" data-series={s.name} className={LINE} style={{ stroke: s.colour }} d={curve(s)} />
+              <path key={s.name} data-slot="trend-line" data-series={s.name} className={LINE} style={{ stroke: s.color }} d={curve(s)} />
             ))}
             {[...shown].reverse().map((s) => points.map((p, i) => drawn(at(s, i)) && (
               <g key={`${s.name}/${p.key}`}>
-                <circle className="pointer-events-none" style={{ fill: s.colour }} cx={f(cx(i))} cy={f(cy(at(s, i)))} r="2.5" />
+                <circle className="pointer-events-none" style={{ fill: s.color }} cx={f(cx(i))} cy={f(cy(at(s, i)))} r="2.5" />
                 <circle fill="transparent" {...hit(s, i)} cx={f(cx(i))} cy={f(cy(at(s, i)))} r="8" />
               </g>
             )))}

@@ -41,7 +41,7 @@ export const SeriesToggles = forwardRef<HTMLDivElement, SeriesTogglesProps>(func
             )}
           >
             <svg className="h-1.5 w-7" viewBox="0 0 28 6" aria-hidden="true">
-              <line className="stroke-2 [vector-effect:non-scaling-stroke]" style={{ stroke: s.colour }} x1="2" y1="3" x2="26" y2="3" />
+              <line className="stroke-2 [vector-effect:non-scaling-stroke]" style={{ stroke: s.color }} x1="2" y1="3" x2="26" y2="3" />
             </svg>
             {s.name}
             {showTotals && <> <strong className="font-semibold text-foreground">{s.values.reduce((a, b) => a + b, 0)}</strong></>}

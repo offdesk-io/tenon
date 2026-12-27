@@ -4,5 +4,7 @@ export { SeriesToggles } from './SeriesToggles.js';
 export { SegmentedControl, SegmentedToggles, } from './SegmentedControl.js';
 export { AppHeader } from './AppHeader.js';
 export { AccountMenu } from './AccountMenu.js';
+export { FilterBar, SearchField } from './FilterBar.js';
+export { Input } from './Input.js';
 export { Button, buttonVariants } from './Button.js';
 export { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, } from './DropdownMenu.js';

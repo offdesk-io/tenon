@@ -93,8 +93,8 @@ test('with nothing chosen, Tab lands on the first segment that can be', async ()
 
 const BUCKETS = [
   { value: 'all', label: 'All', count: 7, className: 'taball' },
-  { value: 'work', label: 'Work', count: 4, colour: 'rgb(36, 64, 168)', title: 'Open tasks', className: 'hook hook--on', 'data-key': 'w' },
-  { value: 'home', label: 'Home', count: 0, colour: 'var(--tag-1)' },
+  { value: 'work', label: 'Work', count: 4, color: 'rgb(36, 64, 168)', title: 'Open tasks', className: 'hook hook--on', 'data-key': 'w' },
+  { value: 'home', label: 'Home', count: 0, color: 'var(--tag-1)' },
 ]
 
 test('any number of a few is a group of toggle buttons, and the app gets the one pressed', async () => {

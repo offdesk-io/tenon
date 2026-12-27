@@ -87,8 +87,8 @@ names them as peers so there is only ever one copy of each on the page. An app t
 import { SeriesToggles, Stat, TrendChart } from '@tiagopedras/tenon/react'
 
 const series = [
-  { name: 'Calls', colour: 'var(--tag-1)', values: [2, 3], hidden: hidden.includes('Calls') },
-  { name: 'Emails', colour: 'var(--tag-4)', values: [1, 3], hidden: hidden.includes('Emails') },
+  { name: 'Calls', color: 'var(--tag-1)', values: [2, 3], hidden: hidden.includes('Calls') },
+  { name: 'Emails', color: 'var(--tag-4)', values: [1, 3], hidden: hidden.includes('Emails') },
 ]
 
 <Stat eyebrow="Calls" value={5} caption="Past two weeks" />
@@ -142,7 +142,7 @@ import { SegmentedControl, SegmentedToggles } from '@tiagopedras/tenon/react'
   aria-label="Buckets"
   values={on}
   onToggle={toggle}
-  options={[{ value: 'work', label: 'Work', colour: 'var(--tag-1)', count: 4, title: 'Open tasks', 'data-key': 'w' }]}
+  options={[{ value: 'work', label: 'Work', color: 'var(--tag-1)', count: 4, title: 'Open tasks', 'data-key': 'w' }]}
 />
 ```
 
@@ -154,6 +154,34 @@ segment is an option like the rest.
 An option can have a dot in any CSS color, a count, a `title`, a `className` and `data-` attributes, and its button always
 carries `data-value`. A row too long for its place scrolls sideways, and brings the segment that is on or in focus into
 view. Inside a flex row of the app's own, give the box round it `min-w-0`, or that box grows to fit the segments.
+
+### The filter bar
+
+```tsx
+import { FilterBar, SearchField } from '@tiagopedras/tenon/react'
+
+<FilterBar
+  start={<SegmentedControl aria-label="View" value={view} onChange={setView} options={views} />}
+  search={<SearchField aria-label="Filter tasks" value={text} onChange={(e) => setText(e.target.value)} />}
+  controls={<StatusMenu />}
+  action={<Button onClick={add}>Add</Button>}
+/>
+```
+
+The bar is a layout and the app fills it. It runs from the page's own controls to the search, then any other controls,
+with the action alone at the far end. A slot left out takes no room. What does not fit goes on to the next row, unless
+the bar is `oneRow`: then from 768px up it stays on one, and segmented buttons at the start scroll in the space the rest
+leaves them. The bar sets the search's width, from 160px (224px with `oneRow`) to 256px, and the whole row on a phone.
+
+A page may already have its search field, written in its HTML and bound by plain scripts before React loads. Pass that
+element as `input` and `SearchField` moves it in and gives it the look:
+
+```tsx
+<SearchField input={document.querySelector<HTMLInputElement>('#q')} />
+```
+
+It is the same element throughout, so its id, its listeners, the focus and what is typed in it stay through every redraw.
+Its placeholder, label and value stay the page's to set.
 
 ## Running it beside version 0
 

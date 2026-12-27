@@ -9,8 +9,8 @@ const { SeriesToggles, Stat, TrendChart } = await import('../dist/index.js')
 afterEach(cleanup)
 
 const points = [{ key: 'a', label: '23 Nov' }, { key: 'b', label: '30 Nov' }]
-const calls = { name: 'Calls', colour: 'var(--tag-1)', values: [2, 3] }
-const emails = { name: 'Emails', colour: '#419b62', values: [0, 3] }
+const calls = { name: 'Calls', color: 'var(--tag-1)', values: [2, 3] }
+const emails = { name: 'Emails', color: '#419b62', values: [0, 3] }
 const chart = (props) => h(TrendChart, { label: 'Messages, per week', points, series: [calls, emails], ...props })
 const point = (name) => screen.getByRole('img', { name })
 const tip = () => screen.queryByRole('tooltip')?.textContent

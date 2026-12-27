@@ -6,7 +6,7 @@ export interface SegmentOption<V extends string = string> extends DataAttributes
     label: ReactNode;
     disabled?: boolean;
     /** A dot before the label, in any CSS color. */
-    colour?: string;
+    color?: string;
     /** A quieter figure after the label. */
     count?: number;
     title?: string;

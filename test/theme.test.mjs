@@ -118,12 +118,12 @@ test('every export resolves from an app', async () => {
   assert.deepEqual(Object.keys(parts), ['AccountMenu', 'AppHeader', 'Button',
     ...['', 'CheckboxItem', 'Content', 'Group', 'Item', 'Label', 'Portal', 'RadioGroup', 'RadioItem', 'Separator', 'Shortcut', 'Sub',
       'SubContent', 'SubTrigger', 'Trigger'].map((part) => `DropdownMenu${part}`),
-    'SegmentedControl', 'SegmentedToggles', 'SeriesToggles', 'Stat', 'TrendChart', 'buttonVariants'])
+    'FilterBar', 'Input', 'SearchField', 'SegmentedControl', 'SegmentedToggles', 'SeriesToggles', 'Stat', 'TrendChart', 'buttonVariants'])
 })
 
 test('the tarball holds only what ships', () => {
   assert.deepEqual(packed, ['LICENSE', 'README.md', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
-    ...['AccountMenu', 'AppHeader', 'Button', 'DropdownMenu', 'SegmentedControl', 'SeriesToggles', 'Stat', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]), 'package.json'])
+    ...['AccountMenu', 'AppHeader', 'Button', 'DropdownMenu', 'FilterBar', 'Input', 'SegmentedControl', 'SeriesToggles', 'Stat', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]), 'package.json'])
 })
 
 test('dist/ is what src/ builds to', () => {

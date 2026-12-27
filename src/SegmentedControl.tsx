@@ -11,7 +11,7 @@ export interface SegmentOption<V extends string = string> extends DataAttributes
   label: ReactNode
   disabled?: boolean
   /** A dot before the label, in any CSS color. */
-  colour?: string
+  color?: string
   /** A quieter figure after the label. */
   count?: number
   title?: string
@@ -131,12 +131,12 @@ function Strip<V extends string>({ options, on, segment, variant = 'tabs', class
               'inline-flex h-full cursor-pointer items-center justify-center gap-1 text-sm font-medium whitespace-nowrap transition-all outline-none',
               'disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
               LOOK[variant].segment,
-              (o.colour || o.count !== undefined) && 'gap-1.5',
+              (o.color || o.count !== undefined) && 'gap-1.5',
               o.className,
             )}
             {...segment(o, i)}
           >
-            {o.colour && <span aria-hidden="true" data-slot="segment-dot" className="size-2 flex-none rounded-full" style={{ backgroundColor: o.colour }} />}
+            {o.color && <span aria-hidden="true" data-slot="segment-dot" className="size-2 flex-none rounded-full" style={{ backgroundColor: o.color }} />}
             {o.label}
             {o.count !== undefined && <span data-slot="segment-count" className="text-xs font-normal text-foreground/60 tabular-nums dark:text-muted-foreground">{o.count}</span>}
           </button>
