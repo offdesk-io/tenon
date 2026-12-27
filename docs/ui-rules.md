@@ -79,10 +79,10 @@ Each line names the clash and where it lives. Under each, a question for Tiago, 
 or the app.
 
 **a. Mono capital labels in OFFDESK.** `css/offdesk.css:135-144` sets table heads, tabs (`data-slot="tabs-trigger"`) and anything with `data-mono` in 10.5px IBM Plex Mono, uppercase, wide letter spacing. The segmented control repeats it (`css/offdesk.css:217-230`). This breaks "no all caps" and "mono only for machine text". README line 68 calls it a feature of the theme.
-Known exception, decided by Tiago on 27 Dec 2026: OFFDESK keeps its small mono capital labels (table heads, tabs, data-mono, segments) for now.
+Permanent exception, chosen by Tiago on 27 Dec 2026 as decoration: OFFDESK's small mono capital labels (table heads, tabs, segments, data-mono) stay.
 
 **b. Zero-padded or separator text.** Nothing in `src/` or `css/` prints "01" or "word · word". Apps may; Bench's board columns were not read here.
-2. Do you want the apps swept for these, or is this section enough for now?
+2. Do you want the apps swept for these, or is this section enough?
 
 **c. Count badges.** `PanelCount` (`src/Panel.tsx:50`) is a filled chip beside every panel title, and `SegmentedControl` options take a `count` (`src/SegmentedControl.tsx:16`, drawn at line 142). A count on every panel and segment is the "N ITEMS" pattern, and it repeats what the list below already shows.
 3. Should `PanelCount` stay for panels where the number is a decision aid (unread, overdue) and be dropped elsewhere, or should it go from the part?
