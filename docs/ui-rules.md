@@ -4,7 +4,7 @@ Rules for every agent that builds UI with Tenon. They come from Addy Osmani's Li
 (about 25 Dec 2026, crediting Gokhan Egri and Grant Evans, https://lnkd.in/p/ebwZMDkg) and from the `deslop-ui` skill in
 github.com/gwevans/skills (MIT, read only, not installed). Both are credited here; the Tenon wording and examples are ours.
 
-Where an app's own design rules conflict with these, follow the app. The last section lists where Tenon itself clashes.
+Where an app's own design rules conflict with these, follow the app. The last section lists where Tenon itself clashes. Known exceptions are listed in the last section.
 
 The test behind every rule: a screen is finished when you cannot delete anything more without the user losing something
 they would act on.
@@ -79,7 +79,7 @@ Each line names the clash and where it lives. Under each, a question for Tiago, 
 or the app.
 
 **a. Mono capital labels in OFFDESK.** `css/offdesk.css:135-144` sets table heads, tabs (`data-slot="tabs-trigger"`) and anything with `data-mono` in 10.5px IBM Plex Mono, uppercase, wide letter spacing. The segmented control repeats it (`css/offdesk.css:217-230`). This breaks "no all caps" and "mono only for machine text". README line 68 calls it a feature of the theme.
-1. Does the OFFDESK look keep its mono capitals for headers, tabs and segments, with the rule saying "except OFFDESK's small labels"? Or do the labels move to sentence case in the sans font?
+Known exception, decided by Tiago on 27 Dec 2026: OFFDESK keeps its small mono capital labels (table heads, tabs, data-mono, segments) for now.
 
 **b. Zero-padded or separator text.** Nothing in `src/` or `css/` prints "01" or "word · word". Apps may; Bench's board columns were not read here.
 2. Do you want the apps swept for these, or is this section enough for now?
