@@ -115,21 +115,22 @@ test('every export resolves from an app', async () => {
     fs.symlinkSync(path.join(ROOT, 'node_modules', dep), at)
   }
   const parts = await import(pathToFileURL(require.resolve('@tiagopedras/tenon/react')))
-  assert.deepEqual(Object.keys(parts), ['AccountMenu', 'AppHeader', 'Badge', 'Button', 'Checkbox',
+  assert.deepEqual(Object.keys(parts), ['AccountMenu', 'Alert', 'AlertActions', 'AlertDescription', 'AlertTitle', 'AppHeader', 'Badge', 'Button', 'Checkbox',
     ...['', 'Close', 'Content', 'Description', 'Footer', 'Header', 'Overlay', 'Portal', 'Title', 'Trigger'].map((part) => `Dialog${part}`),
     ...['', 'CheckboxItem', 'Content', 'Group', 'Item', 'Label', 'Portal', 'RadioGroup', 'RadioItem', 'Separator', 'Shortcut', 'Sub',
       'SubContent', 'SubTrigger', 'Trigger'].map((part) => `DropdownMenu${part}`),
-    'FilterBar', 'Input', ...['', 'Action', 'Content', 'Count', 'Header', 'Title'].map((part) => `Panel${part}`),
+    'FilterBar', 'FormField', 'FormFieldGroup', 'FormFieldLabel', 'FormFieldNote', 'Input',
+    ...['', 'Body', 'Content', 'Footer', 'Header'].map((part) => `Modal${part}`), ...['', 'Action', 'Content', 'Count', 'Header', 'Title'].map((part) => `Panel${part}`),
     'SearchField', 'SegmentedControl', 'SegmentedToggles', 'SeriesToggles',
     ...['', 'Close', 'Content', 'Description', 'Footer', 'Header', 'Title', 'Trigger'].map((part) => `Sheet${part}`),
-    'Stat', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart',
-    'badgeVariant', 'badgeVariants', 'buttonVariants', 'tabsListVariants'])
+    'Spinner', 'Stat', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart',
+    'badgeVariant', 'badgeVariants', 'buttonVariants', 'lastTabbable', 'tabsListVariants'])
 })
 
 test('the tarball holds only what ships', () => {
   assert.deepEqual(packed, ['LICENSE', 'README.md', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
-    ...['AccountMenu', 'AppHeader', 'Badge', 'Button', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'Input', 'Panel', 'SegmentedControl',
-      'SeriesToggles', 'Sheet', 'Stat', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]), 'package.json'])
+    ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Button', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'Input', 'Modal', 'Panel', 'SegmentedControl',
+      'SeriesToggles', 'Sheet', 'Spinner', 'Stat', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]), 'package.json'])
 })
 
 test('dist/ is what src/ builds to', () => {
@@ -177,7 +178,7 @@ test('the rules reach only standard shadcn parts, Tenon\'s own and the documente
     'dropdown-menu-content', 'dropdown-menu-separator', 'dropdown-menu-sub-content', 'input', 'input-group',
     'input-group-control', 'popover-content', 'select-content', 'select-trigger', 'sheet-content', 'sheet-title',
     'table-body', 'table-head', 'table-row', 'tabs-list', 'tabs-trigger', 'textarea',
-    'panel', 'stat', 'trend-tip', 'app-header', 'app-header-search', 'segmented-control', 'segment-count', 'segment-dot']
+    'panel', 'form-field-control', 'stat', 'trend-tip', 'app-header', 'app-header-search', 'segmented-control', 'segment-count', 'segment-dot']
   const ATTRIBUTES = ['data-slot', 'data-state', 'data-variant', 'data-active', 'data-checked', 'data-indeterminate', 'data-mono', 'data-figure']
   for (const file of FILES) {
     css[file].walkRules(({ selector }) => {

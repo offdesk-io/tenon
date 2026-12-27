@@ -5,7 +5,7 @@ export const { window } = new JSDOM('<!doctype html><html><body></body></html>',
 // jsdom has neither of these. Base UI builds the one on a click and measures its popups with the other.
 window.PointerEvent ??= class PointerEvent extends window.MouseEvent {}
 window.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} }
-for (const name of ['document', 'Element', 'HTMLElement', 'HTMLInputElement', 'Node', 'Event', 'KeyboardEvent', 'MouseEvent', 'PointerEvent',
+for (const name of ['document', 'Element', 'HTMLElement', 'HTMLInputElement', 'HTMLTextAreaElement', 'Node', 'Event', 'KeyboardEvent', 'MouseEvent', 'PointerEvent',
   'MutationObserver', 'ResizeObserver', 'getComputedStyle', 'DocumentFragment', 'requestAnimationFrame', 'cancelAnimationFrame']) {
   globalThis[name] = window[name]
 }

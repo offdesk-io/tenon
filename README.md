@@ -107,8 +107,8 @@ or `data-` attributes on the point itself. Points at zero are left out, since a 
 tab through, and `showZeros` brings them back.
 
 Each part takes a `className`, a `style`, a ref and any attribute its element does. `AccountMenu` is one exception, with
-only the props shown below. The other is on React 18, where the smaller pieces of a menu, dialog, sheet, panel or set of
-tabs (a title, a footer, a single tab) take no ref.
+only the props shown below. The other is on React 18, where the smaller pieces of a menu, dialog, modal, sheet, panel,
+alert or set of tabs (a title, a footer, a single tab) take no ref.
 
 ### The top bar
 
@@ -218,6 +218,44 @@ it can turn a change down, and a strip whose sections are drawn elsewhere on the
   </TabsList>
 </Tabs>
 ```
+
+### Forms, boxes and messages
+
+```tsx
+import {
+  Alert, AlertActions, AlertDescription, AlertTitle, Button, FormField, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Spinner,
+} from '@tiagopedras/tenon/react'
+
+<Modal open={open} onOpenChange={(open) => { if (!open) close() }}>
+  <ModalContent size="md" onSubmitKey={save}>
+    <ModalHeader title="New person" subtitle="At Acme" />
+    <ModalBody>
+      {failed && <Alert variant="destructive"><AlertDescription>{failed}</AlertDescription></Alert>}
+      <FormField label="Name" required error={nameError} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+      <FormField label="Channel" select value={channel} onChange={(e) => setChannel(e.target.value)}><option>Email</option></FormField>
+      <FormField label="Notes" multiline rows={3} hint="Only the team sees these" />
+    </ModalBody>
+    <ModalFooter><Button onClick={save} disabled={saving}>Save</Button></ModalFooter>
+  </ModalContent>
+</Modal>
+```
+
+`ModalContent` is 400, 560, 760 or 912px wide (`sm`, `md`, `lg`, `xl`), and on a phone it takes the width. Its body scrolls
+between the head and the footer. The focus starts on the box, or on a field with `autoFocus`, and goes back on closing to
+what opened it. For a question whose first answer is the safe one, `initialFocus="footer"` starts it on the footer's first
+button. `onSubmitKey` is ⌘↵ or Ctrl↵ from a text field, never from a button.
+
+The app decides what closes the box. For one that has to be answered, let `onOpenChange` do nothing and give
+`ModalHeader` `closeButton={false}`: Escape and a click outside then leave it open. Mounted inside React's `flushSync`, the
+box is on the page when the call returns, so a plain script can go straight to its nodes.
+
+`FormField` is a label, a control and one line under it, which is the hint, or the error when there is one. The ref and any
+other prop go on the control, and an `id` is used for the label and the note too. `FormFieldGroup`, `FormFieldLabel` and
+`FormFieldNote` put the same label and note round a control of another kind.
+
+`Alert` comes in `default`, `info`, `success`, `warning` and `destructive`, with an `AlertTitle`, an `AlertDescription` and
+`AlertActions` for its buttons, each optional. `Spinner` is 12, 16 or 20px (`sm`, `md`, `lg`), and its `label` is what a
+screen reader says, "Loading" unless it is set.
 
 ## Running it beside version 0
 

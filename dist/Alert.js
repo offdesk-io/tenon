@@ -1,0 +1,41 @@
+import { jsx as _jsx } from "react/jsx-runtime";
+import * as React from 'react';
+import { cva } from 'class-variance-authority';
+import { cn } from './cn.js';
+/* shadcn's Alert, with a tone for each status. Warnings and errors are
+ * announced (role "alert"); the quieter tones are a status. */
+const alertVariants = cva('flex w-full flex-col gap-1 rounded-2xl border px-4 py-3 text-sm text-card-foreground', {
+    variants: {
+        variant: {
+            default: 'bg-card',
+            info: 'border-info-border bg-info-subtle',
+            success: 'border-success-border bg-success-subtle',
+            warning: 'border-warning-border bg-warning-subtle',
+            destructive: 'bg-card',
+        },
+    },
+    defaultVariants: { variant: 'default' },
+});
+const titleTone = {
+    default: '',
+    info: 'text-info-text',
+    success: 'text-success-text',
+    warning: 'text-warning-text',
+    destructive: 'text-destructive',
+};
+const AlertTone = React.createContext('default');
+const Alert = React.forwardRef(function Alert({ className, variant, ...props }, ref) {
+    const tone = variant ?? 'default';
+    return (_jsx(AlertTone.Provider, { value: tone, children: _jsx("div", { ref: ref, "data-slot": "alert", role: tone === 'warning' || tone === 'destructive' ? 'alert' : 'status', className: cn(alertVariants({ variant }), className), ...props }) }));
+});
+function AlertTitle({ className, ...props }) {
+    const tone = React.useContext(AlertTone);
+    return _jsx("div", { "data-slot": "alert-title", className: cn('font-medium', titleTone[tone], className), ...props });
+}
+function AlertDescription({ className, ...props }) {
+    return _jsx("div", { "data-slot": "alert-description", className: cn('text-sm leading-relaxed text-muted-foreground', className), ...props });
+}
+function AlertActions({ className, ...props }) {
+    return _jsx("div", { "data-slot": "alert-actions", className: cn('mt-1 flex flex-wrap gap-2', className), ...props });
+}
+export { Alert, AlertTitle, AlertDescription, AlertActions };

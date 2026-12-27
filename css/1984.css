@@ -57,7 +57,7 @@
 
 /* Fields: black, with a solid line. */
 .theme-1984 :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"],
-  [data-slot="command-input"], [data-slot="input-group"],
+  [data-slot="command-input"], [data-slot="input-group"], [data-slot="form-field-control"],
   [data-slot="checkbox"]:not([data-checked], [data-indeterminate])) {
     background-color: #000000;
     border-color: var(--edge);
@@ -90,7 +90,7 @@
 .theme-1984 [class*="focus-visible:after:outline-2"]:focus-visible { outline: none; box-shadow: none; }
 /* Fields: the border turns white and the outline sits against it, with no gap. */
 .theme-1984 :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"],
-  [data-slot="command-input"]):focus-visible {
+  [data-slot="command-input"], [data-slot="form-field-control"]):focus-visible {
     border-color: #ffffff;
     outline-offset: 0;
     box-shadow: none;

@@ -17,4 +17,8 @@ export { Panel, PanelAction, PanelContent, PanelCount, PanelHeader, PanelTitle, 
 export { Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants } from './Tabs.js';
 export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, type DialogContentProps, } from './Dialog.js';
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, type SheetContentProps, } from './Sheet.js';
+export { Alert, AlertActions, AlertDescription, AlertTitle, type AlertProps } from './Alert.js';
+export { Spinner, type SpinnerProps } from './Spinner.js';
+export { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, lastTabbable, type ModalContentProps, } from './Modal.js';
+export { FormField, FormFieldGroup, FormFieldLabel, FormFieldNote, type FormFieldProps } from './FormField.js';
 export type { DataAttributes, TrendSeries } from './types.js';
