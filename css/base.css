@@ -144,13 +144,15 @@
     --tag-10: rgb(166 177 190);
 }
 
-/* The height of the AppHeader, for a sticky row under it to offset by: its padding, its line and 32px for each row, plus
+/* The height of the AppHeader, for a sticky row under it to offset by: its padding, its line and 32px for its row, plus
  * the room a phone's notch takes. It sits on the root element, so anything on the page can read it, and only while the
  * page has a bar, so `var(--tenon-app-header-height, 0px)` is 0 without one. An app whose slots hold something taller
  * sets its own on <body>. */
 :root:has([data-slot="app-header"]) { --tenon-app-header-height: calc(3rem + 1px + env(safe-area-inset-top, 0px)); }
+
+/* On a phone the open search lies over the rest of the bar, which steps out of sight and out of the Tab order. */
 @media (width < 48rem) {
-    :root:has([data-slot="app-header-search"]) { --tenon-app-header-height: calc(5.5rem + 1px + env(safe-area-inset-top, 0px)); }
+    [data-slot="app-header"]:has([data-slot="header-search"][data-open]) > :not([data-slot="app-header-search"]) { visibility: hidden; }
 }
 
 /* The gap a dragged card will land in, shaped as a card. The tag in the selector lets it win over a class an app hangs on

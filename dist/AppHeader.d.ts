@@ -21,14 +21,13 @@ export interface AppHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'child
     tabs?: AppTab[];
     /** Draws a tab's link, for a router's own link or for attributes and classes an app adds. */
     renderLink?: (props: AppHeaderLinkProps) => ReactNode;
-    /** Between the tabs and the actions, pushed right. On a phone it takes a row of its own. */
+    /** Between the tabs and the actions, pushed right. Give it a HeaderSearch, which is an icon on a phone. */
     search?: ReactNode;
     actions?: ReactNode;
 }
 /**
  * The bar at the top of an app: brand, the views as line tabs with the current one underlined, a search slot and
- * actions. It is one row. Below 768px a bar with `search` wraps, and the search takes the second row. At the top of a
- * phone's screen it is padded clear of the notch. base.css gives its height as `--tenon-app-header-height`, so a change
- * to the padding or the rows here changes it there.
+ * actions. It is always one row. At the top of a phone's screen it is padded clear of the notch. base.css gives its
+ * height as `--tenon-app-header-height`, so a change to the padding here changes it there.
  */
 export declare const AppHeader: import("react").ForwardRefExoticComponent<AppHeaderProps & import("react").RefAttributes<HTMLElement>>;

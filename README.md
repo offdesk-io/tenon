@@ -113,11 +113,12 @@ alert or set of tabs (a title, a footer, a single tab) take no ref.
 ### The top bar
 
 ```tsx
-import { AccountMenu, AppHeader } from '@tiagopedras/tenon/react'
+import { AccountMenu, AppHeader, HeaderSearch } from '@tiagopedras/tenon/react'
 
 <AppHeader
   brand={<a href="/">Acme</a>}
   tabs={[{ to: '/', label: 'Home', current: true }, { to: '/list', label: 'List' }]}
+  search={<HeaderSearch value={text} onChange={setText} placeholder="Search" />}
   actions={<AccountMenu name="Ana" signOut="/auth/logout" theme={theme} themes={themes} onTheme={setTheme} />}
 />
 ```
@@ -126,8 +127,12 @@ A tab is a plain link unless `renderLink` draws it. That is where a router's lin
 `data-` attributes, as long as the link keeps the `className` it is given. `brand` and `actions` take any node and are
 left alone between redraws, so an app can put an empty element in either one and move its existing page into it.
 
-The bar is one row. With `search`, a phone gives the search a second row. In a page drawn up to the screen's edges
-(`viewport-fit=cover`) the bar is padded clear of a phone's notch. Its height, with that padding, is
+`HeaderSearch` is a plain field from 768px up. On a phone it is an icon beside the actions. A tap opens the field across
+the bar with the cursor in it, and the X or Escape clears it and closes it. It stays open while there is text in it, so a
+page whose search is already filled starts that way. Its `ref` has a `focus()`, which opens it first, for a shortcut such
+as `/`. An app that leaves `search` out gets no icon.
+
+The bar is one row at every width. In a page drawn up to the screen's edges (`viewport-fit=cover`) it is padded clear of a phone's notch. Its height, with that padding, is
 `--tenon-app-header-height` on the root element, there only while a bar is, so anything sticky under it can sit at
 `top: var(--tenon-app-header-height, 0px)` and add nothing for the notch. It counts 32px controls. An app that puts
 taller ones in the bar sets the variable to its own height on `<body>`.

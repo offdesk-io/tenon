@@ -25,7 +25,7 @@ export interface AppHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'child
   tabs?: AppTab[]
   /** Draws a tab's link, for a router's own link or for attributes and classes an app adds. */
   renderLink?: (props: AppHeaderLinkProps) => ReactNode
-  /** Between the tabs and the actions, pushed right. On a phone it takes a row of its own. */
+  /** Between the tabs and the actions, pushed right. Give it a HeaderSearch, which is an icon on a phone. */
   search?: ReactNode
   actions?: ReactNode
 }
@@ -44,9 +44,8 @@ const plainLink = ({ tab, className, current, children }: AppHeaderLinkProps) =>
 
 /**
  * The bar at the top of an app: brand, the views as line tabs with the current one underlined, a search slot and
- * actions. It is one row. Below 768px a bar with `search` wraps, and the search takes the second row. At the top of a
- * phone's screen it is padded clear of the notch. base.css gives its height as `--tenon-app-header-height`, so a change
- * to the padding or the rows here changes it there.
+ * actions. It is always one row. At the top of a phone's screen it is padded clear of the notch. base.css gives its
+ * height as `--tenon-app-header-height`, so a change to the padding here changes it there.
  */
 export const AppHeader = forwardRef<HTMLElement, AppHeaderProps>(function AppHeader(
   { brand, tabs, renderLink = plainLink, search, actions, className, ...props },
@@ -57,8 +56,7 @@ export const AppHeader = forwardRef<HTMLElement, AppHeaderProps>(function AppHea
       ref={ref}
       data-slot="app-header"
       className={cn(
-        'sticky top-0 z-20 flex items-center gap-x-4 gap-y-2 border-b bg-background px-4 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-2 text-sm text-foreground',
-        search ? 'flex-wrap md:flex-nowrap' : '',
+        'sticky top-0 z-20 flex items-center gap-x-4 border-b bg-background px-4 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-2 text-sm text-foreground',
         className,
       )}
       {...props}
@@ -71,8 +69,8 @@ export const AppHeader = forwardRef<HTMLElement, AppHeaderProps>(function AppHea
           </ul>
         </nav>
       )}
-      {!tabs?.length && <div className="flex-1 max-md:hidden" />}
-      {search && <div data-slot="app-header-search" className="order-last min-w-0 flex-[1_1_100%] md:order-none md:w-56 md:flex-none">{search}</div>}
+      {!tabs?.length && <div className={cn('flex-1', !search && 'max-md:hidden')} />}
+      {search && <div data-slot="app-header-search" className="min-w-0 md:w-56 md:flex-none">{search}</div>}
       {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
     </header>
   )

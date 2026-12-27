@@ -3,6 +3,7 @@ export { TrendChart } from './TrendChart.js';
 export { SeriesToggles } from './SeriesToggles.js';
 export { SegmentedControl, SegmentedToggles, } from './SegmentedControl.js';
 export { AppHeader } from './AppHeader.js';
+export { HeaderSearch } from './HeaderSearch.js';
 export { AccountMenu } from './AccountMenu.js';
 export { FilterBar, SearchField } from './FilterBar.js';
 export { Input } from './Input.js';

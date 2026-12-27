@@ -5,6 +5,7 @@ export {
   SegmentedControl, SegmentedToggles, type SegmentedControlProps, type SegmentedTogglesProps, type SegmentOption,
 } from './SegmentedControl.js'
 export { AppHeader, type AppHeaderLinkProps, type AppHeaderProps, type AppTab } from './AppHeader.js'
+export { HeaderSearch, type HeaderSearchHandle, type HeaderSearchProps } from './HeaderSearch.js'
 export { AccountMenu, type AccountMenuProps } from './AccountMenu.js'
 export { FilterBar, SearchField, type FilterBarProps, type SearchFieldProps } from './FilterBar.js'
 export { Input, type InputProps } from './Input.js'

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { createElement as h, createRef, useLayoutEffect, useRef } from 'react'
+import { createElement as h, createRef, useLayoutEffect, useRef, useState } from 'react'
 import './dom.mjs'
-const { cleanup, render, screen } = await import('@testing-library/react')
+const { act, cleanup, render, screen } = await import('@testing-library/react')
 const { default: userEvent } = await import('@testing-library/user-event')
-const { AccountMenu, AppHeader, Button } = await import('../dist/index.js')
+const { AccountMenu, AppHeader, Button, HeaderSearch } = await import('../dist/index.js')
 afterEach(cleanup)
 
 const TABS = [{ to: '#board', label: 'Board', current: true }, { to: '#list', label: 'List' }]
@@ -20,16 +20,94 @@ test('the bar holds the brand, the tabs, the search and the actions', () => {
   assert.deepEqual([bar.id, bar.dataset.slot, bar.classList.contains('px-1'), bar.classList.contains('px-4')], ['bar', 'app-header', true, false])
   assert.ok(screen.getByText('brand') && screen.getByRole('button', { name: 'Go' }))
   assert.deepEqual(screen.getAllByRole('link').map((a) => [a.getAttribute('href'), a.getAttribute('aria-current')]), [['#board', 'page'], ['#list', null]])
-  // The search is what makes a phone's bar wrap. base.css reads its name to know the bar has a second row.
-  assert.ok(bar.classList.contains('flex-wrap'))
+  // One row at every width, which is the height base.css gives.
+  assert.equal(/flex-wrap/.test(bar.className), false)
   assert.ok(bar.querySelector('[data-slot="app-header-search"]').contains(screen.getByRole('textbox', { name: 'Find' })))
 })
 
-test('without tabs there is no nav, and without a search no second row', () => {
+test('without tabs there is no nav, and without a search no place for one', () => {
   render(h(AppHeader, { brand: 'brand' }))
   assert.equal(screen.queryByRole('navigation'), null)
   assert.equal(document.querySelector('[data-slot="app-header-search"]'), null)
-  assert.equal(screen.getByRole('banner').classList.contains('flex-wrap'), false)
+})
+
+const SEEN = { heard: [] }
+function Finder({ start = '', handle }) {
+  const [text, setText] = useState(start)
+  SEEN.set = setText
+  return h('div', null,
+    h(HeaderSearch, { ref: handle, 'aria-label': 'Search', value: text, onChange: (t) => { SEEN.heard.push(t); setText(t) } }),
+    h('button', null, 'elsewhere'))
+}
+const finder = (props) => {
+  SEEN.heard = []
+  render(h(Finder, props))
+  const root = document.querySelector('[data-slot="header-search"]')
+  return { user: userEvent.setup({ document }), field: screen.getByRole('searchbox'), button: root.querySelector('button'), isOpen: () => root.hasAttribute('data-open') }
+}
+const width = (t, phone) => {
+  window.matchMedia = () => ({ matches: phone })
+  t.after(() => { delete window.matchMedia })
+}
+
+test('on a phone the icon opens the field with the cursor in it, and the X clears it and goes back to the icon', async (t) => {
+  width(t, true)
+  const { user, field, button, isOpen } = finder()
+  assert.deepEqual([isOpen(), button.getAttribute('aria-label'), button.getAttribute('aria-expanded'), button.getAttribute('aria-controls')], [false, 'Search', 'false', field.id])
+  // The focus has to come during the tap itself, or a phone keeps its keyboard down.
+  let during
+  const listen = () => { during = document.activeElement === field && isOpen() }
+  document.addEventListener('click', listen)
+  await user.click(button)
+  document.removeEventListener('click', listen)
+  assert.equal(during, true)
+  assert.deepEqual([isOpen(), button.getAttribute('aria-label'), button.getAttribute('aria-expanded')], [true, 'Close search', 'true'])
+  await user.keyboard('acme')
+  await user.click(button)
+  assert.deepEqual([isOpen(), field.value, SEEN.heard.at(-1)], [false, '', ''])
+  assert.equal(document.activeElement, button)
+  // The X also closes it with nothing typed.
+  await user.click(button)
+  await user.click(button)
+  assert.deepEqual([isOpen(), document.activeElement === button], [false, true])
+})
+
+test('Escape closes and clears the search on a phone, and only leaves it on a desktop', async (t) => {
+  for (const phone of [true, false]) {
+    width(t, phone)
+    const { user, field, button, isOpen } = finder()
+    await user.click(field)
+    await user.keyboard('acme{Escape}')
+    assert.deepEqual([field.value, isOpen()], phone ? ['', false] : ['acme', true])
+    assert.equal(document.activeElement, phone ? button : document.body)
+    cleanup()
+  }
+})
+
+test('the search stays open while it has text, and closes when it is left empty or emptied from outside', async (t) => {
+  width(t, true)
+  const { user, field, button, isOpen } = finder({ start: 'bolt' })
+  assert.equal(isOpen(), true)
+  // Emptied by hand it is still in use.
+  await user.clear(field)
+  assert.equal(isOpen(), true)
+  await user.tab()
+  assert.deepEqual([document.activeElement === button, isOpen()], [true, true])
+  await user.tab()
+  assert.equal(isOpen(), false)
+  await user.click(button)
+  await user.keyboard('acme')
+  await user.click(screen.getByText('elsewhere'))
+  assert.equal(isOpen(), true)
+  act(() => SEEN.set(''))
+  assert.equal(isOpen(), false)
+})
+
+test('an app\'s own shortcut opens the search through its ref', () => {
+  const handle = createRef()
+  const { field, isOpen } = finder({ handle })
+  act(() => handle.current.focus())
+  assert.deepEqual([isOpen(), document.activeElement === field], [true, true])
 })
 
 test('nodes moved into a slot from outside React stay through a redraw', () => {
