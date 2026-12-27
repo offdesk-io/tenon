@@ -97,3 +97,32 @@ test('a field that is not there yet leaves the icon alone, and comes in when it 
   rerender(h(SearchField, { input }))
   assert.equal(container.querySelector('input'), input)
 })
+
+for (const [mode, wrap] of [['', (x) => x], [' in strict mode', (x) => h(StrictMode, null, x)]]) {
+  test(`given another field, or none, it lets the first one go as it came${mode}`, () => {
+    const { input, container } = pageField()
+    const other = Object.assign(document.createElement('input'), { type: 'search', className: 'other' })
+    other.dataset.slot = 'page-search'
+    const ref = createRef()
+    const field = (el) => wrap(h(SearchField, { input: el, ref }))
+    const held = () => [...container.querySelectorAll('input')]
+    const { rerender, unmount } = render(field(input), { container })
+    assert.equal(ref.current, input)
+    // A class the page adds meanwhile is its own to keep.
+    input.classList.add('hit')
+
+    rerender(field(other))
+    assert.deepEqual([held(), ref.current], [[other], other])
+    assert.deepEqual([input.isConnected, input.className, input.dataset.slot], [false, 'theirs hit', undefined])
+    assert.ok(other.classList.contains('pl-8'))
+
+    rerender(field(null))
+    assert.deepEqual([held(), ref.current], [[], null])
+    assert.deepEqual([other.className, other.dataset.slot], ['other', 'page-search'])
+
+    rerender(field(input))
+    assert.deepEqual([held(), ref.current], [[input], input])
+    unmount()
+    assert.deepEqual([input.className, ref.current], ['theirs hit', null])
+  })
+}

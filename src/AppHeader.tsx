@@ -43,8 +43,9 @@ const plainLink = ({ tab, className, current, children }: AppHeaderLinkProps) =>
 
 /**
  * The bar at the top of an app: brand, the views as line tabs with the current one underlined, a search slot and
- * actions. It is one row. Below 768px a bar with `search` wraps, and the search takes the second row. base.css gives
- * its height as `--tenon-app-header-height`, so a change to the padding or the rows here changes it there.
+ * actions. It is one row. Below 768px a bar with `search` wraps, and the search takes the second row. At the top of a
+ * phone's screen it is padded clear of the notch. base.css gives its height as `--tenon-app-header-height`, so a change
+ * to the padding or the rows here changes it there.
  */
 export const AppHeader = forwardRef<HTMLElement, AppHeaderProps>(function AppHeader(
   { brand, tabs, renderLink = plainLink, search, actions, className, ...props },
@@ -55,7 +56,7 @@ export const AppHeader = forwardRef<HTMLElement, AppHeaderProps>(function AppHea
       ref={ref}
       data-slot="app-header"
       className={cn(
-        'sticky top-0 z-20 flex items-center gap-x-4 gap-y-2 border-b bg-background px-4 py-2 text-sm text-foreground',
+        'sticky top-0 z-20 flex items-center gap-x-4 gap-y-2 border-b bg-background px-4 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-2 text-sm text-foreground',
         search ? 'flex-wrap md:flex-nowrap' : '',
         className,
       )}

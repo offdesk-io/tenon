@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { RiSearchLine } from '@remixicon/react';
-import { forwardRef, useLayoutEffect, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import { cn } from './cn.js';
 import { Input, INPUT } from './Input.js';
 /** The row of controls over a list: the page's own at the start, then the search, other controls, and one action. */
@@ -11,22 +11,34 @@ export const FilterBar = forwardRef(function FilterBar({ start, search, controls
 });
 const SEARCH = 'pl-8';
 /** Holds the page's own field. React draws nothing in here, so a redraw leaves the field alone. */
-function Held({ input }) {
+function Held({ input, fieldRef }) {
     const holder = useRef(null);
+    useImperativeHandle(fieldRef, () => input, [input]);
     useLayoutEffect(() => {
-        if (!input)
+        if (!input) {
+            holder.current.replaceChildren();
             return;
+        }
         const typing = document.activeElement === input;
+        const { slot } = input.dataset;
+        const look = cn(INPUT, SEARCH, input.className).split(' ').filter((name) => !input.classList.contains(name));
         input.dataset.slot = 'input';
-        input.className = cn(INPUT, SEARCH, input.className);
+        input.classList.add(...look);
         holder.current.replaceChildren(input);
         // A field loses the focus when it is moved.
         if (typing)
             input.focus({ preventScroll: true });
+        return () => {
+            input.classList.remove(...look);
+            if (slot === undefined)
+                delete input.dataset.slot;
+            else
+                input.dataset.slot = slot;
+        };
     }, [input]);
     return _jsx("div", { ref: holder, className: "contents" });
 }
 /** A search field with its icon. The class goes on the box round them, and everything else on the field. */
 export const SearchField = forwardRef(function SearchField({ className, ...props }, ref) {
-    return (_jsxs("div", { "data-slot": "search-field", className: cn('relative min-w-0', className), children: [_jsx(RiSearchLine, { "aria-hidden": "true", className: "pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" }), props.input === undefined ? _jsx(Input, { ref: ref, type: "search", className: SEARCH, ...props }) : _jsx(Held, { input: props.input })] }));
+    return (_jsxs("div", { "data-slot": "search-field", className: cn('relative min-w-0', className), children: [_jsx(RiSearchLine, { "aria-hidden": "true", className: "pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" }), props.input === undefined ? _jsx(Input, { ref: ref, type: "search", className: SEARCH, ...props }) : _jsx(Held, { input: props.input, fieldRef: ref })] }));
 });

@@ -164,15 +164,27 @@ export const TrendChart = forwardRef<HTMLDivElement, TrendChartProps>(function T
     setHovered(null)
     setFocused(null)
   }, [gone])
+  // Heard anywhere on the page, since a tip opened by the pointer leaves the focus where it was.
+  const open = hits.length > 0
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setHovered(null)
+      setFocused(null)
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [open])
 
   const hit = (s: TrendSeries, i: number) => {
     const { className: hitClass, ...extra } = hitProps?.({ series: s, value: at(s, i), point: points[i] }) ?? {}
-    const open = hits.length > 0 && spot?.series === s.name && spot.point === points[i].key
+    const described = open && spot?.series === s.name && spot.point === points[i].key
     return {
       tabIndex: 0,
       role: 'img',
       'aria-label': `${s.name}: ${at(s, i)}, ${points[i].label}`,
-      'aria-describedby': open ? `${id}tip` : undefined,
+      'aria-describedby': described ? `${id}tip` : undefined,
       ...extra,
       'data-slot': 'trend-hit',
       'data-series': s.name,
@@ -193,11 +205,6 @@ export const TrendChart = forwardRef<HTMLDivElement, TrendChartProps>(function T
         onMouseLeave={() => setHovered(null)}
         onFocus={(e) => { if (e.target.matches(':focus-visible')) setFocused(spotOf(e, type)) }}
         onBlur={() => setFocused(null)}
-        onKeyDown={(e) => {
-          if (e.key !== 'Escape') return
-          setHovered(null)
-          setFocused(null)
-        }}
       >
         {points.map((p, i) => <line key={p.key} className={GRID} x1={f(cx(i))} y1={TOP} x2={f(cx(i))} y2={BASE} />)}
         <line className={GRID} x1="0" y1={BASE} x2={W} y2={BASE} />
@@ -261,7 +268,7 @@ export const TrendChart = forwardRef<HTMLDivElement, TrendChartProps>(function T
           )
         })}
       </div>
-      {hits.length > 0 && <Tip key={`${spot!.series}/${spot!.point}`} id={`${id}tip`} shape={spot!.shape}>{renderTip(hits)}</Tip>}
+      {open && <Tip key={`${spot!.series}/${spot!.point}`} id={`${id}tip`} shape={spot!.shape}>{renderTip(hits)}</Tip>}
     </div>
   )
 })

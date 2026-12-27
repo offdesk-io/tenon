@@ -84,6 +84,20 @@ test('the tip opens on keyboard focus, and closes on Escape and on blur', async 
   assert.equal(tip(), undefined)
 })
 
+test('Escape closes a tip the pointer opened, wherever the focus is', async () => {
+  const user = userEvent.setup({ document })
+  render(h('div', null, h('input', { 'aria-label': 'Elsewhere', onKeyDown: (e) => e.nativeEvent.stopPropagation() }), chart()))
+  screen.getByRole('textbox').focus()
+  fireEvent.mouseOver(point('Calls: 2, 23 Nov'))
+  await user.keyboard('x')
+  assert.equal(tip(), '23 NovCalls2')
+  await user.keyboard('{Escape}')
+  assert.equal(tip(), undefined)
+  // The next value pointed at opens its own.
+  fireEvent.mouseOver(point('Emails: 3, 30 Nov'))
+  assert.equal(tip(), '30 NovCalls3Emails3')
+})
+
 test('a tip follows new numbers, and goes for good with its line', () => {
   const { rerender } = render(chart({ series: [calls] }))
   fireEvent.mouseOver(point('Calls: 2, 23 Nov'))

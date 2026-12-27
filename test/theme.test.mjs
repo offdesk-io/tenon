@@ -79,7 +79,7 @@ for (const [layout, name] of [['hoisted', '@tiagopedras/tenon'], ['nested', '@ti
     assert.match(rule('.text-success-text'), /color: var\(--success-text\)/)
     assert.match(sheet, /bottom: -5px/)
     // The bar's height, for whatever sits under it.
-    assert.match(rule(':root:has([data-slot="app-header"])'), /--tenon-app-header-height: calc\(3rem \+ 1px\)/)
+    assert.match(rule(':root:has([data-slot="app-header"])'), /--tenon-app-header-height: calc\(3rem \+ 1px \+ env\(safe-area-inset-top, 0px\)\)/)
 
     const order = ['\n:root {\n  --background', '\n.dark {', '\n.theme-offdesk {', '\n.theme-offdesk.dark {', '\n.theme-1984 {'].map((s) => sheet.indexOf(s))
     assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), `themes out of order: ${order}`)

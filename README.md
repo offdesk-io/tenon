@@ -100,7 +100,7 @@ The app keeps the state. It says which series are hidden and whether the chart i
 to remember either one, and the two parts can then sit wherever the page needs them. Colors are any CSS color, so an app
 keeps its own palette. A `Stat` with `onClick` is a real button.
 
-Pointing at a value or tabbing to it opens a tip. Lines often meet at the same count, and only the top one can be pointed
+Pointing at a value or tabbing to it opens a tip, and Escape closes it. Lines often meet at the same count, and only the top one can be pointed
 at, so the tip lists every line at that spot. `renderTip` writes it another way, and `hitProps` puts an app's own class
 or `data-` attributes on the point itself. Points at zero are left out, since a quiet series would add a row of them to
 tab through, and `showZeros` brings them back.
@@ -124,10 +124,11 @@ A tab is a plain link unless `renderLink` draws it. That is where a router's lin
 `data-` attributes, as long as the link keeps the `className` it is given. `brand` and `actions` take any node and are
 left alone between redraws, so an app can put an empty element in either one and move its existing page into it.
 
-The bar is one row. With `search`, a phone gives the search a second row. The bar's height is
+The bar is one row. With `search`, a phone gives the search a second row. In a page drawn up to the screen's edges
+(`viewport-fit=cover`) the bar is padded clear of a phone's notch. Its height, with that padding, is
 `--tenon-app-header-height` on the root element, there only while a bar is, so anything sticky under it can sit at
-`top: var(--tenon-app-header-height, 0px)`. It counts 32px controls. An app that puts taller ones in the bar sets the
-variable to its own height on `<body>`.
+`top: var(--tenon-app-header-height, 0px)` and add nothing for the notch. It counts 32px controls. An app that puts
+taller ones in the bar sets the variable to its own height on `<body>`.
 
 The names of the themes, their groups (`themes` is a list of lists) and remembering the choice all belong to the app.
 `signOut` is the address Sign out posts to, and without it there is no Sign out.
@@ -181,7 +182,8 @@ element as `input` and `SearchField` moves it in and gives it the look:
 ```
 
 It is the same element throughout, so its id, its listeners, the focus and what is typed in it stay through every redraw.
-Its placeholder, label and value stay the page's to set.
+Its placeholder, label and value stay the page's to set, and a `ref` on the `SearchField` is that same element. Pass
+another element, or `null`, and the first one comes out of the page without the look.
 
 ## Running it beside version 0
 

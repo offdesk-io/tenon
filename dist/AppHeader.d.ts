@@ -27,7 +27,8 @@ export interface AppHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'child
 }
 /**
  * The bar at the top of an app: brand, the views as line tabs with the current one underlined, a search slot and
- * actions. It is one row. Below 768px a bar with `search` wraps, and the search takes the second row. base.css gives
- * its height as `--tenon-app-header-height`, so a change to the padding or the rows here changes it there.
+ * actions. It is one row. Below 768px a bar with `search` wraps, and the search takes the second row. At the top of a
+ * phone's screen it is padded clear of the notch. base.css gives its height as `--tenon-app-header-height`, so a change
+ * to the padding or the rows here changes it there.
  */
 export declare const AppHeader: import("react").ForwardRefExoticComponent<AppHeaderProps & import("react").RefAttributes<HTMLElement>>;

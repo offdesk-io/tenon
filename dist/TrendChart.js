@@ -89,14 +89,28 @@ export const TrendChart = forwardRef(function TrendChart({ label, points, series
         setHovered(null);
         setFocused(null);
     }, [gone]);
+    // Heard anywhere on the page, since a tip opened by the pointer leaves the focus where it was.
+    const open = hits.length > 0;
+    useEffect(() => {
+        if (!open)
+            return;
+        const onKey = (e) => {
+            if (e.key !== 'Escape')
+                return;
+            setHovered(null);
+            setFocused(null);
+        };
+        document.addEventListener('keydown', onKey, true);
+        return () => document.removeEventListener('keydown', onKey, true);
+    }, [open]);
     const hit = (s, i) => {
         const { className: hitClass, ...extra } = hitProps?.({ series: s, value: at(s, i), point: points[i] }) ?? {};
-        const open = hits.length > 0 && spot?.series === s.name && spot.point === points[i].key;
+        const described = open && spot?.series === s.name && spot.point === points[i].key;
         return {
             tabIndex: 0,
             role: 'img',
             'aria-label': `${s.name}: ${at(s, i)}, ${points[i].label}`,
-            'aria-describedby': open ? `${id}tip` : undefined,
+            'aria-describedby': described ? `${id}tip` : undefined,
             ...extra,
             'data-slot': 'trend-hit',
             'data-series': s.name,
@@ -106,12 +120,7 @@ export const TrendChart = forwardRef(function TrendChart({ label, points, series
     };
     const every = Math.max(1, Math.ceil(n / maxLabels));
     return (_jsxs("div", { ref: ref, "data-slot": "trend-chart", className: cn('flex flex-col gap-2', className), ...props, children: [_jsxs("svg", { className: "block h-auto w-full focus-within:overflow-visible", viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": label, onMouseOver: (e) => setHovered(spotOf(e, type)), onMouseLeave: () => setHovered(null), onFocus: (e) => { if (e.target.matches(':focus-visible'))
-                    setFocused(spotOf(e, type)); }, onBlur: () => setFocused(null), onKeyDown: (e) => {
-                    if (e.key !== 'Escape')
-                        return;
-                    setHovered(null);
-                    setFocused(null);
-                }, children: [points.map((p, i) => _jsx("line", { className: GRID, x1: f(cx(i)), y1: TOP, x2: f(cx(i)), y2: BASE }, p.key)), _jsx("line", { className: GRID, x1: "0", y1: BASE, x2: W, y2: BASE }), bars ? points.map((p, i) => {
+                    setFocused(spotOf(e, type)); }, onBlur: () => setFocused(null), children: [points.map((p, i) => _jsx("line", { className: GRID, x1: f(cx(i)), y1: TOP, x2: f(cx(i)), y2: BASE }, p.key)), _jsx("line", { className: GRID, x1: "0", y1: BASE, x2: W, y2: BASE }), bars ? points.map((p, i) => {
                         let sum = 0;
                         return shown.map((s) => {
                             const v = at(s, i);
@@ -127,5 +136,5 @@ export const TrendChart = forwardRef(function TrendChart({ label, points, series
                     // Shifted by its own place along the line, so the first and last labels stay inside.
                     const place = ((i + 0.5) / n) * 100;
                     return (_jsxs("div", { className: cn('absolute top-0 flex flex-col items-center text-xs whitespace-nowrap text-muted-foreground', i === n - 1 && 'font-semibold text-foreground'), style: { left: `${place}%`, transform: `translateX(-${place}%)` }, children: [_jsx("span", { children: p.label }), totals && _jsxs("span", { children: ["(", totals[i], ")"] })] }, p.key));
-                }) }), hits.length > 0 && _jsx(Tip, { id: `${id}tip`, shape: spot.shape, children: renderTip(hits) }, `${spot.series}/${spot.point}`)] }));
+                }) }), open && _jsx(Tip, { id: `${id}tip`, shape: spot.shape, children: renderTip(hits) }, `${spot.series}/${spot.point}`)] }));
 });

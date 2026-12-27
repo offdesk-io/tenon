@@ -1,5 +1,5 @@
 import { RiSearchLine } from '@remixicon/react'
-import { forwardRef, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { cn } from './cn.js'
 import { Input, INPUT, type InputProps } from './Input.js'
 
@@ -58,7 +58,8 @@ interface OwnInput extends Omit<InputProps, 'type'> {
 
 interface PageInput {
   /** A search field the page already has. It is moved in as it is, so its id, its listeners and what is typed in it stay,
-   * and it is given the look. Everything else about it stays the page's to set. */
+   * and it is given the look. Everything else about it stays the page's to set. Given another field, or null, it lets the
+   * first one go: out of the page and without the look. */
   input: HTMLInputElement | null
   className?: string
 }
@@ -68,16 +69,27 @@ export type SearchFieldProps = OwnInput | PageInput
 const SEARCH = 'pl-8'
 
 /** Holds the page's own field. React draws nothing in here, so a redraw leaves the field alone. */
-function Held({ input }: { input: HTMLInputElement | null }) {
+function Held({ input, fieldRef }: { input: HTMLInputElement | null; fieldRef: Ref<HTMLInputElement> }) {
   const holder = useRef<HTMLDivElement>(null)
+  useImperativeHandle(fieldRef, () => input as HTMLInputElement, [input])
   useLayoutEffect(() => {
-    if (!input) return
+    if (!input) {
+      holder.current!.replaceChildren()
+      return
+    }
     const typing = document.activeElement === input
+    const { slot } = input.dataset
+    const look = cn(INPUT, SEARCH, input.className).split(' ').filter((name) => !input.classList.contains(name))
     input.dataset.slot = 'input'
-    input.className = cn(INPUT, SEARCH, input.className)
+    input.classList.add(...look)
     holder.current!.replaceChildren(input)
     // A field loses the focus when it is moved.
     if (typing) input.focus({ preventScroll: true })
+    return () => {
+      input.classList.remove(...look)
+      if (slot === undefined) delete input.dataset.slot
+      else input.dataset.slot = slot
+    }
   }, [input])
   return <div ref={holder} className="contents" />
 }
@@ -87,7 +99,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   return (
     <div data-slot="search-field" className={cn('relative min-w-0', className)}>
       <RiSearchLine aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-      {props.input === undefined ? <Input ref={ref} type="search" className={SEARCH} {...props} /> : <Held input={props.input} />}
+      {props.input === undefined ? <Input ref={ref} type="search" className={SEARCH} {...props} /> : <Held input={props.input} fieldRef={ref} />}
     </div>
   )
 })

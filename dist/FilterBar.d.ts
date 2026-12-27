@@ -20,7 +20,8 @@ interface OwnInput extends Omit<InputProps, 'type'> {
 }
 interface PageInput {
     /** A search field the page already has. It is moved in as it is, so its id, its listeners and what is typed in it stay,
-     * and it is given the look. Everything else about it stays the page's to set. */
+     * and it is given the look. Everything else about it stays the page's to set. Given another field, or null, it lets the
+     * first one go: out of the page and without the look. */
     input: HTMLInputElement | null;
     className?: string;
 }
