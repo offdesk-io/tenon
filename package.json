@@ -1,6 +1,6 @@
 {
   "name": "@tiagopedras/tenon",
-  "version": "1.2.0-next.9",
+  "version": "1.2.0",
   "description": "A shared theme for shadcn/ui apps on Tailwind 4, as plain CSS, with a few React components that wear it.",
   "type": "module",
   "files": [
@@ -70,7 +70,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tiagopedras/tenon.git"
+    "url": "git+https://github.com/offdesk-io/tenon.git"
   },
   "license": "MIT"
 }

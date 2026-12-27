@@ -20,7 +20,7 @@ styles its own pieces in its own stylesheet, with Tenon's variables.
 
 ```json
 "dependencies": {
-  "@tiagopedras/tenon": "github:tiagopedras/tenon#v1.1.0"
+  "@tiagopedras/tenon": "github:offdesk-io/tenon#v1.2.0"
 }
 ```
 
@@ -305,8 +305,8 @@ alias:
 
 ```json
 "dependencies": {
-  "@tiagopedras/tenon": "github:tiagopedras/tenon#v0.29.0",
-  "@tiagopedras/tenon-v1": "github:tiagopedras/tenon#v1.1.0"
+  "@tiagopedras/tenon": "github:offdesk-io/tenon#v0.29.0",
+  "@tiagopedras/tenon-v1": "github:offdesk-io/tenon#v1.2.0"
 }
 ```
 
