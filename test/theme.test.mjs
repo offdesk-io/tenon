@@ -118,12 +118,12 @@ test('every export resolves from an app', async () => {
   assert.deepEqual(Object.keys(parts), ['AccountMenu', 'AppHeader', 'Button',
     ...['', 'CheckboxItem', 'Content', 'Group', 'Item', 'Label', 'Portal', 'RadioGroup', 'RadioItem', 'Separator', 'Shortcut', 'Sub',
       'SubContent', 'SubTrigger', 'Trigger'].map((part) => `DropdownMenu${part}`),
-    'SeriesToggles', 'Stat', 'TrendChart', 'buttonVariants'])
+    'SegmentedControl', 'SegmentedToggles', 'SeriesToggles', 'Stat', 'TrendChart', 'buttonVariants'])
 })
 
 test('the tarball holds only what ships', () => {
   assert.deepEqual(packed, ['LICENSE', 'README.md', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
-    ...['AccountMenu', 'AppHeader', 'Button', 'DropdownMenu', 'SeriesToggles', 'Stat', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]), 'package.json'])
+    ...['AccountMenu', 'AppHeader', 'Button', 'DropdownMenu', 'SegmentedControl', 'SeriesToggles', 'Stat', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]), 'package.json'])
 })
 
 test('dist/ is what src/ builds to', () => {
@@ -171,8 +171,8 @@ test('the rules reach only standard shadcn parts, Tenon\'s own and the documente
     'dropdown-menu-content', 'dropdown-menu-separator', 'dropdown-menu-sub-content', 'input', 'input-group',
     'input-group-control', 'popover-content', 'select-content', 'select-trigger', 'sheet-content', 'sheet-title',
     'table-body', 'table-head', 'table-row', 'tabs-list', 'tabs-trigger', 'textarea',
-    'stat', 'trend-tip', 'app-header', 'app-header-search']
-  const ATTRIBUTES = ['data-slot', 'data-variant', 'data-active', 'data-checked', 'data-indeterminate', 'data-mono', 'data-figure']
+    'stat', 'trend-tip', 'app-header', 'app-header-search', 'segmented-control', 'segment-count', 'segment-dot']
+  const ATTRIBUTES = ['data-slot', 'data-state', 'data-variant', 'data-active', 'data-checked', 'data-indeterminate', 'data-mono', 'data-figure']
   for (const file of FILES) {
     css[file].walkRules(({ selector }) => {
       for (const [, slot] of selector.matchAll(/data-slot="([^"]+)"/g)) assert.ok(SLOTS.includes(slot), `${file}: ${slot}`)

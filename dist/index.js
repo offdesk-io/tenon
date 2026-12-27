@@ -1,6 +1,7 @@
 export { Stat } from './Stat.js';
 export { TrendChart } from './TrendChart.js';
 export { SeriesToggles } from './SeriesToggles.js';
+export { SegmentedControl, SegmentedToggles, } from './SegmentedControl.js';
 export { AppHeader } from './AppHeader.js';
 export { AccountMenu } from './AccountMenu.js';
 export { Button, buttonVariants } from './Button.js';

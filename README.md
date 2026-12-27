@@ -78,7 +78,7 @@ or two. When you group selectors in `:is(...)`, remember the whole group weighs 
 
 `Stat` is one figure with a label and a caption, `TrendChart` draws counts over time as lines or stacked bars, and
 `SeriesToggles` is the row of chips that names a chart's lines and hides them. `AppHeader` and `AccountMenu` are the top
-bar, described below. The CSS import above is all the setup there is: `base.css` tells Tailwind to read their classes.
+bar, and `SegmentedControl` and `SegmentedToggles` are rows of joined buttons, all described below. The CSS import above is all the setup there is: `base.css` tells Tailwind to read their classes.
 
 They need React 18 or later, `@base-ui/react` 1.9.0 and `@remixicon/react` 4.9.0, which the app installs itself. Tenon
 names them as peers so there is only ever one copy of each on the page. An app that takes just the CSS needs none of them.
@@ -131,6 +131,29 @@ variable to its own height on `<body>`.
 
 The names of the themes, their groups (`themes` is a list of lists) and remembering the choice all belong to the app.
 `signOut` is the address Sign out posts to, and without it there is no Sign out.
+
+### Segmented buttons
+
+```tsx
+import { SegmentedControl, SegmentedToggles } from '@tiagopedras/tenon/react'
+
+<SegmentedControl aria-label="View" value={view} onChange={setView} options={[{ value: 'board', label: 'Board' }, { value: 'list', label: 'List' }]} />
+<SegmentedToggles
+  aria-label="Buckets"
+  values={on}
+  onToggle={toggle}
+  options={[{ value: 'work', label: 'Work', colour: 'var(--tag-1)', count: 4, title: 'Open tasks', 'data-key': 'w' }]}
+/>
+```
+
+They look alike and work differently. `SegmentedControl` picks one: Tab reaches it once and the arrow keys choose, and
+with `onClear` the chosen one can be unpicked. `SegmentedToggles` has any number on: each segment is a toggle button with
+its own Tab stop, and `onToggle` gets the value that was pressed. What a press changes is the app's to say, so an "All"
+segment is an option like the rest.
+
+An option can have a dot in any CSS color, a count, a `title`, a `className` and `data-` attributes, and its button always
+carries `data-value`. A row too long for its place scrolls sideways, and brings the segment that is on or in focus into
+view. Inside a flex row of the app's own, give the box round it `min-w-0`, or that box grows to fit the segments.
 
 ## Running it beside version 0
 
