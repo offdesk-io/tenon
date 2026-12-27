@@ -1,11 +1,12 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { forwardRef, useLayoutEffect, useRef, useState, } from 'react';
-import { cn } from './cn.js';
+import { cn, QUIET } from './cn.js';
 const LOOK = {
     tabs: {
         strip: 'rounded-2xl bg-muted p-[3px] text-muted-foreground',
         segment: [
-            'rounded-2xl border border-transparent px-2.5 text-foreground/60 not-disabled:hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-muted-foreground',
+            'rounded-2xl border border-transparent px-2.5 not-disabled:hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
+            QUIET,
             'data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-sm dark:data-[state=checked]:border-input dark:data-[state=checked]:bg-input/30',
         ],
     },
@@ -61,7 +62,7 @@ function Strip({ options, on, segment, variant = 'tabs', className, stripRef, ..
     };
     return (
     // The padding is room for a focus ring, which the scrolling would cut, and the margin takes it back from the layout.
-    _jsx("div", { ref: scroller, "data-slot": "segmented-control-scroll", onFocus: onFocus, className: "-m-[5px] inline-flex items-start max-w-[calc(100%+10px)] overflow-x-auto overflow-y-hidden p-[5px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", children: _jsx("div", { ref: stripRef, "data-slot": "segmented-control", "data-variant": variant, className: cn('inline-flex h-8 w-fit items-center', LOOK[variant].strip, className), ...props, children: options.map((o, i) => (_jsxs("button", { type: "button", disabled: o.disabled, title: o.title, ...Object.fromEntries(Object.entries(o).filter(([name]) => name.startsWith('data-'))), "data-value": o.value, "data-state": on.includes(o.value) ? 'checked' : 'unchecked', className: cn('inline-flex h-full cursor-pointer items-center justify-center gap-1 text-sm font-medium whitespace-nowrap transition-all outline-none', 'disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0', LOOK[variant].segment, (o.color || o.count !== undefined) && 'gap-1.5', o.className), ...segment(o, i), children: [o.color && _jsx("span", { "aria-hidden": "true", "data-slot": "segment-dot", className: "size-2 flex-none rounded-full", style: { backgroundColor: o.color } }), o.label, o.count !== undefined && _jsx("span", { "data-slot": "segment-count", className: "text-xs font-normal text-foreground/60 tabular-nums dark:text-muted-foreground", children: o.count })] }, o.value))) }) }));
+    _jsx("div", { ref: scroller, "data-slot": "segmented-control-scroll", onFocus: onFocus, className: "-m-[5px] inline-flex items-start max-w-[calc(100%+10px)] overflow-x-auto overflow-y-hidden p-[5px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", children: _jsx("div", { ref: stripRef, "data-slot": "segmented-control", "data-variant": variant, className: cn('inline-flex h-8 w-fit items-center', LOOK[variant].strip, className), ...props, children: options.map((o, i) => (_jsxs("button", { type: "button", disabled: o.disabled, title: o.title, ...Object.fromEntries(Object.entries(o).filter(([name]) => name.startsWith('data-'))), "data-value": o.value, "data-state": on.includes(o.value) ? 'checked' : 'unchecked', className: cn('inline-flex h-full cursor-pointer items-center justify-center gap-1 text-sm font-medium whitespace-nowrap transition-all outline-none', 'disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0', LOOK[variant].segment, (o.color || o.count !== undefined) && 'gap-1.5', o.className), ...segment(o, i), children: [o.color && _jsx("span", { "aria-hidden": "true", "data-slot": "segment-dot", className: "size-2 flex-none rounded-full", style: { backgroundColor: o.color } }), o.label, o.count !== undefined && _jsx("span", { "data-slot": "segment-count", className: cn('text-xs font-normal tabular-nums', QUIET), children: o.count })] }, o.value))) }) }));
 }
 /**
  * One of a few views of the same thing. It is a radiogroup: Tab lands on the chosen segment, and the arrow keys move and

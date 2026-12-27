@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
-import { cn } from './cn.js'
+import { cn, QUIET } from './cn.js'
 
 export interface AppTab {
   /** Where the tab goes. Also its key, so two tabs never share one. */
@@ -31,8 +31,9 @@ export interface AppHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'child
 }
 
 const TAB = cn(
-  'relative inline-flex h-[calc(100%-1px)] items-center justify-center px-3 text-sm font-medium whitespace-nowrap text-foreground/60 no-underline transition-colors outline-none',
-  'hover:text-foreground hover:no-underline focus-visible:rounded-2xl focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-muted-foreground dark:hover:text-foreground',
+  'relative inline-flex h-[calc(100%-1px)] items-center justify-center px-3 text-sm font-medium whitespace-nowrap no-underline transition-colors outline-none',
+  QUIET,
+  'hover:text-foreground hover:no-underline focus-visible:rounded-2xl focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:hover:text-foreground',
   'aria-[current=page]:text-foreground',
   'after:absolute after:inset-x-0 after:bottom-[-5px] after:h-0.5 after:bg-foreground after:opacity-0 after:transition-opacity aria-[current=page]:after:opacity-100',
 )

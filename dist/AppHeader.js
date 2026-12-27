@@ -1,7 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { forwardRef } from 'react';
-import { cn } from './cn.js';
-const TAB = cn('relative inline-flex h-[calc(100%-1px)] items-center justify-center px-3 text-sm font-medium whitespace-nowrap text-foreground/60 no-underline transition-colors outline-none', 'hover:text-foreground hover:no-underline focus-visible:rounded-2xl focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-muted-foreground dark:hover:text-foreground', 'aria-[current=page]:text-foreground', 'after:absolute after:inset-x-0 after:bottom-[-5px] after:h-0.5 after:bg-foreground after:opacity-0 after:transition-opacity aria-[current=page]:after:opacity-100');
+import { cn, QUIET } from './cn.js';
+const TAB = cn('relative inline-flex h-[calc(100%-1px)] items-center justify-center px-3 text-sm font-medium whitespace-nowrap no-underline transition-colors outline-none', QUIET, 'hover:text-foreground hover:no-underline focus-visible:rounded-2xl focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:hover:text-foreground', 'aria-[current=page]:text-foreground', 'after:absolute after:inset-x-0 after:bottom-[-5px] after:h-0.5 after:bg-foreground after:opacity-0 after:transition-opacity aria-[current=page]:after:opacity-100');
 const plainLink = ({ tab, className, current, children }) => (_jsx("a", { href: tab.to, className: className, "aria-current": current ? 'page' : undefined, children: children }));
 /**
  * The bar at the top of an app: brand, the views as line tabs with the current one underlined, a search slot and

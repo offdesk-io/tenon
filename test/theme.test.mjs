@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import postcss from 'postcss'
 import { build } from 'vite'
+import { QUIET } from '../dist/cn.js'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const FILES = ['base', 'offdesk', '1984']
@@ -171,6 +172,44 @@ test('the OFFDESK light and dark sets are complete', () => {
   const spelled = Object.keys(light).filter((name) => light[name].startsWith('#') && name !== '--orange')
   assert.deepEqual(spelled.filter((name) => !(name in dark)), [])
   assert.deepEqual(Object.keys(dark).filter((name) => !(name in light)), [])
+})
+
+test('text that steps back reads 4.5:1 in every theme, and hover still darkens it', () => {
+  const light = vars('base', ':root')
+  const dark = { ...light, ...vars('base', '.dark') }
+  const offdesk = { ...light, ...vars('offdesk', '.theme-offdesk') }
+  const THEMES = {
+    light, dark, offdesk, 'offdesk-dark': { ...dark, ...offdesk, ...vars('offdesk', '.theme-offdesk.dark') }, 1984: { ...dark, ...vars('1984', '.theme-1984') },
+  }
+  /** A color as red, green and blue from 0 to 1. The ones read here are hex or a gray in oklch. */
+  const rgb = (theme, name) => {
+    const value = theme[name]
+    const [, to] = value.match(/^var\((--[\w-]+)\)$/) ?? []
+    if (to) return rgb(theme, to)
+    if (value.startsWith('#')) return [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255)
+    const linear = Number(value.match(/^oklch\(([\d.]+) 0 0\)$/)[1]) ** 3
+    return Array(3).fill(linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055)
+  }
+  const luminance = (color) => {
+    const [r, g, b] = color.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const contrast = (a, b) => {
+    const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y)
+    return (high + 0.05) / (low + 0.05)
+  }
+  const [, percent] = QUIET.match(/^text-foreground\/(\d+) dark:text-muted-foreground$/)
+  for (const [name, theme] of Object.entries(THEMES)) {
+    // The page, a segment's track, and a box over the page.
+    for (const ground of ['--background', '--muted', '--card', '--popover']) {
+      const under = rgb(theme, ground)
+      const on = rgb(theme, '--foreground')
+      const quiet = /dark|1984/.test(name) ? rgb(theme, '--muted-foreground') : on.map((v, i) => (v * percent + under[i] * (100 - percent)) / 100)
+      const reads = contrast(quiet, under)
+      assert.ok(reads >= 4.5, `${name} on ${ground}: ${reads.toFixed(2)}`)
+      assert.ok(contrast(on, under) > reads * 1.5, `${name} on ${ground}: hover looks the same`)
+    }
+  }
 })
 
 test('the rules reach only standard shadcn parts, Tenon\'s own and the documented hooks', () => {

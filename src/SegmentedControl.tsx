@@ -2,7 +2,7 @@ import {
   forwardRef, useLayoutEffect, useRef, useState,
   type ButtonHTMLAttributes, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode, type Ref, type RefAttributes,
 } from 'react'
-import { cn } from './cn.js'
+import { cn, QUIET } from './cn.js'
 import type { DataAttributes } from './types.js'
 
 /** One segment. Any `data-*` attribute goes on its button, less `data-value`, which is always the option's own value. */
@@ -46,7 +46,8 @@ const LOOK = {
   tabs: {
     strip: 'rounded-2xl bg-muted p-[3px] text-muted-foreground',
     segment: [
-      'rounded-2xl border border-transparent px-2.5 text-foreground/60 not-disabled:hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-muted-foreground',
+      'rounded-2xl border border-transparent px-2.5 not-disabled:hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
+      QUIET,
       'data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-sm dark:data-[state=checked]:border-input dark:data-[state=checked]:bg-input/30',
     ],
   },
@@ -138,7 +139,7 @@ function Strip<V extends string>({ options, on, segment, variant = 'tabs', class
           >
             {o.color && <span aria-hidden="true" data-slot="segment-dot" className="size-2 flex-none rounded-full" style={{ backgroundColor: o.color }} />}
             {o.label}
-            {o.count !== undefined && <span data-slot="segment-count" className="text-xs font-normal text-foreground/60 tabular-nums dark:text-muted-foreground">{o.count}</span>}
+            {o.count !== undefined && <span data-slot="segment-count" className={cn('text-xs font-normal tabular-nums', QUIET)}>{o.count}</span>}
           </button>
         ))}
       </div>

@@ -1,6 +1,6 @@
 {
   "name": "@tiagopedras/tenon",
-  "version": "1.2.0-next.6",
+  "version": "1.2.0-next.7",
   "description": "A shared theme for shadcn/ui apps on Tailwind 4, as plain CSS, with a few React components that wear it.",
   "type": "module",
   "files": [
