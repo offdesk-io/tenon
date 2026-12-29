@@ -5,7 +5,9 @@
   "type": "module",
   "files": [
     "css",
-    "dist"
+    "dist",
+    "DESIGN.md",
+    "docs"
   ],
   "exports": {
     "./theme.css": "./css/theme.css",
