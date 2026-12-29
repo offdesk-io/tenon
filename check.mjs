@@ -7,7 +7,8 @@
 //   hex       a hex colour in a component file (.ts/.tsx; themes may hold them in css)
 //   size      a one-off size utility like text-[13px] or w-[calc(...)] with a raw px/rem/em value
 //   v0-var    a v0 `--tenon-*` variable, except --tenon-app-header-height
-//   raw-markup  a plain <button>, <input>, <dialog> or role="dialog" where Tenon has the part
+//   raw-markup  a plain <button>, <input>, <dialog> or role="dialog" in a component
+//               (test files are exempt: they render raw markup on purpose)
 //
 // A finding's text is `<file>: <rule> :: <the line>` with no line number, so an allow
 // file of today's accepted findings keeps passing while anything new fails.
@@ -48,6 +49,7 @@ for (const file of walk(dir)) {
   const rel = path.relative(dir, file)
   for (const [rule, re, exts] of RULES) {
     if (!exts.includes(ext)) continue
+    if (rule === 'raw-markup' && /\.test\.tsx$/.test(file)) continue
     for (const line of text.split('\n')) {
       if (re.test(line)) findings.push(`${rel}: ${rule} :: ${line.trim()}`)
     }

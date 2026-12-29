@@ -42,4 +42,8 @@ test('a clean fixture passes, each rule fires, and the allow file absorbs them',
   const r2 = run(dir, allow)
   assert.equal(r2.code, 0, r2.out)
   assert.ok(r2.out.includes('4 allowed, 0 new'))
+
+  fs.writeFileSync(path.join(dir, 'App.test.tsx'), `<button onClick={f}>raw in a test</button>\n`)
+  const r3 = run(dir, allow)
+  assert.equal(r3.code, 0, r3.out + 'raw markup in test files is exempt')
 })
