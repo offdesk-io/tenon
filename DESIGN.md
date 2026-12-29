@@ -66,6 +66,16 @@ Page root is `flex flex-col gap-3`. States: loading is the app's `Loading` part,
 empty. On a phone the bar's controls wrap and take `max-md:flex-1`, and a table's head row is
 hidden in favor of one column.
 
+Three list details the reference screens settle:
+
+- A record's name is a medium-weight link (`LINK` in the spacing recipes below), and a marker
+  icon, when there is one, sits before the text, not after it.
+- Row actions are text-only outline small buttons
+  (`buttonVariants({ variant: 'outline', size: 'sm' })`), no icons on them.
+- A checklist or edit-in-place list is one compact row per record: name and destination, then
+  inline inputs with placeholders (`placeholder="What"`) and a bare checkbox with its label. Not a
+  card per record, and not a table.
+
 ### Board
 
 Screenshots: `docs/screenshots/board-desktop-light.png`, `board-desktop-dark.png`,
