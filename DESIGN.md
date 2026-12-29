@@ -167,7 +167,8 @@ From Binder's `web/src/lib/classes.ts` — copy these constants rather than re-d
 
 ## Which part do I use
 
-In Tenon, imported from `@tiagopedras/tenon/react`: `Stat`, `TrendChart`, `SeriesToggles`,
+In Tenon, imported from `@tiagopedras/tenon/react`: `Board`, `BoardColumn`, `ColumnAdd`,
+`Stat`, `TrendChart`, `SeriesToggles`,
 `SegmentedControl`, `SegmentedToggles`, `AppHeader`, `HeaderSearch`, `AccountMenu`, `FilterBar`,
 `SearchField`, `Input`, `Button`, `buttonVariants`, `DropdownMenu` and its subparts, `Badge`,
 `badgeVariants`, `ToneBadge`, `ToggleChip`, `Checkbox`, `Textarea`, `Panel`, `PanelHeader`,
@@ -179,7 +180,7 @@ its subparts, `Sheet` and its subparts, `Alert`, `AlertTitle`, `AlertDescription
 Styled by the theme but kept as each app's own shadcn copy (Tenon's rules reach their
 `data-slot` names): table and its subparts, select, command.
 
-Still only in Binder, copy from the files named above: `Board`, `BoardColumn`, `ColumnAdd`,
-`PipelineColumns`, `OrgDrawer`, `SheetPanel`, `SheetSection`, `SheetFields`, `SheetField`,
+Still only in Binder, copy from the files named above: `PipelineColumns`,
+`OrgDrawer`, `SheetPanel`, `SheetSection`, `SheetFields`, `SheetField`,
 `SheetFieldRow`, `OrgForm`, `StepModal`, `ItemCard`, `StageTable`, `StageGroup`, `OrgCard`,
 `Rows`, `EmptyNote`, `Loading`, `KindTag`, `Star`, `Trends`, `Dropdown`.

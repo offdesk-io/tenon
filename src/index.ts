@@ -16,6 +16,7 @@ export {
   DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
 } from './DropdownMenu.js'
 export { Badge, badgeVariants, type BadgeProps } from './Badge.js'
+export { Board, BoardColumn, ColumnAdd, type BoardMove, type BoardColumnConfig, type BoardCardContext } from './Board.js'
 export {
   ToneBadge, badgeVariant, type BadgeChart, type BadgeTone, type ToneBadgeProps, type ToneBadgeVariant,
 } from './ToneBadge.js'

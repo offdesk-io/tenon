@@ -116,7 +116,7 @@ test('every export resolves from an app', async () => {
     fs.symlinkSync(path.join(ROOT, 'node_modules', dep), at)
   }
   const parts = await import(pathToFileURL(require.resolve('@tiagopedras/tenon/react')))
-  assert.deepEqual(Object.keys(parts), ['AccountMenu', 'Alert', 'AlertActions', 'AlertDescription', 'AlertTitle', 'AppHeader', 'Badge', 'Button', 'Checkbox',
+  assert.deepEqual(Object.keys(parts), ['AccountMenu', 'Alert', 'AlertActions', 'AlertDescription', 'AlertTitle', 'AppHeader', 'Badge', 'Board', 'BoardColumn', 'Button', 'Checkbox', 'ColumnAdd',
     ...['', 'Close', 'Content', 'Description', 'Footer', 'Header', 'Overlay', 'Portal', 'Title', 'Trigger'].map((part) => `Dialog${part}`),
     'DropGhost', ...['', 'CheckboxItem', 'Content', 'Group', 'Item', 'Label', 'Portal', 'RadioGroup', 'RadioItem', 'Separator', 'Shortcut', 'Sub',
       'SubContent', 'SubTrigger', 'Trigger'].map((part) => `DropdownMenu${part}`),
@@ -130,7 +130,7 @@ test('every export resolves from an app', async () => {
 
 test('the tarball holds only what ships', () => {
   assert.deepEqual(packed, ['DESIGN.md', 'LICENSE', 'README.md', 'check.mjs', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
-    ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Button', 'CardDrag', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'HeaderSearch', 'Input', 'Modal', 'Panel', 'SegmentedControl',
+    ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Board', 'Button', 'CardDrag', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'HeaderSearch', 'Input', 'Modal', 'Panel', 'SegmentedControl',
       'SeriesToggles', 'Sheet', 'Spinner', 'Stat', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
     'docs/screenshots/board-desktop-dark.png', 'docs/screenshots/board-desktop-light.png', 'docs/screenshots/board-phone-light.png',
     'docs/screenshots/drawer-desktop-light.png', 'docs/screenshots/form-desktop-light.png', 'docs/screenshots/list-desktop-dark.png',
