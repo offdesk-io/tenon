@@ -129,7 +129,7 @@ test('every export resolves from an app', async () => {
 })
 
 test('the tarball holds only what ships', () => {
-  assert.deepEqual(packed, ['DESIGN.md', 'LICENSE', 'README.md', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
+  assert.deepEqual(packed, ['DESIGN.md', 'LICENSE', 'README.md', 'check.mjs', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
     ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Button', 'CardDrag', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'HeaderSearch', 'Input', 'Modal', 'Panel', 'SegmentedControl',
       'SeriesToggles', 'Sheet', 'Spinner', 'Stat', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
     'docs/screenshots/board-desktop-dark.png', 'docs/screenshots/board-desktop-light.png', 'docs/screenshots/board-phone-light.png',
