@@ -8,7 +8,8 @@
     "dist",
     "DESIGN.md",
     "docs",
-    "check.mjs"
+    "check.mjs",
+    "board.LICENSE"
   ],
   "exports": {
     "./theme.css": "./css/theme.css",

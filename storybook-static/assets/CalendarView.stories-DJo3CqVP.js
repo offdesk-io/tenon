@@ -1,0 +1,15 @@
+import{t as e}from"./jsx-runtime-DduzgRRO.js";import{n as t,t as n}from"./Tag-CqIgS1nV.js";import{n as r,t as i}from"./CalendarView-Cz9KDzca.js";import{n as a}from"./rolldown-runtime-DkW27tQK.js";var o,s,c,l,u,d,f,p,m;function h(){return(h=a((()=>{r(),t(),o=e(),s={title:`Views/CalendarView`,parameters:{layout:`padded`,docs:{description:{component:`Month grids with items on their days. Weeks start on Monday, today is marked, and the days of the months either side are muted. Months sit side by side where two fit.`}}}},c={Idea:`Idea`,Booked:{label:`Booked`,tone:`success`},Done:{label:`Done`,tone:`accent`},Moved:{label:`Moved`,tone:`warning`}},l={items:[{id:`e1`,on:`2026-11-03T09:30`,title:`Clear the leaf beds`,state:`Done`},{id:`e2`,on:`2026-11-03`,title:`Tool shed open all day`,state:`Done`},{id:`e3`,on:`2026-11-11T18:00`,title:`Seed swap evening`,state:`Booked`},{id:`e4`,on:`2026-11-18T10:00`,title:`Plant the spring bulbs`,state:`Booked`},{id:`e5`,on:`2026-11-18T08:15`,title:`Water butt check`,state:`Booked`},{id:`e6`,on:`2026-11-27T14:00`,title:`Compost turning`,state:`Moved`},{id:`e7`,on:`2026-12-05T11:00`,title:`Winter wreath workshop`,state:`Idea`},{id:`e8`,on:`2026-12-19`,title:`Gate locked for the holidays`,state:`Booked`},{id:`e9`,on:``,title:`Undated, so left off`,state:`Idea`}],getKey:e=>e.id,getDate:e=>e.on,getTitle:e=>e.title,getStatus:e=>c[e.state],today:`2026-11-18`},u={name:`Two months, side by side where they fit`,render:()=>(0,o.jsx)(i,{...l,onOpen:()=>{}})},d={name:`Stacked, outside days blank`,render:()=>(0,o.jsx)(i,{...l,layout:`stack`,outsideDays:`blank`,months:[`2026-11`]})},f={name:`Own entry`,render:()=>(0,o.jsx)(i,{...l,months:[`2026-12`],renderItem:(e,{time:t})=>(0,o.jsxs)(n,{chart:e.state===`Idea`?5:2,children:[t?`${t} `:``,e.title]})})},p={name:`Nothing dated: this month`,render:()=>(0,o.jsx)(i,{items:[],getKey:e=>e.id,getDate:e=>e.on,today:`2026-11-18`})},m=[`TwoMonths`,`Stacked`,`OwnEntry`,`Empty`],u.parameters={...u.parameters,docs:{...u.parameters?.docs,source:{originalSource:`{
+  name: 'Two months, side by side where they fit',
+  render: () => <CalendarView {...common} onOpen={() => {}} />
+}`,...u.parameters?.docs?.source}}},d.parameters={...d.parameters,docs:{...d.parameters?.docs,source:{originalSource:`{
+  name: 'Stacked, outside days blank',
+  render: () => <CalendarView {...common} layout="stack" outsideDays="blank" months={['2026-11']} />
+}`,...d.parameters?.docs?.source}}},f.parameters={...f.parameters,docs:{...f.parameters?.docs,source:{originalSource:`{
+  name: 'Own entry',
+  render: () => <CalendarView {...common} months={['2026-12']} renderItem={(e, {
+    time
+  }) => <Tag chart={e.state === 'Idea' ? 5 : 2}>{time ? \`\${time} \` : ''}{e.title}</Tag>} />
+}`,...f.parameters?.docs?.source}}},p.parameters={...p.parameters,docs:{...p.parameters?.docs,source:{originalSource:`{
+  name: 'Nothing dated: this month',
+  render: () => <CalendarView items={[] as Event[]} getKey={e => e.id} getDate={e => e.on} today="2026-11-18" />
+}`,...p.parameters?.docs?.source}}}})))()}h();export{p as Empty,f as OwnEntry,d as Stacked,u as TwoMonths,m as __namedExportsOrder,s as default};

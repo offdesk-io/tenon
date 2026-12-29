@@ -1,0 +1,5 @@
+import{t as e}from"./jsx-runtime-DduzgRRO.js";import{n as t,t as n}from"./Disclosure-DSy7gRjD.js";import{n as r}from"./rolldown-runtime-DkW27tQK.js";var i,a,o,s,c;function l(){return(l=r((()=>{t(),i=e(),a={title:`Components/Disclosure`,component:n,tags:[`autodocs`],args:{summary:`3 steps · Read, Grep`,children:(0,i.jsxs)(`ol`,{style:{margin:0},children:[(0,i.jsx)(`li`,{children:`Read notes.md`}),(0,i.jsx)(`li`,{children:`Grep deadline`}),(0,i.jsx)(`li`,{children:`Read template`})]})},parameters:{docs:{description:{component:`The quiet summary line that opens into more, with the arrow always drawn.`}}}},o={},s={args:{defaultOpen:!0}},c=[`Closed`,`OpenToStart`],o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`{}`,...o.parameters?.docs?.source}}},s.parameters={...s.parameters,docs:{...s.parameters?.docs,source:{originalSource:`{
+  args: {
+    defaultOpen: true
+  }
+}`,...s.parameters?.docs?.source}}}})))()}l();export{o as Closed,s as OpenToStart,c as __namedExportsOrder,a as default};

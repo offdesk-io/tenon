@@ -1,0 +1,1 @@
+.tenon-editable{cursor:text}.tenon-editable:hover:not(.tenon-editable--editing){-webkit-text-decoration:underline dotted var(--tenon-text-faint);text-decoration:underline dotted var(--tenon-text-faint);text-underline-offset:3px}.tenon-editable--editing{border-bottom:1px solid var(--tenon-stroke-accent);outline:none;text-decoration:none}

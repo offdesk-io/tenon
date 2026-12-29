@@ -1,0 +1,23 @@
+/* Local only. This folder is gitignored because Noe Display Trial and Graphik
+   Trial are trial licences and Tenon is public. Storybook serves it when it
+   exists, and it puts the two faces ahead of Fraunces and Inter in the
+   1984 theme. Delete the folder and Storybook falls back to the
+   open faces from Google Fonts. */
+@font-face {
+  font-family: 'Noe Display Trial';
+  src: url('./NoeDisplayTrial-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Graphik Trial';
+  src: url('./Graphik-Regular-Trial.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root[data-theme="1984"] {
+  --tenon-typography-family-serif: 'Noe Display Trial', Fraunces, Georgia, 'Iowan Old Style', serif;
+  --tenon-typography-family-inter: 'Graphik Trial', Inter, -apple-system, 'Segoe UI', sans-serif;
+}
