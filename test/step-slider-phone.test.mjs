@@ -4,7 +4,7 @@ import { createElement as h, createRef, useState } from 'react'
 import './dom.mjs'
 const { cleanup, fireEvent, render, screen } = await import('@testing-library/react')
 const { default: userEvent } = await import('@testing-library/user-event')
-const { StepSliderPhone } = await import('../dist/index.js')
+const { StepSliderPhone } = await import('../dist/StepSliderPhone.js')
 afterEach(cleanup)
 
 // The demo page Tiago tries: a 390px phone screen holding two real sliders, with the stop lists Binder's step slider

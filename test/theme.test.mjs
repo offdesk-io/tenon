@@ -125,7 +125,7 @@ test('every export resolves from an app', async () => {
     'SearchField', 'SegmentedControl', 'SegmentedToggles', 'SeriesToggles',
     ...['', 'Close', 'Content', 'Description'].map((part) => `Sheet${part}`),
     'SheetField', 'SheetFieldRow', 'SheetFields', ...['Footer', 'Header', 'Panel', 'Section', 'Title', 'Trigger'].map((part) => `Sheet${part}`),
-    'Spinner', 'Stat', 'StepSliderPhone', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart',
+    'Spinner', 'Stat', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart',
     'badgeVariant', 'badgeVariants', 'buttonVariants', 'lastTabbable', 'tabsListVariants', 'useCardDrag', 'useSheetTools'])
 })
 

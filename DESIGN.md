@@ -179,10 +179,13 @@ In Tenon, imported from `@tiagopedras/tenon/react`: `Board`, `BoardColumn`, `Col
 its subparts, `Sheet` and its subparts, `SheetPanel`, `useSheetTools`, `SheetSection`, `SheetFields`,
 `SheetField`, `SheetFieldRow`, `Alert`, `AlertTitle`, `AlertDescription`, `AlertActions`,
 `Spinner`, `Modal`, `ModalContent`, `ModalHeader`, `ModalBody`, `ModalFooter`, `FormField`,
-`FormFieldGroup`, `FormFieldLabel`, `FormFieldNote`, `DropGhost`, `useCardDrag`, `StepSliderPhone` (phone step slider, prototype).
+`FormFieldGroup`, `FormFieldLabel`, `FormFieldNote`, `DropGhost`, `useCardDrag`.
 
 Styled by the theme but kept as each app's own shadcn copy (Tenon's rules reach their
 `data-slot` names): table and its subparts, select, command.
+
+Not exported yet, a prototype: the phone step slider in `src/StepSliderPhone.tsx` — try `demo/step-slider.html`, a 390px
+demo page built from `dist/`.
 
 Still only in Binder, copy from the files named above: `PipelineColumns`,
 `OrgDrawer`, `OrgForm`, `StepModal`, `StageTable`, `StageGroup`, `OrgCard`,

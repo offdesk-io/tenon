@@ -163,7 +163,14 @@ An option can have a dot in any CSS color, a count, a `title`, a `className` and
 carries `data-value`. A row too long for its place scrolls sideways, and brings the segment that is on or in focus into
 view. Inside a flex row of the app's own, give the box round it `min-w-0`, or that box grows to fit the segments.
 
-### The phone step slider (prototype)
+### The phone step slider (prototype, not exported yet)
+
+The phone step slider is a prototype in `src/StepSliderPhone.tsx` — it is not on the package's exports until it is approved,
+so nothing ships publicly with it. Try it on a phone or in a browser at `demo/step-slider.html` (a self-contained page built
+from `dist/` with `node demo/build.mjs` after `npm run build`): a 390px phone frame holding two sliders with the stop lists
+Binder's record page uses, no real names. `test/step-slider-phone.test.mjs` covers it, importing the built file directly.
+
+When it is approved, it takes the shape below and joins the exports:
 
 ```tsx
 import { StepSliderPhone } from '@tiagopedras/tenon/react'
@@ -176,13 +183,11 @@ import { StepSliderPhone } from '@tiagopedras/tenon/react'
 />
 ```
 
-A fixed set of stops for a narrow screen, tried out at 390px before it goes anywhere: the handle stays fixed at the middle
-of the box and the belt — rail, fill, ticks and labels — slides behind it while you drag, so a slider with many stops stays
-usable. `slotWidth` is one stop's slot on the belt, 72px unless set. A drag reports once, when the pointer lifts, and the
-belt snaps to the stop under the handle; the handle itself is the `role="slider"`, so the arrows, Home and End move and
-report too, and tapping a label picks its stop. A stop can carry a `colour` for the fill and the handle's ring, and its
-`data-` attributes land on its label. `test/step-slider-phone.test.mjs` renders the demo page: a 390px screen with two real
-sliders on it.
+A fixed set of stops for a narrow screen: the handle stays fixed at the middle of the box and the belt — rail, fill, ticks
+and labels — slides behind it while you drag, so a slider with many stops stays usable at 390px. `slotWidth` is one stop's
+slot on the belt, 72px unless set. A drag reports once, when the pointer lifts, and the belt snaps to the stop under the
+handle; the handle itself is the `role="slider"`, so the arrows, Home and End move and report too, and tapping a label
+picks its stop. A stop can carry a `colour` for the fill and the handle's ring, and its `data-` attributes land on its label.
 
 ### The filter bar
 
