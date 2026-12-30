@@ -100,6 +100,24 @@ the dragged card dims, a pending card shows progress, a column that accepts a dr
 `--hover`. A folded column becomes a narrow rail with a vertical title. Keyboard: pick up and drop
 with Space, move with the arrows, Esc puts back.
 
+### Calendar
+
+No screenshot yet. `CalendarView` is Tenon's; copy the page around it (the month's name in the
+filter bar, the steps with no date) from Binder: `web/src/pages/CalendarPage.tsx`.
+
+1. `FilterBar` over one hairline, with the month's name in `start` (`data-month-name` keeps the room
+   of the longest) and the narrowing controls in `search` and `controls`.
+2. `CalendarView`, one month per `section` with an `h2` ("April 2031"), or `labelledBy` to a heading
+   elsewhere when one month is shown.
+3. Each month is a table: weekdays as column heads (mono, muted), weeks as rows. A day is a `td` with
+   `data-day`; a neighbour's day carries `data-outside`, today `data-today` and `aria-current="date"`.
+
+Days split by hairlines with no box round them; today is an orange rule across the top of its day. Items
+sit in the day, untimed first then by the clock. With `onMoveItem`, a dragged item dims and the day it is
+over lights with a dashed outline (`data-drop`); by keyboard, Space picks an item up, the arrows carry it
+a day or a week, Space puts it down, Escape puts it back. `maxPerDay` folds a busy day behind "See all".
+From 1200px up, `fill` makes the weeks share the parent's height and a day's list scrolls inside itself.
+
 ### Record drawer
 
 Screenshot: `docs/screenshots/drawer-desktop-light.png`. The panel, sections and
@@ -171,7 +189,7 @@ From Binder's `web/src/lib/classes.ts` — copy these constants rather than re-d
 ## Which part do I use
 
 In Tenon, imported from `@tiagopedras/tenon/react`: `Board`, `BoardColumn`, `ColumnAdd`,
-`Stat`, `TrendChart`, `SeriesToggles`,
+`CalendarView`, `Stat`, `TrendChart`, `SeriesToggles`,
 `SegmentedControl`, `SegmentedToggles`, `AppHeader`, `HeaderSearch`, `AccountMenu`, `FilterBar`,
 `SearchField`, `Input`, `ItemCard`, `Button`, `buttonVariants`, `DropdownMenu` and its subparts, `Badge`,
 `badgeVariants`, `ToneBadge`, `ToggleChip`, `Checkbox`, `Textarea`, `Panel`, `PanelHeader`,
@@ -179,11 +197,12 @@ In Tenon, imported from `@tiagopedras/tenon/react`: `Board`, `BoardColumn`, `Col
 its subparts, `Sheet` and its subparts, `SheetPanel`, `useSheetTools`, `SheetSection`, `SheetFields`,
 `SheetField`, `SheetFieldRow`, `Alert`, `AlertTitle`, `AlertDescription`, `AlertActions`,
 `Spinner`, `Modal`, `ModalContent`, `ModalHeader`, `ModalBody`, `ModalFooter`, `FormField`,
-`FormFieldGroup`, `FormFieldLabel`, `FormFieldNote`, `DropGhost`, `useCardDrag`.
+`FormFieldGroup`, `FormFieldLabel`, `FormFieldNote`, `DropGhost`, `useCardDrag`,
+`Rows`, `Item` and its subparts, `Table` and its subparts.
 
 Styled by the theme but kept as each app's own shadcn copy (Tenon's rules reach their
-`data-slot` names): table and its subparts, select, command.
+`data-slot` names): select, command.
 
 Still only in Binder, copy from the files named above: `PipelineColumns`,
 `OrgDrawer`, `OrgForm`, `StepModal`, `StageTable`, `StageGroup`, `OrgCard`,
-`Rows`, `EmptyNote`, `Loading`, `KindTag`, `Star`, `Trends`, `Dropdown`.
+`EmptyNote`, `Loading`, `KindTag`, `Star`, `Trends`, `Dropdown`.

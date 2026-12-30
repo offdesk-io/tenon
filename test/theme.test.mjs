@@ -65,9 +65,10 @@ for (const [layout, name] of [['hoisted', '@tiagopedras/tenon'], ['nested', '@ti
     const sheet = output.find((o) => o.fileName.endsWith('.css')).source.toString()
 
     assert.doesNotMatch(sheet, /@import|@theme|@apply|@custom-variant/)
+    // A utility can compile into a selector list when another shares its declarations, so a list counts as a match.
     const rule = (selector) => {
       let body = ''
-      postcss.parse(sheet).walkRules((r) => { if (r.selector === selector) body += r.nodes.map(String).join(';') })
+      postcss.parse(sheet).walkRules((r) => { if (r.selector.split(',').map((s) => s.trim()).includes(selector)) body += r.nodes.map(String).join(';') })
       return body
     }
     assert.match(rule('.bg-background'), /background-color: var\(--background\)/)
@@ -116,23 +117,24 @@ test('every export resolves from an app', async () => {
     fs.symlinkSync(path.join(ROOT, 'node_modules', dep), at)
   }
   const parts = await import(pathToFileURL(require.resolve('@tiagopedras/tenon/react')))
-  assert.deepEqual(Object.keys(parts), ['AccountMenu', 'Alert', 'AlertActions', 'AlertDescription', 'AlertTitle', 'AppHeader', 'Badge', 'Board', 'BoardColumn', 'Button', 'Checkbox', 'ColumnAdd',
+  assert.deepEqual(Object.keys(parts), ['AccountMenu', 'Alert', 'AlertActions', 'AlertDescription', 'AlertTitle', 'AppHeader', 'Badge', 'Board', 'BoardColumn', 'Button', 'CalendarView', 'Checkbox', 'ColumnAdd',
     ...['', 'Close', 'Content', 'Description', 'Footer', 'Header', 'Overlay', 'Portal', 'Title', 'Trigger'].map((part) => `Dialog${part}`),
     'DropGhost', ...['', 'CheckboxItem', 'Content', 'Group', 'Item', 'Label', 'Portal', 'RadioGroup', 'RadioItem', 'Separator', 'Shortcut', 'Sub',
       'SubContent', 'SubTrigger', 'Trigger'].map((part) => `DropdownMenu${part}`),
-    'FilterBar', 'FormField', 'FormFieldGroup', 'FormFieldLabel', 'FormFieldNote', 'HeaderSearch', 'Input', 'ItemCard',
+    'FilterBar', 'FormField', 'FormFieldGroup', 'FormFieldLabel', 'FormFieldNote', 'HeaderSearch', 'Input',
+    'Item', 'ItemActions', 'ItemCard', 'ItemContent', 'ItemDescription', 'ItemFooter', 'ItemGroup', 'ItemHeader', 'ItemMedia', 'ItemSeparator', 'ItemTitle',
     ...['', 'Body', 'Content', 'Footer', 'Header'].map((part) => `Modal${part}`), ...['', 'Action', 'Content', 'Count', 'Header', 'Title'].map((part) => `Panel${part}`),
-    'SearchField', 'SegmentedControl', 'SegmentedToggles', 'SeriesToggles',
+    'Rows', 'SearchField', 'SegmentedControl', 'SegmentedToggles', 'SeriesToggles',
     ...['', 'Close', 'Content', 'Description'].map((part) => `Sheet${part}`),
     'SheetField', 'SheetFieldRow', 'SheetFields', ...['Footer', 'Header', 'Panel', 'Section', 'Title', 'Trigger'].map((part) => `Sheet${part}`),
-    'Spinner', 'Stat', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart',
+    'Spinner', 'Stat', 'Table', 'TableBody', 'TableCaption', 'TableCell', 'TableFooter', 'TableHead', 'TableHeader', 'TableRow', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart',
     'badgeVariant', 'badgeVariants', 'buttonVariants', 'lastTabbable', 'tabsListVariants', 'useCardDrag', 'useSheetTools'])
 })
 
 test('the tarball holds only what ships', () => {
   assert.deepEqual(packed, ['DESIGN.md', 'LICENSE', 'README.md', 'board.LICENSE', 'check.mjs', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
-    ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Board', 'Button', 'CardDrag', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'HeaderSearch', 'Input', 'ItemCard', 'Modal', 'Panel', 'SegmentedControl',
-      'SeriesToggles', 'Sheet', 'SheetFields', 'SheetPanel', 'SheetSection', 'Spinner', 'Stat', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'sheet-resize', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
+    ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Board', 'Button', 'CalendarView', 'CardDrag', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'HeaderSearch', 'Input', 'Item', 'ItemCard', 'Modal', 'Panel', 'Rows', 'SegmentedControl',
+      'SeriesToggles', 'Sheet', 'SheetFields', 'SheetPanel', 'SheetSection', 'Spinner', 'Stat', 'Table', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'sheet-resize', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
     'docs/screenshots/board-desktop-dark.png', 'docs/screenshots/board-desktop-light.png', 'docs/screenshots/board-phone-light.png',
     'docs/screenshots/drawer-desktop-light.png', 'docs/screenshots/form-desktop-light.png', 'docs/screenshots/list-desktop-dark.png',
     'docs/screenshots/list-desktop-light.png', 'docs/screenshots/list-phone-light.png', 'docs/screenshots/overview-desktop-dark.png',
@@ -225,9 +227,13 @@ test('the rules reach only standard shadcn parts, Tenon\'s own and the documente
     'panel', 'form-field-control', 'stat', 'trend-tip', 'app-header', 'app-header-search', 'header-search', 'segmented-control', 'segment-count', 'segment-dot', 'drop-ghost',
     'badge', 'avatar', 'item-card', 'item-card-eyebrow', 'item-card-title', 'item-card-summary', 'item-card-tags', 'item-card-meta', 'item-card-footer',
     'sheet-section-head', 'sheet-section-title',
-    'board', 'board-column', 'board-column-head', 'board-column-body', 'board-column-footer', 'board-count', 'board-total', 'board-fold', 'board-empty', 'board-item', 'column-add']
+    'board', 'board-column', 'board-column-head', 'board-column-body', 'board-column-footer', 'board-count', 'board-total', 'board-fold', 'board-empty', 'board-item', 'column-add',
+    'calendar', 'calendar-month', 'calendar-table', 'calendar-day', 'calendar-day-items', 'calendar-item', 'calendar-more', 'calendar-page',
+    'filterbar', 'filterbar-start', 'filterbar-end', 'filterbar-action', 'search-field',
+    'rows', 'item', 'item-group', 'item-separator', 'item-media', 'item-content', 'item-title', 'item-description', 'item-actions', 'item-header', 'item-footer',
+    'table', 'table-container', 'table-header', 'table-footer', 'table-caption', 'table-cell']
   const ATTRIBUTES = ['data-slot', 'data-state', 'data-variant', 'data-active', 'data-checked', 'data-indeterminate', 'data-mono', 'data-figure', 'data-own', 'data-drop-over', 'data-open',
-    'data-count-unit', 'data-folded', 'data-drop', 'data-held']
+    'data-count-unit', 'data-folded', 'data-drop', 'data-held', 'data-outside', 'data-today', 'data-month-name']
   for (const file of FILES) {
     css[file].walkRules(({ selector }) => {
       for (const [, slot] of selector.matchAll(/data-slot="([^"]+)"/g)) assert.ok(SLOTS.includes(slot), `${file}: ${slot}`)

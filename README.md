@@ -227,6 +227,58 @@ dragged one is not ordered against. A column `canDrop` turns down shows no ghost
 `onEnd` is called once however the drag ends, after `onDrop`. The ghost's look is in `base.css` and it has no class of its
 own, so the class given to `withGhost` is the only one on it. It works with a mouse or a trackpad: browsers start no such drag from a finger.
 
+### The calendar view
+
+```tsx
+import { CalendarView } from '@tiagopedras/tenon/react'
+
+<CalendarView
+  aria-label="April"
+  items={steps}
+  months={['2031-04']}
+  today="2031-04-15"
+  getKey={(s) => s.id}
+  getDate={(s) => s.date}
+  getTime={(s) => s.time}
+  renderItem={(s, ctx) => <span>{ctx.time && `${ctx.time} `}{s.title}</span>}
+  onMoveItem={(s, day) => move(s, day)}
+/>
+```
+
+Month grids with things on their days: each month is a table, weeks as rows and weekdays as heads, Monday first, dates local
+`YYYY-MM-DD`. `months` unset draws every month from the first item's to the last's, or this month. With one month shown,
+the days of the months either side that fill its first and last weeks are live too; with several, such a day draws bare.
+A day cell carries `data-day`, `data-outside` for a neighbour's day and `data-today`, and one lit as a drop target `data-drop`.
+
+With `onMoveItem` every item is draggable to another day, by pointer or keyboard: Space picks it up, the arrows carry it a
+day or a week, Space or Enter puts it down, Escape puts it back, each step said in a live region. The calendar never moves an
+item itself — `onMoveItem` answers the drop, and a promise holds the item on its new day, faded, until it settles. `maxPerDay`
+folds a busy day behind a "See all" button, and `fill` takes the parent's height from 1200px up.
+
+### Rows, items and tables
+
+```tsx
+import { Rows, Item, ItemContent, ItemTitle, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tiagopedras/tenon/react'
+
+<Rows as="ol"><li>One line</li></Rows>
+
+<Item variant="outline" size="sm">
+  <ItemContent><ItemTitle>A name</ItemTitle><ItemDescription>A line</ItemDescription></ItemContent>
+  <ItemActions><Button size="sm" variant="outline">Do</Button></ItemActions>
+</Item>
+
+<Table aria-label="People">
+  <TableHeader><TableRow><TableHead>Name</TableHead></TableRow></TableHeader>
+  <TableBody><TableRow><TableCell>Ana</TableCell></TableRow></TableBody>
+</Table>
+```
+
+`Rows` is a `ul` (or `ol`) of lines spaced the way a panel spaces its own: activity, search hits, the timeline. `Item` and
+its `ItemGroup`, `ItemSeparator`, `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`, `ItemHeader`
+and `ItemFooter` are one row's worth of a list, in `default`, `outline` or `muted` and `default`, `sm` or `xs`; `Item` can
+also `render` another element. `Table` and its subparts are the table under the theme's `table-*` slots, so the OFFDESK
+rules (mono heads, hairline rows) reach them wherever they are used.
+
 ### The shadcn parts
 
 `Button`, `Input`, `Textarea`, `Checkbox`, `Badge`, `Tabs`, `Dialog`, `Sheet` and `DropdownMenu` are shadcn's, on Base UI,
