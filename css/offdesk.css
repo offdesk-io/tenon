@@ -257,6 +257,11 @@
     text-transform: uppercase;
     color: var(--foreground);
 }
+/* An unchosen segment draws its text at full strength already, so the pointer gets a fill instead: the same
+ * faint one a row or an outline button gets. The chosen segment keeps its own fill. */
+.theme-offdesk [data-slot="segmented-control"] > button:not([data-state="checked"]):not(:disabled):hover {
+    background-color: var(--hover);
+}
 .theme-offdesk [data-slot="segmented-control"] > button[data-state="checked"] {
     background-color: var(--primary);
     color: var(--primary-foreground);

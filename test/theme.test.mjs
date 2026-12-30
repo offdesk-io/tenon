@@ -219,6 +219,18 @@ test('text that steps back reads 4.5:1 in every theme, and hover still darkens i
   }
 })
 
+test('the OFFDESK theme gives an unchosen segment a hover fill, and not the chosen one', () => {
+  const hovers = []
+  css.offdesk.walkRules((rule) => {
+    if (rule.selector.startsWith('.theme-offdesk [data-slot="segmented-control"] > button') && rule.selector.includes(':hover')) hovers.push(rule)
+  })
+  assert.equal(hovers.length, 1, 'one hover rule for the segments')
+  assert.ok(hovers[0].selector.includes(':not([data-state="checked"])'), 'the chosen segment keeps its own fill')
+  assert.ok(hovers[0].selector.includes(':not(:disabled)'), 'a disabled segment does not light up')
+  const fill = hovers[0].nodes.find((d) => d.prop === 'background-color')
+  assert.equal(fill && fill.value, 'var(--hover)', 'the hover fill is the faint one rows and outline buttons use')
+})
+
 test('the rules reach only standard shadcn parts, Tenon\'s own and the documented hooks', () => {
   const SLOTS = ['button', 'card', 'checkbox', 'command-input', 'dialog-content', 'dialog-footer', 'dialog-title',
     'dropdown-menu-content', 'dropdown-menu-separator', 'dropdown-menu-sub-content', 'input', 'input-group',
