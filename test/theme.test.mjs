@@ -123,15 +123,16 @@ test('every export resolves from an app', async () => {
     'FilterBar', 'FormField', 'FormFieldGroup', 'FormFieldLabel', 'FormFieldNote', 'HeaderSearch', 'Input', 'ItemCard',
     ...['', 'Body', 'Content', 'Footer', 'Header'].map((part) => `Modal${part}`), ...['', 'Action', 'Content', 'Count', 'Header', 'Title'].map((part) => `Panel${part}`),
     'SearchField', 'SegmentedControl', 'SegmentedToggles', 'SeriesToggles',
-    ...['', 'Close', 'Content', 'Description', 'Footer', 'Header', 'Title', 'Trigger'].map((part) => `Sheet${part}`),
+    ...['', 'Close', 'Content', 'Description'].map((part) => `Sheet${part}`),
+    'SheetField', 'SheetFieldRow', 'SheetFields', ...['Footer', 'Header', 'Panel', 'Section', 'Title', 'Trigger'].map((part) => `Sheet${part}`),
     'Spinner', 'Stat', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart',
-    'badgeVariant', 'badgeVariants', 'buttonVariants', 'lastTabbable', 'tabsListVariants', 'useCardDrag'])
+    'badgeVariant', 'badgeVariants', 'buttonVariants', 'lastTabbable', 'tabsListVariants', 'useCardDrag', 'useSheetTools'])
 })
 
 test('the tarball holds only what ships', () => {
   assert.deepEqual(packed, ['DESIGN.md', 'LICENSE', 'README.md', 'board.LICENSE', 'check.mjs', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
     ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Board', 'Button', 'CardDrag', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'HeaderSearch', 'Input', 'ItemCard', 'Modal', 'Panel', 'SegmentedControl',
-      'SeriesToggles', 'Sheet', 'Spinner', 'Stat', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
+      'SeriesToggles', 'Sheet', 'SheetFields', 'SheetPanel', 'SheetSection', 'Spinner', 'Stat', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'sheet-resize', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
     'docs/screenshots/board-desktop-dark.png', 'docs/screenshots/board-desktop-light.png', 'docs/screenshots/board-phone-light.png',
     'docs/screenshots/drawer-desktop-light.png', 'docs/screenshots/form-desktop-light.png', 'docs/screenshots/list-desktop-dark.png',
     'docs/screenshots/list-desktop-light.png', 'docs/screenshots/list-phone-light.png', 'docs/screenshots/overview-desktop-dark.png',
@@ -222,7 +223,8 @@ test('the rules reach only standard shadcn parts, Tenon\'s own and the documente
     'input-group-control', 'popover-content', 'select-content', 'select-trigger', 'sheet-content', 'sheet-title',
     'table-body', 'table-head', 'table-row', 'tabs-list', 'tabs-trigger', 'textarea',
     'panel', 'form-field-control', 'stat', 'trend-tip', 'app-header', 'app-header-search', 'header-search', 'segmented-control', 'segment-count', 'segment-dot', 'drop-ghost',
-    'badge', 'avatar', 'item-card', 'item-card-eyebrow', 'item-card-title', 'item-card-summary', 'item-card-tags', 'item-card-meta', 'item-card-footer']
+    'badge', 'avatar', 'item-card', 'item-card-eyebrow', 'item-card-title', 'item-card-summary', 'item-card-tags', 'item-card-meta', 'item-card-footer',
+    'sheet-section-head', 'sheet-section-title']
   const ATTRIBUTES = ['data-slot', 'data-state', 'data-variant', 'data-active', 'data-checked', 'data-indeterminate', 'data-mono', 'data-figure', 'data-own', 'data-drop-over', 'data-open']
   for (const file of FILES) {
     css[file].walkRules(({ selector }) => {

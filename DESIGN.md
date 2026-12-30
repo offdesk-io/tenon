@@ -102,9 +102,9 @@ with Space, move with the arrows, Esc puts back.
 
 ### Record drawer
 
-Screenshot: `docs/screenshots/drawer-desktop-light.png`. Copy:
-`web/src/components/OrgDrawer.tsx`, `web/src/components/ui/sheet-panel.tsx`,
-`web/src/components/ui/sheet-section.tsx`, `web/src/components/ui/sheet-fields.tsx`.
+Screenshot: `docs/screenshots/drawer-desktop-light.png`. The panel, sections and
+fields are Tenon's (`SheetPanel`, `SheetSection`, `SheetFields`); copy only the record's
+own wiring from Binder: `web/src/components/OrgDrawer.tsx`.
 
 1. `SheetPanel` on the right, resizable, default width 512, width remembered in storage.
 2. Header: the record's name in the heading style, tools, and a close button.
@@ -176,7 +176,8 @@ In Tenon, imported from `@tiagopedras/tenon/react`: `Board`, `BoardColumn`, `Col
 `SearchField`, `Input`, `ItemCard`, `Button`, `buttonVariants`, `DropdownMenu` and its subparts, `Badge`,
 `badgeVariants`, `ToneBadge`, `ToggleChip`, `Checkbox`, `Textarea`, `Panel`, `PanelHeader`,
 `PanelTitle`, `PanelContent`, `PanelAction`, `PanelCount`, `Tabs` and its subparts, `Dialog` and
-its subparts, `Sheet` and its subparts, `Alert`, `AlertTitle`, `AlertDescription`, `AlertActions`,
+its subparts, `Sheet` and its subparts, `SheetPanel`, `useSheetTools`, `SheetSection`, `SheetFields`,
+`SheetField`, `SheetFieldRow`, `Alert`, `AlertTitle`, `AlertDescription`, `AlertActions`,
 `Spinner`, `Modal`, `ModalContent`, `ModalHeader`, `ModalBody`, `ModalFooter`, `FormField`,
 `FormFieldGroup`, `FormFieldLabel`, `FormFieldNote`, `DropGhost`, `useCardDrag`.
 
@@ -184,6 +185,5 @@ Styled by the theme but kept as each app's own shadcn copy (Tenon's rules reach 
 `data-slot` names): table and its subparts, select, command.
 
 Still only in Binder, copy from the files named above: `PipelineColumns`,
-`OrgDrawer`, `SheetPanel`, `SheetSection`, `SheetFields`, `SheetField`,
-`SheetFieldRow`, `OrgForm`, `StepModal`, `StageTable`, `StageGroup`, `OrgCard`,
+`OrgDrawer`, `OrgForm`, `StepModal`, `StageTable`, `StageGroup`, `OrgCard`,
 `Rows`, `EmptyNote`, `Loading`, `KindTag`, `Star`, `Trends`, `Dropdown`.

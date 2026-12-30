@@ -33,6 +33,9 @@ export {
 export {
   Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, type SheetContentProps,
 } from './Sheet.js'
+export { SheetPanel, useSheetTools, type SheetPanelProps } from './SheetPanel.js'
+export { SheetSection, type SheetSectionProps } from './SheetSection.js'
+export { SheetFields, SheetField, SheetFieldRow } from './SheetFields.js'
 export { Alert, AlertActions, AlertDescription, AlertTitle, type AlertProps } from './Alert.js'
 export { Spinner, type SpinnerProps } from './Spinner.js'
 export {

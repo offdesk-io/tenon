@@ -132,14 +132,19 @@
 .theme-offdesk main h1 { font-stretch: 112%; }
 
 /* Small printed labels. `data-mono` puts any other label in the same type. Never for sentences or names. */
-.theme-offdesk :is([data-mono], [data-slot="table-head"], [data-slot="tabs-trigger"], [data-slot="item-card-eyebrow"]) {
+.theme-offdesk :is([data-mono], [data-slot="table-head"], [data-slot="tabs-trigger"], [data-slot="item-card-eyebrow"],
+  [data-slot="sheet-section-title"]) {
     font-family: var(--mono-font);
     font-size: 10.5px;
     font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
 }
-.theme-offdesk :is([data-mono], [data-slot="table-head"], [data-slot="item-card-eyebrow"]) { color: var(--muted-foreground); }
+.theme-offdesk :is([data-mono], [data-slot="table-head"], [data-slot="item-card-eyebrow"], [data-slot="sheet-section-title"]) {
+    color: var(--muted-foreground);
+}
+/* In a form box a section's label starts at the fields' edge, without the room kept for a fold's chevron. */
+.theme-offdesk [data-slot="dialog-content"] [data-slot="sheet-section-head"] > svg.invisible { display: none; }
 /* A label holding a figure keeps its case: "7d", "€13k". */
 .theme-offdesk [data-figure] { text-transform: none; }
 
