@@ -125,14 +125,14 @@ test('every export resolves from an app', async () => {
     'SearchField', 'SegmentedControl', 'SegmentedToggles', 'SeriesToggles',
     ...['', 'Close', 'Content', 'Description'].map((part) => `Sheet${part}`),
     'SheetField', 'SheetFieldRow', 'SheetFields', ...['Footer', 'Header', 'Panel', 'Section', 'Title', 'Trigger'].map((part) => `Sheet${part}`),
-    'Spinner', 'Stat', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart',
+    'Spinner', 'Stat', 'StepSliderPhone', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart',
     'badgeVariant', 'badgeVariants', 'buttonVariants', 'lastTabbable', 'tabsListVariants', 'useCardDrag', 'useSheetTools'])
 })
 
 test('the tarball holds only what ships', () => {
   assert.deepEqual(packed, ['DESIGN.md', 'LICENSE', 'README.md', 'board.LICENSE', 'check.mjs', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
     ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Board', 'Button', 'CardDrag', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'HeaderSearch', 'Input', 'ItemCard', 'Modal', 'Panel', 'SegmentedControl',
-      'SeriesToggles', 'Sheet', 'SheetFields', 'SheetPanel', 'SheetSection', 'Spinner', 'Stat', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'sheet-resize', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
+      'SeriesToggles', 'Sheet', 'SheetFields', 'SheetPanel', 'SheetSection', 'Spinner', 'Stat', 'StepSliderPhone', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'sheet-resize', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
     'docs/screenshots/board-desktop-dark.png', 'docs/screenshots/board-desktop-light.png', 'docs/screenshots/board-phone-light.png',
     'docs/screenshots/drawer-desktop-light.png', 'docs/screenshots/form-desktop-light.png', 'docs/screenshots/list-desktop-dark.png',
     'docs/screenshots/list-desktop-light.png', 'docs/screenshots/list-phone-light.png', 'docs/screenshots/overview-desktop-dark.png',

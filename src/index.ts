@@ -4,6 +4,7 @@ export { SeriesToggles, type SeriesTogglesProps } from './SeriesToggles.js'
 export {
   SegmentedControl, SegmentedToggles, type SegmentedControlProps, type SegmentedTogglesProps, type SegmentOption,
 } from './SegmentedControl.js'
+export { StepSliderPhone, type StepSliderPhoneProps, type StepSliderPhoneStep } from './StepSliderPhone.js'
 export { AppHeader, type AppHeaderLinkProps, type AppHeaderProps, type AppTab } from './AppHeader.js'
 export { HeaderSearch, type HeaderSearchHandle, type HeaderSearchProps } from './HeaderSearch.js'
 export { AccountMenu, type AccountMenuProps } from './AccountMenu.js'

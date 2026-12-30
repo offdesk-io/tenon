@@ -163,6 +163,27 @@ An option can have a dot in any CSS color, a count, a `title`, a `className` and
 carries `data-value`. A row too long for its place scrolls sideways, and brings the segment that is on or in focus into
 view. Inside a flex row of the app's own, give the box round it `min-w-0`, or that box grows to fit the segments.
 
+### The phone step slider (prototype)
+
+```tsx
+import { StepSliderPhone } from '@tiagopedras/tenon/react'
+
+<StepSliderPhone
+  aria-label="Status"
+  steps={[{ value: 'contacted', label: 'Contacted' }, { value: 'in_conversation', label: 'In conversation' }, /* … */]}
+  value={status}
+  onChange={setStatus}
+/>
+```
+
+A fixed set of stops for a narrow screen, tried out at 390px before it goes anywhere: the handle stays fixed at the middle
+of the box and the belt — rail, fill, ticks and labels — slides behind it while you drag, so a slider with many stops stays
+usable. `slotWidth` is one stop's slot on the belt, 72px unless set. A drag reports once, when the pointer lifts, and the
+belt snaps to the stop under the handle; the handle itself is the `role="slider"`, so the arrows, Home and End move and
+report too, and tapping a label picks its stop. A stop can carry a `colour` for the fill and the handle's ring, and its
+`data-` attributes land on its label. `test/step-slider-phone.test.mjs` renders the demo page: a 390px screen with two real
+sliders on it.
+
 ### The filter bar
 
 ```tsx

@@ -179,7 +179,7 @@ In Tenon, imported from `@tiagopedras/tenon/react`: `Board`, `BoardColumn`, `Col
 its subparts, `Sheet` and its subparts, `SheetPanel`, `useSheetTools`, `SheetSection`, `SheetFields`,
 `SheetField`, `SheetFieldRow`, `Alert`, `AlertTitle`, `AlertDescription`, `AlertActions`,
 `Spinner`, `Modal`, `ModalContent`, `ModalHeader`, `ModalBody`, `ModalFooter`, `FormField`,
-`FormFieldGroup`, `FormFieldLabel`, `FormFieldNote`, `DropGhost`, `useCardDrag`.
+`FormFieldGroup`, `FormFieldLabel`, `FormFieldNote`, `DropGhost`, `useCardDrag`, `StepSliderPhone` (phone step slider, prototype).
 
 Styled by the theme but kept as each app's own shadcn copy (Tenon's rules reach their
 `data-slot` names): table and its subparts, select, command.
