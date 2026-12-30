@@ -39,3 +39,13 @@ main p {
     line-height: 1.45;
     color: var(--muted-foreground);
 }
+main button {
+    margin: 8px 0;
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--foreground);
+    background: transparent;
+    border: 1px solid var(--border);
+    cursor: pointer;
+}
