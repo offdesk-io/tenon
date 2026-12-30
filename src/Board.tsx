@@ -29,8 +29,9 @@ import { useCardDrag } from './CardDrag.js'
  * A card can be dropped anywhere on a column: its head, its cards, its foot
  * or, folded, its rail.
  *
- * A column draws only its first `pageSize` cards — 10 unless the board or the column says otherwise — and puts a
- * "See more" button at the foot of its cards, inside the scrolling body, which draws that many more on each press.
+ * With a `pageSize` set, a column draws only its first `pageSize` cards — the board's, or the column's own override —
+ * and puts a "See more" button at the foot of its cards, inside the scrolling body, which draws that many more on each
+ * press. Unset, every card is drawn.
  * The head's count keeps counting every card. A card in the air is drawn even past the cut, and a drop on a column
  * with hidden cards lands at the index the visible cards give.
  *
@@ -61,7 +62,7 @@ interface BoardColumnConfig {
   /** The app sorts this column even when the rest are ordered by hand. */
   sorted?: boolean
   /** This column's own page size, overriding the board's `pageSize`: the cards it draws before its "See more"
-   * button. 0 or less draws every card. */
+   * button. 0 or less, or none set anywhere, draws every card. */
   pageSize?: number
 }
 
@@ -119,8 +120,9 @@ interface BoardProps<T> extends Omit<React.HTMLAttributes<HTMLDivElement>, 'chil
   /** Where the folded columns are kept, per device, as `<foldKey>.<column>`. Without it a fold lasts until the board
    * is drawn again. */
   foldKey?: string
-  /** The most cards a column draws before its "See more" button, which draws that many more on each press. Default 10.
-   * A column's own `pageSize` overrides it; 0 or less on either draws every card. */
+  /** The most cards a column draws before its "See more" button, which draws that many more on each press. Unset
+   * draws every card; a consumer opts in, e.g. `pageSize={10}`. A column's own `pageSize` overrides it; 0 or less on
+   * either draws every card. */
   pageSize?: number
 }
 
@@ -190,7 +192,7 @@ const FOCUSABLE =
 const isPromise = (v: unknown): v is Promise<boolean | void> => !!v && typeof (v as Promise<unknown>).then === 'function'
 
 function Board<T>({
-  columns, items, getKey, getColumn, onMove, order = 'sorted', landsAt, canDrop, renderCard, getTitle, onOpen, columnTitleAs = 'h2', foldable = false, foldKey, pageSize = 10, className, ...rest
+  columns, items, getKey, getColumn, onMove, order = 'sorted', landsAt, canDrop, renderCard, getTitle, onOpen, columnTitleAs = 'h2', foldable = false, foldKey, pageSize, className, ...rest
 }: BoardProps<T>) {
   const hintId = React.useId()
   const byHand = (col: string) => order === 'hand' && !columns.find((c) => c.key === col)?.sorted
@@ -240,7 +242,7 @@ function Board<T>({
   /** The page size that applies to a column: its own, else the board's. Below 1 there is no cut. */
   const capOf = (col: string) => {
     const size = columns.find((c) => c.key === col)?.pageSize ?? pageSize
-    return size >= 1 ? Math.floor(size) : Infinity
+    return size != null && size >= 1 ? Math.floor(size) : Infinity
   }
   /** A card in the air — dragged, held from the keyboard, or held by a drop — stays drawn even past its column's cut. */
   const carried = (key: string) => key === drag.dragging || held?.key === key || pending.has(key)

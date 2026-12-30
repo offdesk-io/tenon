@@ -71,9 +71,17 @@ const board = (props) => h(Board, {
 const columnOf = (container, key) => container.querySelector(`[data-board-column="${key}"]`)
 const cardsOf = (col) => [...col.querySelectorAll('[data-slot="board-item"]')]
 
-test('a column draws its first 10 cards by default, and See more draws 10 more per press while the head counts them all', async () => {
-  const user = userEvent.setup({ document })
+test('without a pageSize every card is drawn and there is no See more button', () => {
   const { container } = render(board({ columns: [{ key: 'lead', label: 'Lead' }], items: many('lead', 25) }))
+  const col = columnOf(container, 'lead')
+  assert.equal(cardsOf(col).length, 25)
+  assert.equal(within(col).queryByRole('button', { name: /See more/ }), null)
+  assert.ok(within(col).getByText('25'))
+})
+
+test('with pageSize 10 a column draws its first 10 cards, and See more draws 10 more per press while the head counts them all', async () => {
+  const user = userEvent.setup({ document })
+  const { container } = render(board({ columns: [{ key: 'lead', label: 'Lead' }], items: many('lead', 25), pageSize: 10 }))
   const col = columnOf(container, 'lead')
   assert.equal(cardsOf(col).length, 10)
   assert.deepEqual(cardsOf(col).map((c) => c.textContent), many('lead', 10).map((i) => i.name))

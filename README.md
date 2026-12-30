@@ -210,10 +210,11 @@ import { Board, BoardColumn, ColumnAdd } from '@tiagopedras/tenon/react'
 
 `Board` draws one `BoardColumn` per `columns` entry: the head with the title, a count and an optional figure, the body
 with the cards, and the footer. `foldable` adds a button that folds a column to a narrow rail, remembered per device
-when `foldKey` is set. A column draws only its first `pageSize` cards — 10 unless the board's `pageSize` or the
-column's own `pageSize` says otherwise, and 0 draws every card — and puts a "See more (n)" button at the foot of its
+when `foldKey` is set. With a `pageSize` set, a column draws only its first `pageSize` cards — the board's, or the
+column's own `pageSize` override, 0 drawing every card — and puts a "See more (n)" button at the foot of its
 cards, inside the scrolling body, which draws that many more on each press. The head's `count` counts every card. A
 card in the air is drawn even past the cut, and a drop on a cut column lands at the index its visible cards give.
+`pageSize` is opt-in — unset draws every card, so nothing changes until a consumer passes one, e.g. `pageSize={10}`.
 
 ### Dragging cards
 

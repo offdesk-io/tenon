@@ -17,7 +17,7 @@ interface BoardColumnConfig {
     /** The app sorts this column even when the rest are ordered by hand. */
     sorted?: boolean;
     /** This column's own page size, overriding the board's `pageSize`: the cards it draws before its "See more"
-     * button. 0 or less draws every card. */
+     * button. 0 or less, or none set anywhere, draws every card. */
     pageSize?: number;
 }
 interface BoardMove<T> {
@@ -71,8 +71,9 @@ interface BoardProps<T> extends Omit<React.HTMLAttributes<HTMLDivElement>, 'chil
     /** Where the folded columns are kept, per device, as `<foldKey>.<column>`. Without it a fold lasts until the board
      * is drawn again. */
     foldKey?: string;
-    /** The most cards a column draws before its "See more" button, which draws that many more on each press. Default 10.
-     * A column's own `pageSize` overrides it; 0 or less on either draws every card. */
+    /** The most cards a column draws before its "See more" button, which draws that many more on each press. Unset
+     * draws every card; a consumer opts in, e.g. `pageSize={10}`. A column's own `pageSize` overrides it; 0 or less on
+     * either draws every card. */
     pageSize?: number;
 }
 declare function Board<T>({ columns, items, getKey, getColumn, onMove, order, landsAt, canDrop, renderCard, getTitle, onOpen, columnTitleAs, foldable, foldKey, pageSize, className, ...rest }: BoardProps<T>): React.JSX.Element;

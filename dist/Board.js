@@ -44,7 +44,7 @@ function lay(columns, items, getKey, getColumn, holds) {
 }
 const FOCUSABLE = 'a[href], button, input, select, textarea, summary, iframe, [contenteditable=""], [contenteditable="true"], [tabindex]';
 const isPromise = (v) => !!v && typeof v.then === 'function';
-function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', landsAt, canDrop, renderCard, getTitle, onOpen, columnTitleAs = 'h2', foldable = false, foldKey, pageSize = 10, className, ...rest }) {
+function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', landsAt, canDrop, renderCard, getTitle, onOpen, columnTitleAs = 'h2', foldable = false, foldKey, pageSize, className, ...rest }) {
     const hintId = React.useId();
     const byHand = (col) => order === 'hand' && !columns.find((c) => c.key === col)?.sorted;
     const [holdState, setHolds] = React.useState(() => new Map());
@@ -92,7 +92,7 @@ function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', la
     /** The page size that applies to a column: its own, else the board's. Below 1 there is no cut. */
     const capOf = (col) => {
         const size = columns.find((c) => c.key === col)?.pageSize ?? pageSize;
-        return size >= 1 ? Math.floor(size) : Infinity;
+        return size != null && size >= 1 ? Math.floor(size) : Infinity;
     };
     /** A card in the air — dragged, held from the keyboard, or held by a drop — stays drawn even past its column's cut. */
     const carried = (key) => key === drag.dragging || held?.key === key || pending.has(key);
