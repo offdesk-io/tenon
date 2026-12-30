@@ -225,9 +225,10 @@ test('the rules reach only standard shadcn parts, Tenon\'s own and the documente
     'panel', 'form-field-control', 'stat', 'trend-tip', 'app-header', 'app-header-search', 'header-search', 'segmented-control', 'segment-count', 'segment-dot', 'drop-ghost',
     'badge', 'avatar', 'item-card', 'item-card-eyebrow', 'item-card-title', 'item-card-summary', 'item-card-tags', 'item-card-meta', 'item-card-footer',
     'sheet-section-head', 'sheet-section-title',
-    'board', 'board-column', 'board-column-head', 'board-column-body', 'board-column-footer', 'board-count', 'board-total', 'board-fold', 'board-empty', 'board-item', 'column-add']
+    'board', 'board-column', 'board-column-head', 'board-column-body', 'board-column-footer', 'board-count', 'board-total', 'board-fold', 'board-empty', 'board-item', 'column-add',
+    'step-slider-phone', 'step-slider-phone-rail', 'step-slider-phone-fill', 'step-slider-phone-tick', 'step-slider-phone-handle', 'step-slider-phone-stop']
   const ATTRIBUTES = ['data-slot', 'data-state', 'data-variant', 'data-active', 'data-checked', 'data-indeterminate', 'data-mono', 'data-figure', 'data-own', 'data-drop-over', 'data-open',
-    'data-count-unit', 'data-folded', 'data-drop', 'data-held']
+    'data-count-unit', 'data-folded', 'data-drop', 'data-held', 'data-reached', 'data-chosen', 'data-pressed']
   for (const file of FILES) {
     css[file].walkRules(({ selector }) => {
       for (const [, slot] of selector.matchAll(/data-slot="([^"]+)"/g)) assert.ok(SLOTS.includes(slot), `${file}: ${slot}`)

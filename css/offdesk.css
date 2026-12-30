@@ -386,3 +386,38 @@
     outline-offset: 0;
 }
 .theme-offdesk [data-slot="input-group-control"]:focus-visible { outline: none; }
+
+/* ---- The phone step slider (prototype), drawn to the brand's step slider spec ----
+ * Square 6px track in line, Ink fill to the chosen stop, 6px square ticks (panel with a steel edge, Ink once the fill
+ * reaches them), a 16px orange round handle with no border or shadow that grows to 20px while dragged, and mono
+ * uppercase stop names 8px under the track, the chosen one in Ink at 700. No stop carries a colour of its own. */
+.theme-offdesk [data-slot="step-slider-phone-rail"] { height: 6px; border-radius: 0; background: var(--border); }
+.theme-offdesk [data-slot="step-slider-phone"]:hover [data-slot="step-slider-phone-rail"] { background: #9a9a96; }
+.theme-offdesk [data-slot="step-slider-phone-fill"] { height: 6px; border-radius: 0; background: var(--foreground); }
+.theme-offdesk [data-slot="step-slider-phone-tick"] {
+    width: 6px;
+    height: 6px;
+    border-radius: 0;
+    background: var(--card);
+    border: 1px solid #9a9a96;
+}
+.theme-offdesk [data-slot="step-slider-phone-tick"][data-reached] { background: var(--foreground); border-color: var(--foreground); }
+.theme-offdesk [data-slot="step-slider-phone-handle"] {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: none;
+}
+.theme-offdesk [data-slot="step-slider-phone-handle"][data-pressed] { width: 20px; height: 20px; }
+.theme-offdesk [data-slot="step-slider-phone-stop"] {
+    top: 31px;
+    font-family: var(--mono-font);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+}
+.theme-offdesk [data-slot="step-slider-phone-stop"][data-chosen] { color: var(--foreground); font-weight: 700; }

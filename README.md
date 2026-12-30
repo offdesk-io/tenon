@@ -187,7 +187,7 @@ A fixed set of stops for a narrow screen: the handle stays fixed at the middle o
 and labels — slides behind it while you drag, so a slider with many stops stays usable at 390px. `slotWidth` is one stop's
 slot on the belt, 72px unless set. A drag reports once, when the pointer lifts, and the belt snaps to the stop under the
 handle; the handle itself is the `role="slider"`, so the arrows, Home and End move and report too, and tapping a label
-picks its stop. A stop can carry a `colour` for the fill and the handle's ring, and its `data-` attributes land on its label.
+picks its stop. A stop's `data-` attributes land on its label. Stops carry no colour of their own: status colours are kept for messages.
 
 ### The filter bar
 

@@ -9,8 +9,6 @@ import type { DataAttributes } from './types.js'
 export interface StepSliderPhoneStep<V extends string = string> extends DataAttributes {
   value: V
   label: ReactNode
-  /** Colours the fill and the handle's ring at this stop. Any CSS colour. */
-  colour?: string
   title?: string
   'data-value'?: never
 }
@@ -54,7 +52,6 @@ export const StepSliderPhone = forwardRef(function StepSliderPhone<V extends str
   const moved = useRef(false)
   /** The stop under the handle: the committed one at rest, the nearest one while dragging. */
   const idx = drag === null ? committed : Math.max(0, Math.min(n - 1, Math.round(committed - drag / slotWidth)))
-  const colour = steps[idx]?.colour
 
   const commit = (i: number) => { if (i !== committed && i >= 0 && i < n) onChange(steps[i].value) }
 
@@ -118,13 +115,14 @@ export const StepSliderPhone = forwardRef(function StepSliderPhone<V extends str
         <div data-slot="step-slider-phone-rail" className="absolute top-5 left-0 h-1.5 w-full -translate-y-1/2 rounded-full bg-border" />
         <div
           data-slot="step-slider-phone-fill"
-          className="absolute top-5 left-0 h-1.5 -translate-y-1/2 rounded-full"
-          style={{ width: (idx + 0.5) * slotWidth, backgroundColor: colour ?? 'var(--primary)' }}
+          className="absolute top-5 left-0 h-1.5 -translate-y-1/2 rounded-full bg-primary"
+          style={{ width: (idx + 0.5) * slotWidth }}
         />
         {steps.map((s, i) => (
           <span
             key={s.value}
             data-slot="step-slider-phone-tick"
+            data-reached={i <= idx || undefined}
             className="absolute top-5 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-card"
             style={{ left: (i + 0.5) * slotWidth }}
           />
@@ -136,6 +134,7 @@ export const StepSliderPhone = forwardRef(function StepSliderPhone<V extends str
             data-i={i}
             {...Object.fromEntries(Object.entries(s).filter(([name]) => name.startsWith('data-')))}
             data-value={s.value}
+            data-chosen={i === idx || undefined}
             title={s.title ?? (typeof s.label === 'string' ? s.label : undefined)}
             className={cn(
               'absolute top-9 cursor-pointer truncate rounded px-1 text-center text-xs leading-[1.3]',
@@ -148,10 +147,10 @@ export const StepSliderPhone = forwardRef(function StepSliderPhone<V extends str
           </span>
         ))}
       </div>
-      {/* The fixed middle: a hairline the belt slides under, and the handle on it. Neither of them moves. */}
-      <div aria-hidden="true" data-slot="step-slider-phone-centre" className="absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2 bg-border" />
+      {/* The handle, fixed at the middle: the belt slides under it. */}
       <div
         data-slot="step-slider-phone-handle"
+        data-pressed={drag !== null || undefined}
         role="slider"
         aria-label={label}
         aria-valuemin={0}
@@ -162,10 +161,9 @@ export const StepSliderPhone = forwardRef(function StepSliderPhone<V extends str
         tabIndex={disabled ? -1 : 0}
         onKeyDown={onKeyDown}
         className={cn(
-          'absolute top-5 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-background',
+          'absolute top-5 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-background',
           'outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
         )}
-        style={{ borderColor: colour ?? 'var(--primary)' }}
       />
     </div>
   )

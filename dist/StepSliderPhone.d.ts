@@ -4,8 +4,6 @@ import type { DataAttributes } from './types.js';
 export interface StepSliderPhoneStep<V extends string = string> extends DataAttributes {
     value: V;
     label: ReactNode;
-    /** Colours the fill and the handle's ring at this stop. Any CSS colour. */
-    colour?: string;
     title?: string;
     'data-value'?: never;
 }
