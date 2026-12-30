@@ -11,6 +11,7 @@ export { Button, buttonVariants } from './Button.js';
 export { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, } from './DropdownMenu.js';
 export { Badge, badgeVariants } from './Badge.js';
 export { Board, BoardColumn, ColumnAdd } from './Board.js';
+export { ItemCard } from './ItemCard.js';
 export { ToneBadge, badgeVariant, } from './ToneBadge.js';
 export { ToggleChip } from './ToggleChip.js';
 export { Checkbox } from './Checkbox.js';

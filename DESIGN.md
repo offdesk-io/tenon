@@ -84,12 +84,15 @@ Screenshots: `docs/screenshots/board-desktop-light.png`, `board-desktop-dark.png
 
 1. `Board`, horizontal scroll, one `BoardColumn` per stage.
 2. Column head: the title, a count pill, an optional total, and a fold button when foldable.
-3. Column body: one card per record, or a dashed empty box reading "Nothing here".
+3. Column body: one `ItemCard` per record (the app's own card wraps it and passes the rest
+   through), or a dashed empty box reading "Nothing here".
 4. Column footer: `ColumnAdd`, a ghost button reading "Add <noun> to <stage>".
 
 **Card rule:** a card has no colored side stripe. Only a column has a colored top border, and
 only when the column shows a status (a stage, a kind). The color travels as the column's own
-inline style.
+inline style. `ItemCard` fills through its `eyebrow`, `title`, `summary`, `tags`, `meta` and
+`footer` slots, and its `accent` sets `--card-accent`, which the OFFDESK theme reads as the
+status dot's colour in the tags.
 
 Spacing: the board root is a flex row with `overflow-x-auto`; columns are `w-80`, on a phone
 `w-[calc(100%-2rem)]` with snap scrolling; the body spaces cards with gap-2. Drag states:
@@ -170,7 +173,7 @@ From Binder's `web/src/lib/classes.ts` — copy these constants rather than re-d
 In Tenon, imported from `@tiagopedras/tenon/react`: `Board`, `BoardColumn`, `ColumnAdd`,
 `Stat`, `TrendChart`, `SeriesToggles`,
 `SegmentedControl`, `SegmentedToggles`, `AppHeader`, `HeaderSearch`, `AccountMenu`, `FilterBar`,
-`SearchField`, `Input`, `Button`, `buttonVariants`, `DropdownMenu` and its subparts, `Badge`,
+`SearchField`, `Input`, `ItemCard`, `Button`, `buttonVariants`, `DropdownMenu` and its subparts, `Badge`,
 `badgeVariants`, `ToneBadge`, `ToggleChip`, `Checkbox`, `Textarea`, `Panel`, `PanelHeader`,
 `PanelTitle`, `PanelContent`, `PanelAction`, `PanelCount`, `Tabs` and its subparts, `Dialog` and
 its subparts, `Sheet` and its subparts, `Alert`, `AlertTitle`, `AlertDescription`, `AlertActions`,
@@ -182,5 +185,5 @@ Styled by the theme but kept as each app's own shadcn copy (Tenon's rules reach 
 
 Still only in Binder, copy from the files named above: `PipelineColumns`,
 `OrgDrawer`, `SheetPanel`, `SheetSection`, `SheetFields`, `SheetField`,
-`SheetFieldRow`, `OrgForm`, `StepModal`, `ItemCard`, `StageTable`, `StageGroup`, `OrgCard`,
+`SheetFieldRow`, `OrgForm`, `StepModal`, `StageTable`, `StageGroup`, `OrgCard`,
 `Rows`, `EmptyNote`, `Loading`, `KindTag`, `Star`, `Trends`, `Dropdown`.
