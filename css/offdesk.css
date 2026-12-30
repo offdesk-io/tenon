@@ -32,7 +32,7 @@
     --input: #c9c7c1;
     /* A control's own line: the lightest of this grey that reaches 3:1 against both the field's fill and the ground. */
     --field-line: #83837f;
-    --ring: var(--orange);
+    --ring: var(--foreground);
     --focus-accent: var(--orange);
     --destructive: #c02b29;
     --accent-text: var(--foreground);
@@ -345,7 +345,7 @@
  * text stays level with the cards and the fill is never cut. There is no room outside it for a focus ring, so the ring
  * is drawn inside. */
 .theme-offdesk [data-slot="column-add"] { width: calc(100% + 8px); margin-inline: -4px; padding-inline: 3px; }
-.theme-offdesk [data-slot="column-add"]:focus-visible { outline-offset: -2px; }
+.theme-offdesk [data-slot="column-add"]:focus-visible { outline-offset: -2px; outline-color: currentColor; }
 /* A card picked up from the keyboard. */
 .theme-offdesk [data-slot="board-item"][data-held] { outline: 2px solid var(--foreground); outline-offset: 2px; }
 
@@ -353,20 +353,23 @@
 .theme-offdesk [data-slot="app-header"] nav a[aria-current="page"] { color: var(--foreground); }
 .theme-offdesk [data-slot="app-header"] nav a::after { bottom: -4px; background-color: var(--orange); }
 
-/* Focus: a 2px orange outline, in place of the see-through glow. */
+/* Focus: a 2px outline in the text colour of the ground, offset 2px, in place of the see-through glow. Never orange:
+ * it vanishes on the orange handle, panels and logo. Flush elements draw it inside, at -2px. */
 .theme-offdesk :focus-visible {
     --tw-ring-shadow: 0 0 #0000;
     --tw-ring-offset-shadow: 0 0 #0000;
-    outline: 2px solid var(--orange);
+    outline: 2px solid var(--foreground);
     outline-offset: 2px;
 }
 /* Flush against a neighbor, so the outline is drawn inside. */
 .theme-offdesk :is([role^="menuitem"], [role="option"], [data-slot="tabs-trigger"]):focus-visible {
     outline-offset: -2px;
+    outline-color: currentColor;
 }
 /* The bar's tabs and the segments too. A rule of their own, so the one above gains no weight. */
 .theme-offdesk :is([data-slot="app-header"] nav a, [data-slot="segmented-control"] > button):focus-visible {
     outline-offset: -2px;
+    outline-color: currentColor;
 }
 /* A panel that takes focus only so keys reach it. */
 .theme-offdesk :is(main, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"],
@@ -375,14 +378,14 @@
 }
 /* A stretched link draws its own outline round the whole row, on ::after. */
 .theme-offdesk [class*="focus-visible:after:outline-2"]:focus-visible { outline: none; }
-.theme-offdesk [class*="focus-visible:after:outline-2"]:focus-visible::after { outline-color: var(--orange); }
+.theme-offdesk [class*="focus-visible:after:outline-2"]:focus-visible::after { outline-color: var(--foreground); }
 /* Fields: the outline sits against the line. */
 .theme-offdesk :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"],
   [data-slot="command-input"], [data-slot="form-field-control"]):focus-visible {
     outline-offset: 0;
 }
 .theme-offdesk [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible) {
-    outline: 2px solid var(--orange);
+    outline: 2px solid var(--foreground);
     outline-offset: 0;
 }
 .theme-offdesk [data-slot="input-group-control"]:focus-visible { outline: none; }
