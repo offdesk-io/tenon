@@ -95,7 +95,11 @@ inline style. `ItemCard` fills through its `eyebrow`, `title`, `summary`, `tags`
 status dot's colour in the tags.
 
 Spacing: the board root is a flex row with `overflow-x-auto`; columns are `w-80`, on a phone
-`w-[calc(100%-2rem)]` with snap scrolling; the body spaces cards with gap-2. Drag states:
+`w-[calc(100%-2rem)]` with snap scrolling; the body spaces cards with gap-2. A column draws only its
+first `pageSize` cards — 10 by default, the board's `pageSize` or the column's own changes it, 0 draws
+all — with a "See more (n)" button at the foot of the cards inside the scrolling body, which draws that
+many more per press. The head's count counts every card; a card in the air is drawn even past the cut;
+a drop on a cut column lands at the index the visible cards give. Drag states:
 the dragged card dims, a pending card shows progress, a column that accepts a drop fills with
 `--hover`. A folded column becomes a narrow rail with a vertical title. Keyboard: pick up and drop
 with Space, move with the arrows, Esc puts back.

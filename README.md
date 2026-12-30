@@ -192,6 +192,29 @@ It is the same element throughout, so its id, its listeners, the focus and what 
 Its placeholder, label and value stay the page's to set, and a `ref` on the `SearchField` is that same element. Pass
 another element, or `null`, and the first one comes out of the page without the look.
 
+### The board
+
+```tsx
+import { Board, BoardColumn, ColumnAdd } from '@tiagopedras/tenon/react'
+
+<Board
+  aria-label="Pipeline"
+  columns={[{ key: 'lead', label: 'Lead', colour: 'var(--tag-1)' }, { key: 'won', label: 'Won' }]}
+  items={orgs}
+  getKey={(o) => o.id}
+  getColumn={(o) => o.status}
+  onMove={move}
+  renderCard={(o) => <OrgCard org={o} />}
+/>
+```
+
+`Board` draws one `BoardColumn` per `columns` entry: the head with the title, a count and an optional figure, the body
+with the cards, and the footer. `foldable` adds a button that folds a column to a narrow rail, remembered per device
+when `foldKey` is set. A column draws only its first `pageSize` cards — 10 unless the board's `pageSize` or the
+column's own `pageSize` says otherwise, and 0 draws every card — and puts a "See more (n)" button at the foot of its
+cards, inside the scrolling body, which draws that many more on each press. The head's `count` counts every card. A
+card in the air is drawn even past the cut, and a drop on a cut column lands at the index its visible cards give.
+
 ### Dragging cards
 
 ```tsx

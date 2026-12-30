@@ -1,4 +1,4 @@
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 import * as React from 'react';
 import { RiAddLine, RiArrowLeftDoubleLine, RiArrowRightDoubleLine } from '@remixicon/react';
 import { cn } from './cn.js';
@@ -44,13 +44,16 @@ function lay(columns, items, getKey, getColumn, holds) {
 }
 const FOCUSABLE = 'a[href], button, input, select, textarea, summary, iframe, [contenteditable=""], [contenteditable="true"], [tabindex]';
 const isPromise = (v) => !!v && typeof v.then === 'function';
-function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', landsAt, canDrop, renderCard, getTitle, onOpen, columnTitleAs = 'h2', foldable = false, foldKey, className, ...rest }) {
+function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', landsAt, canDrop, renderCard, getTitle, onOpen, columnTitleAs = 'h2', foldable = false, foldKey, pageSize = 10, className, ...rest }) {
     const hintId = React.useId();
     const byHand = (col) => order === 'hand' && !columns.find((c) => c.key === col)?.sorted;
     const [holdState, setHolds] = React.useState(() => new Map());
     const [held, setHeld] = React.useState(null);
     const [said, setSaid] = React.useState('');
     const [folded, setFolded] = React.useState(() => readFolds(foldKey, columns.map((c) => c.key)));
+    // How many cards each column draws, kept per column beside the drag state: past the page a column is cut and a
+    // "See more" button sits at the foot of its cards.
+    const [shown, setShown] = React.useState(() => new Map());
     // The fold button swaps for its opposite, so focus is put on the new one after the render that swapped them.
     const foldFocus = React.useRef(null);
     const root = React.useRef(null);
@@ -86,12 +89,27 @@ function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', la
     /** The column's cards, without `skip`. */
     const others = (col, skip) => (placed.get(col) ?? []).filter((i) => getKey(i) !== skip);
     const placeIn = (col, key) => Math.max(0, (placed.get(col) ?? []).findIndex((i) => getKey(i) === key));
+    /** The page size that applies to a column: its own, else the board's. Below 1 there is no cut. */
+    const capOf = (col) => {
+        const size = columns.find((c) => c.key === col)?.pageSize ?? pageSize;
+        return size >= 1 ? Math.floor(size) : Infinity;
+    };
+    /** A card in the air — dragged, held from the keyboard, or held by a drop — stays drawn even past its column's cut. */
+    const carried = (key) => key === drag.dragging || held?.key === key || pending.has(key);
+    /** The cards of a column as they are drawn: the first page, plus any card in the air. */
+    const visible = (col) => {
+        const list = placed.get(col) ?? [];
+        const cap = shown.get(col) ?? capOf(col);
+        return list.filter((item, i) => i < cap || carried(getKey(item)));
+    };
+    /** The visible cards of a column, without `skip`: where a drop on a cut column lands. */
+    const visOthers = (col, skip) => visible(col).filter((i) => getKey(i) !== skip);
     /** Sorted: where the card would sit in the column. Its own place in its own, and the app's sort says for another. */
     const sortedPlace = (key, from, to, own) => {
         const item = byKey.get(key);
         if (to === from)
             return own;
-        const last = others(to, key).length;
+        const last = visOthers(to, key).length;
         return item && landsAt ? Math.max(0, Math.min(landsAt(item, to), last)) : last;
     };
     const allowed = (key, from, to) => {
@@ -111,6 +129,7 @@ function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', la
     // A card whose root is focusable would be a second stop on the same card, so the root leaves the tab order; the
     // controls inside it keep theirs. Run when the cards change, not on every render.
     const cardSig = [...placed].map(([c, l]) => `${c}:${l.map(getKey).join(',')}`).join('|');
+    const shownSig = [...shown].map(([c, n]) => `${c}:${n}`).join('|');
     React.useEffect(() => {
         nodes.current.forEach((el) => {
             const root = el.firstElementChild;
@@ -118,7 +137,7 @@ function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', la
                 root.setAttribute('tabindex', '-1');
             }
         });
-    }, [cardSig]);
+    }, [cardSig, shownSig]);
     // Focus goes back to a card a key just moved, which is a new element if it changed column.
     React.useLayoutEffect(() => {
         const r = refocus.current;
@@ -155,7 +174,7 @@ function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', la
         const item = byKey.get(key);
         if (!item)
             return;
-        const list = others(to, key);
+        const list = visOthers(to, key);
         const at = Math.max(0, Math.min(index, list.length));
         if (to === from && at === own) {
             if (via === 'keyboard')
@@ -219,7 +238,7 @@ function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', la
     const dropPlace = (m) => {
         if (!byHand(m.to))
             return sortedPlace(m.card, m.from, m.to, placeIn(m.from, m.card));
-        const list = others(m.to, m.card);
+        const list = visOthers(m.to, m.card);
         if (foldable && folded.has(m.to))
             return m.to === m.from ? placeIn(m.from, m.card) : list.length;
         return list.findIndex((i) => getKey(i) === m.after) + 1;
@@ -324,6 +343,8 @@ function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', la
     };
     return (_jsxs("div", { ref: root, "data-slot": "board", className: cn('flex min-h-[calc(100dvh-10rem)] items-stretch gap-3 overflow-x-auto pb-2 max-md:snap-x max-md:snap-mandatory max-md:overscroll-x-contain', className), ...rest, children: [columns.map((col) => {
                 const list = placed.get(col.key) ?? [];
+                const shownCards = visible(col.key);
+                const hidden = list.length - shownCards.length;
                 const k = held?.to === col.key ? held : null;
                 let drop;
                 if (drag.over?.to === col.key) {
@@ -332,7 +353,7 @@ function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', la
                 else if (k && k.to !== k.from) {
                     drop = allowed(k.key, k.from, col.key) ? 'accept' : 'deny';
                 }
-                const cards = drag.withGhost(col.key, list.map((item) => {
+                const cards = drag.withGhost(col.key, shownCards.map((item) => {
                     const key = getKey(item);
                     const ctx = { column: col.key, dragging: key === drag.dragging, pending: waiting(key), held: held?.key === key };
                     return (_jsx("div", { ref: (el) => { if (el)
@@ -344,7 +365,12 @@ function Board({ columns, items, getKey, getColumn, onMove, order = 'sorted', la
                 }));
                 return (_jsx(BoardColumn, { title: col.label, titleAs: columnTitleAs, count: col.count === undefined ? list.length : col.count, extra: col.extra, colour: col.colour, muted: col.muted, footer: col.footer, drop: drop, 
                     // A card carried from the keyboard opens a folded column while it is over it, so it stays in sight.
-                    folded: foldable && folded.has(col.key) && !k, onFold: foldable ? () => fold(col.key) : undefined, "data-board-column": col.key, bodyProps: { role: list.length ? 'list' : undefined }, ...drag.columnProps(col.key), children: cards.length ? cards : (_jsx("div", { "data-slot": "board-empty", className: "pointer-events-none flex h-12 items-center justify-center rounded-sm border border-dashed border-border/60 text-xs text-muted-foreground", children: col.empty ?? 'Nothing here' })) }, col.key));
+                    folded: foldable && folded.has(col.key) && !k, onFold: foldable ? () => fold(col.key) : undefined, "data-board-column": col.key, bodyProps: { role: list.length ? 'list' : undefined }, ...drag.columnProps(col.key), children: cards.length ? (_jsxs(_Fragment, { children: [cards, hidden > 0 && (_jsxs(Button, { type: "button", variant: "ghost", "data-slot": "board-more", className: "h-8 w-full shrink-0 justify-start text-xs text-muted-foreground hover:text-foreground", onClick: () => setShown((prev) => {
+                                    const next = new Map(prev);
+                                    const cap = capOf(col.key);
+                                    next.set(col.key, (next.get(col.key) ?? cap) + cap);
+                                    return next;
+                                }), children: ["See more (", hidden, ")"] }))] })) : (_jsx("div", { "data-slot": "board-empty", className: "pointer-events-none flex h-12 items-center justify-center rounded-sm border border-dashed border-border/60 text-xs text-muted-foreground", children: col.empty ?? 'Nothing here' })) }, col.key));
             }), _jsx("span", { id: hintId, hidden: true, children: "Space picks the card up. Arrow keys move it, Space puts it down, Escape puts it back." }), _jsx("div", { className: "sr-only", role: "status", "aria-live": "polite", children: said })] }));
 }
 /* ---- folds, kept per device when the board has a key ---- */

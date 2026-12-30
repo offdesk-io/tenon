@@ -29,6 +29,11 @@ import { useCardDrag } from './CardDrag.js'
  * A card can be dropped anywhere on a column: its head, its cards, its foot
  * or, folded, its rail.
  *
+ * A column draws only its first `pageSize` cards — 10 unless the board or the column says otherwise — and puts a
+ * "See more" button at the foot of its cards, inside the scrolling body, which draws that many more on each press.
+ * The head's count keeps counting every card. A card in the air is drawn even past the cut, and a drop on a column
+ * with hidden cards lands at the index the visible cards give.
+ *
  * Space picks a focused card up, Left and Right carry it between columns, Up
  * and Down along one that is ordered by hand, Space or Enter puts it down
  * through the same `onMove`, and Escape puts it back. A live region says each step aloud. Tab goes to the card, then to
@@ -55,6 +60,9 @@ interface BoardColumnConfig {
   empty?: React.ReactNode
   /** The app sorts this column even when the rest are ordered by hand. */
   sorted?: boolean
+  /** This column's own page size, overriding the board's `pageSize`: the cards it draws before its "See more"
+   * button. 0 or less draws every card. */
+  pageSize?: number
 }
 
 interface BoardMove<T> {
@@ -111,6 +119,9 @@ interface BoardProps<T> extends Omit<React.HTMLAttributes<HTMLDivElement>, 'chil
   /** Where the folded columns are kept, per device, as `<foldKey>.<column>`. Without it a fold lasts until the board
    * is drawn again. */
   foldKey?: string
+  /** The most cards a column draws before its "See more" button, which draws that many more on each press. Default 10.
+   * A column's own `pageSize` overrides it; 0 or less on either draws every card. */
+  pageSize?: number
 }
 
 /* ---- bookkeeping that needs no React ---- */
@@ -179,7 +190,7 @@ const FOCUSABLE =
 const isPromise = (v: unknown): v is Promise<boolean | void> => !!v && typeof (v as Promise<unknown>).then === 'function'
 
 function Board<T>({
-  columns, items, getKey, getColumn, onMove, order = 'sorted', landsAt, canDrop, renderCard, getTitle, onOpen, columnTitleAs = 'h2', foldable = false, foldKey, className, ...rest
+  columns, items, getKey, getColumn, onMove, order = 'sorted', landsAt, canDrop, renderCard, getTitle, onOpen, columnTitleAs = 'h2', foldable = false, foldKey, pageSize = 10, className, ...rest
 }: BoardProps<T>) {
   const hintId = React.useId()
   const byHand = (col: string) => order === 'hand' && !columns.find((c) => c.key === col)?.sorted
@@ -187,6 +198,9 @@ function Board<T>({
   const [held, setHeld] = React.useState<Held | null>(null)
   const [said, setSaid] = React.useState('')
   const [folded, setFolded] = React.useState<Set<string>>(() => readFolds(foldKey, columns.map((c) => c.key)))
+  // How many cards each column draws, kept per column beside the drag state: past the page a column is cut and a
+  // "See more" button sits at the foot of its cards.
+  const [shown, setShown] = React.useState<Map<string, number>>(() => new Map())
   // The fold button swaps for its opposite, so focus is put on the new one after the render that swapped them.
   const foldFocus = React.useRef<string | null>(null)
   const root = React.useRef<HTMLDivElement>(null)
@@ -223,11 +237,26 @@ function Board<T>({
   /** The column's cards, without `skip`. */
   const others = (col: string, skip: string) => (placed.get(col) ?? []).filter((i) => getKey(i) !== skip)
   const placeIn = (col: string, key: string) => Math.max(0, (placed.get(col) ?? []).findIndex((i) => getKey(i) === key))
+  /** The page size that applies to a column: its own, else the board's. Below 1 there is no cut. */
+  const capOf = (col: string) => {
+    const size = columns.find((c) => c.key === col)?.pageSize ?? pageSize
+    return size >= 1 ? Math.floor(size) : Infinity
+  }
+  /** A card in the air — dragged, held from the keyboard, or held by a drop — stays drawn even past its column's cut. */
+  const carried = (key: string) => key === drag.dragging || held?.key === key || pending.has(key)
+  /** The cards of a column as they are drawn: the first page, plus any card in the air. */
+  const visible = (col: string) => {
+    const list = placed.get(col) ?? []
+    const cap = shown.get(col) ?? capOf(col)
+    return list.filter((item, i) => i < cap || carried(getKey(item)))
+  }
+  /** The visible cards of a column, without `skip`: where a drop on a cut column lands. */
+  const visOthers = (col: string, skip: string) => visible(col).filter((i) => getKey(i) !== skip)
   /** Sorted: where the card would sit in the column. Its own place in its own, and the app's sort says for another. */
   const sortedPlace = (key: string, from: string, to: string, own: number) => {
     const item = byKey.get(key)
     if (to === from) return own
-    const last = others(to, key).length
+    const last = visOthers(to, key).length
     return item && landsAt ? Math.max(0, Math.min(landsAt(item, to), last)) : last
   }
   const allowed = (key: string, from: string, to: string) => {
@@ -248,6 +277,7 @@ function Board<T>({
   // A card whose root is focusable would be a second stop on the same card, so the root leaves the tab order; the
   // controls inside it keep theirs. Run when the cards change, not on every render.
   const cardSig = [...placed].map(([c, l]) => `${c}:${l.map(getKey).join(',')}`).join('|')
+  const shownSig = [...shown].map(([c, n]) => `${c}:${n}`).join('|')
   React.useEffect(() => {
     nodes.current.forEach((el) => {
       const root = el.firstElementChild
@@ -255,7 +285,7 @@ function Board<T>({
         root.setAttribute('tabindex', '-1')
       }
     })
-  }, [cardSig])
+  }, [cardSig, shownSig])
 
   // Focus goes back to a card a key just moved, which is a new element if it changed column.
   React.useLayoutEffect(() => {
@@ -289,7 +319,7 @@ function Board<T>({
   const commit = (key: string, from: string, to: string, index: number, own: number, via: BoardMove<T>['via']) => {
     const item = byKey.get(key)
     if (!item) return
-    const list = others(to, key)
+    const list = visOthers(to, key)
     const at = Math.max(0, Math.min(index, list.length))
     if (to === from && at === own) {
       if (via === 'keyboard') setSaid(`${nameOf(key)} stayed in ${labelOf(from)}.`)
@@ -346,7 +376,7 @@ function Board<T>({
    * goes last. */
   const dropPlace = (m: { card: string; from: string; to: string; after: string | null }) => {
     if (!byHand(m.to)) return sortedPlace(m.card, m.from, m.to, placeIn(m.from, m.card))
-    const list = others(m.to, m.card)
+    const list = visOthers(m.to, m.card)
     if (foldable && folded.has(m.to)) return m.to === m.from ? placeIn(m.from, m.card) : list.length
     return list.findIndex((i) => getKey(i) === m.after) + 1
   }
@@ -451,6 +481,8 @@ function Board<T>({
     >
       {columns.map((col) => {
         const list = placed.get(col.key) ?? []
+        const shownCards = visible(col.key)
+        const hidden = list.length - shownCards.length
         const k = held?.to === col.key ? held : null
         let drop: 'accept' | 'deny' | undefined
         if (drag.over?.to === col.key) {
@@ -458,7 +490,7 @@ function Board<T>({
         } else if (k && k.to !== k.from) {
           drop = allowed(k.key, k.from, col.key) ? 'accept' : 'deny'
         }
-        const cards = drag.withGhost(col.key, list.map((item) => {
+        const cards = drag.withGhost(col.key, shownCards.map((item) => {
           const key = getKey(item)
           const ctx: BoardCardContext = { column: col.key, dragging: key === drag.dragging, pending: waiting(key), held: held?.key === key }
           return (
@@ -506,7 +538,27 @@ function Board<T>({
             bodyProps={{ role: list.length ? 'list' : undefined }}
             {...drag.columnProps(col.key)}
           >
-            {cards.length ? cards : (
+            {cards.length ? (
+              <>
+                {cards}
+                {hidden > 0 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    data-slot="board-more"
+                    className="h-8 w-full shrink-0 justify-start text-xs text-muted-foreground hover:text-foreground"
+                    onClick={() => setShown((prev) => {
+                      const next = new Map(prev)
+                      const cap = capOf(col.key)
+                      next.set(col.key, (next.get(col.key) ?? cap) + cap)
+                      return next
+                    })}
+                  >
+                    See more ({hidden})
+                  </Button>
+                )}
+              </>
+            ) : (
               <div data-slot="board-empty" className="pointer-events-none flex h-12 items-center justify-center rounded-sm border border-dashed border-border/60 text-xs text-muted-foreground">
                 {col.empty ?? 'Nothing here'}
               </div>
