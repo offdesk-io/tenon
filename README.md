@@ -192,6 +192,30 @@ It is the same element throughout, so its id, its listeners, the focus and what 
 Its placeholder, label and value stay the page's to set, and a `ref` on the `SearchField` is that same element. Pass
 another element, or `null`, and the first one comes out of the page without the look.
 
+### The board
+
+```tsx
+import { Board, BoardColumn, ColumnAdd } from '@tiagopedras/tenon/react'
+
+<Board
+  aria-label="Pipeline"
+  columns={[{ key: 'lead', label: 'Lead', colour: 'var(--tag-1)' }, { key: 'won', label: 'Won' }]}
+  items={orgs}
+  getKey={(o) => o.id}
+  getColumn={(o) => o.status}
+  onMove={move}
+  renderCard={(o) => <OrgCard org={o} />}
+/>
+```
+
+`Board` draws one `BoardColumn` per `columns` entry: the head with the title, a count and an optional figure, the body
+with the cards, and the footer. `foldable` adds a button that folds a column to a narrow rail, remembered per device
+when `foldKey` is set. With a `pageSize` set, a column draws only its first `pageSize` cards — the board's, or the
+column's own `pageSize` override, 0 drawing every card — and puts a "See more (n)" button at the foot of its
+cards, inside the scrolling body, which draws that many more on each press. The head's `count` counts every card. A
+card in the air is drawn even past the cut, and a drop on a cut column lands at the index its visible cards give.
+`pageSize` is opt-in — unset draws every card, so nothing changes until a consumer passes one, e.g. `pageSize={10}`.
+
 ### Dragging cards
 
 ```tsx

@@ -347,6 +347,10 @@
  * is drawn inside. */
 .theme-offdesk [data-slot="column-add"] { width: calc(100% + 8px); margin-inline: -4px; padding-inline: 3px; }
 .theme-offdesk [data-slot="column-add"]:focus-visible { outline-offset: -2px; }
+/* "See more" at the foot of a cut column's cards, inside the scrolling body: the same line of text as "Add", widened
+ * over the body's own padding so its fill is not cut by the column's edge. */
+.theme-offdesk [data-slot="board-more"] { width: calc(100% + 12px); margin-inline: -6px; padding-inline: 6px; }
+.theme-offdesk [data-slot="board-more"]:focus-visible { outline-offset: -2px; }
 /* A card picked up from the keyboard. */
 .theme-offdesk [data-slot="board-item"][data-held] { outline: 2px solid var(--foreground); outline-offset: 2px; }
 

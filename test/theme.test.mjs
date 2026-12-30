@@ -227,7 +227,7 @@ test('the rules reach only standard shadcn parts, Tenon\'s own and the documente
     'panel', 'form-field-control', 'stat', 'trend-tip', 'app-header', 'app-header-search', 'header-search', 'segmented-control', 'segment-count', 'segment-dot', 'drop-ghost',
     'badge', 'avatar', 'item-card', 'item-card-eyebrow', 'item-card-title', 'item-card-summary', 'item-card-tags', 'item-card-meta', 'item-card-footer',
     'sheet-section-head', 'sheet-section-title',
-    'board', 'board-column', 'board-column-head', 'board-column-body', 'board-column-footer', 'board-count', 'board-total', 'board-fold', 'board-empty', 'board-item', 'column-add',
+    'board', 'board-column', 'board-column-head', 'board-column-body', 'board-column-footer', 'board-count', 'board-total', 'board-fold', 'board-empty', 'board-item', 'board-more', 'column-add',
     'calendar', 'calendar-month', 'calendar-table', 'calendar-day', 'calendar-day-items', 'calendar-item', 'calendar-more', 'calendar-page',
     'filterbar', 'filterbar-start', 'filterbar-end', 'filterbar-action', 'search-field',
     'rows', 'item', 'item-group', 'item-separator', 'item-media', 'item-content', 'item-title', 'item-description', 'item-actions', 'item-header', 'item-footer',
