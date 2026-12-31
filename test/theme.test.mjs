@@ -134,7 +134,7 @@ test('every export resolves from an app', async () => {
 test('the tarball holds only what ships', () => {
   assert.deepEqual(packed, ['DESIGN.md', 'LICENSE', 'README.md', 'board.LICENSE', 'check.mjs', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
     ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Board', 'Button', 'CalendarView', 'CardDrag', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'HeaderSearch', 'Input', 'Item', 'ItemCard', 'Modal', 'Panel', 'Rows', 'SegmentedControl',
-      'SeriesToggles', 'Sheet', 'SheetFields', 'SheetPanel', 'SheetSection', 'Spinner', 'Stat', 'Table', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'sheet-resize', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
+      'SeriesToggles', 'Sheet', 'SheetFields', 'SheetPanel', 'SheetSection', 'Spinner', 'Stat', 'StepSliderPhone', 'Table', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'sheet-resize', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
     'docs/screenshots/board-desktop-dark.png', 'docs/screenshots/board-desktop-light.png', 'docs/screenshots/board-phone-light.png',
     'docs/screenshots/drawer-desktop-light.png', 'docs/screenshots/form-desktop-light.png', 'docs/screenshots/list-desktop-dark.png',
     'docs/screenshots/list-desktop-light.png', 'docs/screenshots/list-phone-light.png', 'docs/screenshots/overview-desktop-dark.png',
@@ -243,9 +243,10 @@ test('the rules reach only standard shadcn parts, Tenon\'s own and the documente
     'calendar', 'calendar-month', 'calendar-table', 'calendar-day', 'calendar-day-items', 'calendar-item', 'calendar-more', 'calendar-page',
     'filterbar', 'filterbar-start', 'filterbar-end', 'filterbar-action', 'search-field',
     'rows', 'item', 'item-group', 'item-separator', 'item-media', 'item-content', 'item-title', 'item-description', 'item-actions', 'item-header', 'item-footer',
-    'table', 'table-container', 'table-header', 'table-footer', 'table-caption', 'table-cell']
+    'table', 'table-container', 'table-header', 'table-footer', 'table-caption', 'table-cell',
+    'step-slider-phone', 'step-slider-phone-rail', 'step-slider-phone-fill', 'step-slider-phone-tick', 'step-slider-phone-handle', 'step-slider-phone-stop']
   const ATTRIBUTES = ['data-slot', 'data-state', 'data-variant', 'data-active', 'data-checked', 'data-indeterminate', 'data-mono', 'data-figure', 'data-own', 'data-drop-over', 'data-open',
-    'data-count-unit', 'data-folded', 'data-drop', 'data-held', 'data-outside', 'data-today', 'data-month-name']
+    'data-count-unit', 'data-folded', 'data-drop', 'data-held', 'data-outside', 'data-today', 'data-month-name', 'data-reached', 'data-chosen', 'data-pressed']
   for (const file of FILES) {
     css[file].walkRules(({ selector }) => {
       for (const [, slot] of selector.matchAll(/data-slot="([^"]+)"/g)) assert.ok(SLOTS.includes(slot), `${file}: ${slot}`)

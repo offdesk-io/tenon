@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import "../css/theme.css";
+
+/* The demo page: one 390px phone frame on a plain ground. */
+body {
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: var(--muted);
+    padding: 24px 0;
+    box-sizing: border-box;
+}
+main {
+    width: 390px;
+    box-sizing: border-box;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 16px;
+    color: var(--foreground);
+    font-family: var(--sans-font);
+}
+main h1 {
+    margin: 0 0 4px;
+    font-family: var(--heading-font);
+    font-size: 18px;
+    font-weight: 600;
+}
+main h2 {
+    margin: 16px 0 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+}
+main p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+}
+main button {
+    margin: 8px 0;
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--foreground);
+    background: transparent;
+    border: 1px solid var(--border);
+    cursor: pointer;
+}
