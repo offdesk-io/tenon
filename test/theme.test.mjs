@@ -80,6 +80,9 @@ for (const [layout, name] of [['hoisted', '@tiagopedras/tenon'], ['nested', '@ti
     assert.match(rule('.\\[vector-effect\\:non-scaling-stroke\\]'), /vector-effect: non-scaling-stroke/)
     assert.match(rule('.text-success-text'), /color: var\(--success-text\)/)
     assert.match(sheet, /bottom: -5px/)
+    // Page's classes, whose fallback commas a selector list would split, so the declarations are looked for.
+    assert.match(sheet, /padding-inline: var\(--page-margin, ?1rem\)/)
+    assert.match(sheet, /max-width: var\(--container, ?80rem\)/)
     // The bar's height, for whatever sits under it.
     assert.match(rule(':root:has([data-slot="app-header"])'), /--tenon-app-header-height: calc\(3rem \+ 1px \+ env\(safe-area-inset-top, 0px\)\)/)
 
@@ -117,13 +120,13 @@ test('every export resolves from an app', async () => {
     fs.symlinkSync(path.join(ROOT, 'node_modules', dep), at)
   }
   const parts = await import(pathToFileURL(require.resolve('@tiagopedras/tenon/react')))
-  assert.deepEqual(Object.keys(parts), ['AccountMenu', 'Alert', 'AlertActions', 'AlertDescription', 'AlertTitle', 'AppHeader', 'Badge', 'Board', 'BoardColumn', 'Button', 'CalendarView', 'Checkbox', 'ColumnAdd',
+  assert.deepEqual(Object.keys(parts), ['AccountMenu', 'Alert', 'AlertActions', 'AlertDescription', 'AlertTitle', 'AppHeader', 'Badge', 'Bleed', 'Board', 'BoardColumn', 'Button', 'CalendarView', 'Checkbox', 'ColumnAdd',
     ...['', 'Close', 'Content', 'Description', 'Footer', 'Header', 'Overlay', 'Portal', 'Title', 'Trigger'].map((part) => `Dialog${part}`),
     'DropGhost', ...['', 'CheckboxItem', 'Content', 'Group', 'Item', 'Label', 'Portal', 'RadioGroup', 'RadioItem', 'Separator', 'Shortcut', 'Sub',
       'SubContent', 'SubTrigger', 'Trigger'].map((part) => `DropdownMenu${part}`),
     'FilterBar', 'FormField', 'FormFieldGroup', 'FormFieldLabel', 'FormFieldNote', 'HeaderSearch', 'Input',
     'Item', 'ItemActions', 'ItemCard', 'ItemContent', 'ItemDescription', 'ItemFooter', 'ItemGroup', 'ItemHeader', 'ItemMedia', 'ItemSeparator', 'ItemTitle',
-    ...['', 'Body', 'Content', 'Footer', 'Header'].map((part) => `Modal${part}`), ...['', 'Action', 'Content', 'Count', 'Header', 'Title'].map((part) => `Panel${part}`),
+    ...['', 'Body', 'Content', 'Footer', 'Header'].map((part) => `Modal${part}`), 'Page', ...['', 'Action', 'Content', 'Count', 'Header', 'Title'].map((part) => `Panel${part}`),
     'Rows', 'SearchField', 'SegmentedControl', 'SegmentedToggles', 'SeriesToggles',
     ...['', 'Close', 'Content', 'Description'].map((part) => `Sheet${part}`),
     'SheetField', 'SheetFieldRow', 'SheetFields', ...['Footer', 'Header', 'Panel', 'Section', 'Title', 'Trigger'].map((part) => `Sheet${part}`),
@@ -133,7 +136,7 @@ test('every export resolves from an app', async () => {
 
 test('the tarball holds only what ships', () => {
   assert.deepEqual(packed, ['DESIGN.md', 'LICENSE', 'README.md', 'board.LICENSE', 'check.mjs', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
-    ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Board', 'Button', 'CalendarView', 'CardDrag', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'HeaderSearch', 'Input', 'Item', 'ItemCard', 'Modal', 'Panel', 'Rows', 'SegmentedControl',
+    ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Bleed', 'Board', 'Button', 'CalendarView', 'CardDrag', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'HeaderSearch', 'Input', 'Item', 'ItemCard', 'Modal', 'Page', 'Panel', 'Rows', 'SegmentedControl',
       'SeriesToggles', 'Sheet', 'SheetFields', 'SheetPanel', 'SheetSection', 'Spinner', 'Stat', 'StepSliderPhone', 'Table', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'sheet-resize', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
     'docs/layout.md', 'docs/screenshots/board-desktop-dark.png', 'docs/screenshots/board-desktop-light.png', 'docs/screenshots/board-phone-light.png',
     'docs/screenshots/drawer-desktop-light.png', 'docs/screenshots/form-desktop-light.png', 'docs/screenshots/list-desktop-dark.png',

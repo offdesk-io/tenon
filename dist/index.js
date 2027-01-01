@@ -20,6 +20,8 @@ export { ToneBadge, badgeVariant, } from './ToneBadge.js';
 export { ToggleChip } from './ToggleChip.js';
 export { Checkbox } from './Checkbox.js';
 export { Textarea } from './Textarea.js';
+export { Page } from './Page.js';
+export { Bleed } from './Bleed.js';
 export { Panel, PanelAction, PanelContent, PanelCount, PanelHeader, PanelTitle } from './Panel.js';
 export { Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants } from './Tabs.js';
 export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, } from './Dialog.js';

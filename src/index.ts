@@ -32,6 +32,8 @@ export {
 export { ToggleChip, type ToggleChipProps } from './ToggleChip.js'
 export { Checkbox, type CheckboxProps } from './Checkbox.js'
 export { Textarea, type TextareaProps } from './Textarea.js'
+export { Page, type PageProps, type PageWidth } from './Page.js'
+export { Bleed, type BleedProps } from './Bleed.js'
 export { Panel, PanelAction, PanelContent, PanelCount, PanelHeader, PanelTitle, type PanelTitleProps } from './Panel.js'
 export { Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants } from './Tabs.js'
 export {
