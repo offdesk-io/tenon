@@ -78,7 +78,7 @@ or two. When you group selectors in `:is(...)`, remember the whole group weighs 
 
 `Stat` is one figure with a label and a caption, `TrendChart` draws counts over time as lines or stacked bars, and
 `SeriesToggles` is the row of chips that names a chart's lines and hides them. `AppHeader` and `AccountMenu` are the top
-bar, `SegmentedControl` and `SegmentedToggles` are rows of joined buttons, `FilterBar` is the row over a list, and `useCardDrag`
+bar, `Page` and `Bleed` set a page's width, `SegmentedControl` and `SegmentedToggles` are rows of joined buttons, `FilterBar` is the row over a list, and `useCardDrag`
 moves cards on a board, all described below. The CSS import above is all the setup there is: `base.css` tells Tailwind to read their classes.
 
 They need React 18 or later, `@base-ui/react` 1.9.0 and `@remixicon/react` 4.9.0, which the app installs itself. Tenon
@@ -139,6 +139,35 @@ taller ones in the bar sets the variable to its own height on `<body>`.
 
 The names of the themes, their groups (`themes` is a list of lists) and remembering the choice all belong to the app.
 `signOut` is the address Sign out posts to, and without it there is no Sign out.
+
+### Page widths
+
+```tsx
+import { Bleed, Page } from '@tiagopedras/tenon/react'
+
+<Page width="full" as="main">{board}</Page>
+<Page width="contained">{overview}</Page>
+<Page width="reading">{form}</Page>
+
+<Page width="contained" variant="site">{hero}</Page>
+<Bleed as="section" aria-label="Clients" className="bg-card py-16">{logos}</Bleed>
+```
+
+Every page takes one of the three widths in [docs/layout.md](docs/layout.md), and `Page` holds it with the page
+margin, so nothing inside sets a page-wide `max-width` or side padding of its own. Full runs to the margin, for boards,
+calendars and wide tables. Contained caps the content at 80rem and centers it. Reading holds the 40rem measure at the
+margin's edge. The class and any attribute go on the outer element, which holds the margin; a contained or reading
+page puts its children in a box inside it (`data-slot="page-content"`), which holds the cap.
+
+The widths come from the layout tokens in the OFFDESK theme: `--page-margin`, `--gutter`, `--container`, `--measure`
+and `--measure-wide`. `variant="site"` gives a page the site's wider margin, and so does `data-layout="site"` on any
+element above it, such as `<body>`. In a theme without the tokens `Page` falls back to the same values, so it keeps its
+shape in 1984 and plain light and dark.
+
+`Bleed` is the site's band: its class, usually a background and some vertical padding, goes on an element the full
+width of the screen, and its content sits in the Contained box at the site's margin. It goes straight in the page's
+main, beside the `Page`s, never inside one. Apps don't use it. There is no grid part: lay out inside a page with
+Tailwind's `grid-cols-*` and `col-span-*`, using the spans and recipes in docs/layout.md.
 
 ### Segmented buttons
 

@@ -74,7 +74,8 @@ written next to it in the code.
 
 ### Tailwind recipes
 
-Until Tenon ships its `Page` and `Bleed` parts (section 7), build with these classes.
+`Page` and `Bleed` (section 8) hold the page margin and the caps. Build the grid and its spans with these classes, and
+any page not on Tenon yet.
 
 - Page margin, apps: `px-4 lg:px-6`. Site: `px-4 md:px-6 lg:px-10 xl:px-16`.
 - Contained: the page margin on the outer element, then `mx-auto w-full max-w-[80rem]` inside it.
@@ -119,19 +120,24 @@ and overflows the screen on a phone. Apps don't use Bleed.
 - **Main**: takes one of the three widths.
 - **Drawer**: `SheetPanel` on the right, as section 5 says.
 
-## 8. Not built yet
+## 8. In Tenon
 
-These are agreed but not in Tenon yet. Until they are, use the recipes in section 3.
+- Tokens in `css/offdesk.css`, under the OFFDESK theme: `--page-margin`, `--gutter`, `--container` (80rem),
+  `--measure` (40rem) and `--measure-wide` (48rem). Only `--page-margin` changes with the screen. `data-layout="site"`
+  on `<body>` or any element gives everything inside it the site's margins, and `data-layout="app"` gives back the
+  apps'.
+- `Page`, with `width="full" | "contained" | "reading"`, owns the page margin and the cap. `variant="site"` gives it the
+  site's margin. In a theme without the tokens it falls back to the same values.
+- `Bleed`, the site band. Its class, usually the background, goes on the full-width element, and its content sits in
+  the Contained box at the site's margin.
+- No `Grid` part: Tailwind's `grid-cols-*` and `col-span-*` do it, with the recipes in section 3.
+- Each screen recipe in DESIGN.md names its width: list page Full, board Full, calendar Full, overview Contained,
+  form Reading.
 
-- Tokens in `css/offdesk.css`: `--page-margin`, `--gutter`, `--container`, `--measure` and
-  `--measure-wide`, per breakpoint, with the site's values as a second set.
-- `Page`, a part with `width="full" | "contained" | "reading"` that owns the margin and the cap.
-- `Bleed`, the site band.
-- No `Grid` part: Tailwind's `grid-cols-*` and `col-span-*` do it.
-- Each screen recipe in DESIGN.md names its width: list page Full, board Full, calendar Full, overview
-  Contained, form Reading.
-- The OFFDESK site (`ofd-brand.css`) still breaks at 700px and keeps its own `ofd-grid`. It moves to
-  768px and these values when it's next worked on.
+## 9. Not built yet
+
+- The OFFDESK site (`ofd-brand.css`) still breaks at 700px and keeps its own `ofd-grid`. It moves to 768px and these
+  values when it's next worked on.
 
 ## Open
 

@@ -3,7 +3,7 @@
 The first file to open before building or changing a screen in an app on Tenon v1. The
 [README](README.md) is the reference for each part's props; [docs/ui-rules.md](docs/ui-rules.md)
 is the rules every screen follows; [docs/layout.md](docs/layout.md) is how wide a page is and how it sits on the grid. This file says what the OFFDESK theme looks like in words and
-gives one recipe per kind of screen, each with a screenshot and the Binder file to copy. It
+gives one recipe per kind of screen, each with its page width, a screenshot and the Binder file to copy. It
 covers the OFFDESK theme only, in light and dark.
 
 Screenshots in `docs/screenshots/` were taken from Binder with invented data only.
@@ -50,6 +50,8 @@ Screenshots: `docs/screenshots/list-desktop-light.png`, `list-desktop-dark.png`,
 `list-phone-light.png`. Copy: `web/src/pages/PartnersPage.tsx` and
 `web/src/components/FilterBar.tsx`.
 
+Width: Full, `Page width="full"`. The list and its filter bar run to the page margin.
+
 1. A screen-reader-only `h1` naming the page.
 2. The filter bar: Tenon's `FilterBar` with `start` holding the page's own controls (a
    `SegmentedControl` for the view or kind, extra `Dropdown`s), `search` holding a `SearchField`
@@ -82,6 +84,8 @@ Screenshots: `docs/screenshots/board-desktop-light.png`, `board-desktop-dark.png
 `board-phone-light.png`. Copy: `web/src/components/ui/board.tsx` and
 `web/src/pages/pipeline/PipelineColumns.tsx`.
 
+Width: Full, `Page width="full"`. The columns keep their own width and the board scrolls sideways.
+
 1. `Board`, horizontal scroll, one `BoardColumn` per stage.
 2. Column head: the title, a count pill, an optional total, and a fold button when foldable.
 3. Column body: one `ItemCard` per record (the app's own card wraps it and passes the rest
@@ -108,6 +112,8 @@ with Space, move with the arrows, Esc puts back.
 
 No screenshot yet. `CalendarView` is Tenon's; copy the page around it (the month's name in the
 filter bar, the steps with no date) from Binder: `web/src/pages/CalendarPage.tsx`.
+
+Width: Full, `Page width="full"`.
 
 1. `FilterBar` over one hairline, with the month's name in `start` (`data-month-name` keeps the room
    of the longest) and the narrowing controls in `search` and `controls`.
@@ -146,6 +152,8 @@ full width and the fields stack in one column.
 Screenshot: `docs/screenshots/form-desktop-light.png`. Copy:
 `web/src/components/OrgForm.tsx` and `web/src/components/StepModal.tsx`.
 
+Width: Reading, `Page width="reading"`, when the form is a page of its own. In a `Modal` the box sets the width.
+
 1. `Modal` > `ModalContent` with `size="md"`: `ModalHeader` with the title, `ModalBody` holding
    `form` with `flex flex-col gap-4`, `ModalFooter` with the actions.
 2. Inside the form: an optional destructive `Alert` for the save error, then one
@@ -162,6 +170,8 @@ segmented controls wrap.
 
 Screenshots: `docs/screenshots/overview-desktop-light.png`, `overview-desktop-dark.png`. Copy:
 `web/src/pages/HomePage.tsx` and `web/src/components/Trends.tsx`.
+
+Width: Contained, `Page width="contained"`, with its grids on the layout grid.
 
 1. The filter bar with only `start`: a `SegmentedControl` for the period.
 2. A figures row: `grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3` of `Stat` tiles.
@@ -202,7 +212,8 @@ its subparts, `Sheet` and its subparts, `SheetPanel`, `useSheetTools`, `SheetSec
 `SheetField`, `SheetFieldRow`, `Alert`, `AlertTitle`, `AlertDescription`, `AlertActions`,
 `Spinner`, `Modal`, `ModalContent`, `ModalHeader`, `ModalBody`, `ModalFooter`, `FormField`,
 `FormFieldGroup`, `FormFieldLabel`, `FormFieldNote`, `DropGhost`, `useCardDrag`,
-`Rows`, `Item` and its subparts, `Table` and its subparts.
+`Rows`, `Item` and its subparts, `Table` and its subparts, `Page` for a page's width and margin, and
+`Bleed` for a site band.
 
 Styled by the theme but kept as each app's own shadcn copy (Tenon's rules reach their
 `data-slot` names): select, command.
