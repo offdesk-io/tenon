@@ -206,7 +206,7 @@ In Tenon, imported from `@tiagopedras/tenon/react`: `Board`, `BoardColumn`, `Col
 `CalendarView`, `Stat`, `TrendChart`, `SeriesToggles`,
 `SegmentedControl`, `SegmentedToggles`, `AppHeader`, `HeaderSearch`, `AccountMenu`, `FilterBar`,
 `SearchField`, `Input`, `ItemCard`, `Button`, `buttonVariants`, `DropdownMenu` and its subparts, `Badge`,
-`badgeVariants`, `ToneBadge`, `ToggleChip`, `Checkbox`, `Textarea`, `Panel`, `PanelHeader`,
+`badgeVariants`, `ToneBadge`, `ToggleChip`, `Checkbox`, `Switch` (a setting that takes effect at once), `Textarea`, `Panel`, `PanelHeader`,
 `PanelTitle`, `PanelContent`, `PanelAction`, `PanelCount`, `Tabs` and its subparts, `Dialog` and
 its subparts, `Sheet` and its subparts, `SheetPanel`, `useSheetTools`, `SheetSection`, `SheetFields`,
 `SheetField`, `SheetFieldRow`, `Alert`, `AlertTitle`, `AlertDescription`, `AlertActions`,

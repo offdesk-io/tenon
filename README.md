@@ -360,7 +360,7 @@ rules (mono heads, hairline rows) reach them wherever they are used.
 
 ### The shadcn parts
 
-`Button`, `Input`, `Textarea`, `Checkbox`, `Badge`, `Tabs`, `Dialog`, `Sheet` and `DropdownMenu` are shadcn's, on Base UI,
+`Button`, `Input`, `Textarea`, `Checkbox`, `Switch`, `Badge`, `Tabs`, `Dialog`, `Sheet` and `DropdownMenu` are shadcn's, on Base UI,
 with the props shadcn documents. Three more are drawn from the same pieces:
 
 ```tsx
@@ -389,6 +389,25 @@ it can turn a change down, and a strip whose sections are drawn elsewhere on the
   </TabsList>
 </Tabs>
 ```
+
+### Switches
+
+```tsx
+import { Switch } from '@tiagopedras/tenon/react'
+
+<Switch label="Send automatically" checked={auto} onCheckedChange={setAuto} />
+<Switch aria-label="Reminders" defaultChecked name="reminders" />
+```
+
+`Switch` is for a setting that takes effect the moment it changes. For a choice that waits for Save, use a `Checkbox`.
+It is Base UI's switch, so Space and Enter work it, and it takes `checked` with `onCheckedChange`, or `defaultChecked`
+alone, plus `disabled` and `name`, which sends `on` with a form. `label` puts text beside it that names it and toggles
+it. Without one it needs an `aria-label`, or an `id` that a `<label htmlFor>` elsewhere points at. The ref and the class
+go on the switch itself.
+
+The plain themes draw shadcn's pill. OFFDESK draws the brand's square switch: 44 by 22, a line in the text colour, and a
+14px thumb. Off, the track takes the ground colour and the thumb the text colour. On, the track turns orange and the
+thumb white (`--orange-foreground`). It slides in 150ms, or at once with reduced motion.
 
 ### Forms, boxes and messages
 
