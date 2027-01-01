@@ -12,6 +12,8 @@
     --heading-font: var(--sans-font);
     --mono-font: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
     --orange: #e2481c;
+    /* What sits on the orange: a switch's thumb when on. */
+    --orange-foreground: #ffffff;
     --hover: #f4f2ee;
 
     --background: #e7e5e0;
@@ -80,6 +82,7 @@
 .theme-offdesk.dark {
     color-scheme: dark;
     --hover: #242423;
+    --orange-foreground: #ffffff;
     --background: #141414;
     --foreground: #e7e5e0;
     --card: #1c1c1b;
@@ -241,6 +244,38 @@
 .theme-offdesk [data-slot="input-group"] [data-slot="input-group-control"] { background-color: transparent; border: 0; }
 .theme-offdesk :is([data-slot][aria-invalid="true"], [data-slot="input-group"]:has([aria-invalid="true"])) {
     border-color: var(--destructive);
+}
+
+/* Switches: the brand's "Switch / 01". Square, 44 by 22, a line in the text colour and a 14px square thumb. Off, the
+ * track takes the ground and the thumb the text colour; on, the track is orange and the thumb white. Hover darkens it a
+ * little. The thumb slides by its left edge, as on the brand site. */
+.theme-offdesk [data-slot="switch"] {
+    width: 44px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--foreground);
+    border-radius: 0;
+    background-color: var(--background);
+    transition: background-color 150ms, filter 150ms;
+}
+.theme-offdesk [data-slot="switch"][data-checked] { background-color: var(--orange); }
+.theme-offdesk [data-slot="switch"]:not([data-disabled]):hover { filter: brightness(0.96); }
+.theme-offdesk [data-slot="switch"][data-checked]:not([data-disabled]):hover { filter: brightness(0.94); }
+.theme-offdesk [data-slot="switch-thumb"] {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 0;
+    background-color: var(--foreground);
+    box-shadow: none;
+    translate: none;
+    transition: left 150ms;
+}
+.theme-offdesk [data-slot="switch-thumb"][data-checked] { left: 25px; background-color: var(--orange-foreground); }
+@media (prefers-reduced-motion: reduce) {
+    .theme-offdesk :is([data-slot="switch"], [data-slot="switch-thumb"]) { transition: none; }
 }
 
 /* Tabs: the selected tab fills its whole cell, the rest have no fill. */

@@ -19,6 +19,7 @@ export { ItemCard } from './ItemCard.js';
 export { ToneBadge, badgeVariant, } from './ToneBadge.js';
 export { ToggleChip } from './ToggleChip.js';
 export { Checkbox } from './Checkbox.js';
+export { Switch } from './Switch.js';
 export { Textarea } from './Textarea.js';
 export { Page } from './Page.js';
 export { Bleed } from './Bleed.js';

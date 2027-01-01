@@ -31,6 +31,7 @@ export {
 } from './ToneBadge.js'
 export { ToggleChip, type ToggleChipProps } from './ToggleChip.js'
 export { Checkbox, type CheckboxProps } from './Checkbox.js'
+export { Switch, type SwitchProps } from './Switch.js'
 export { Textarea, type TextareaProps } from './Textarea.js'
 export { Page, type PageProps, type PageWidth } from './Page.js'
 export { Bleed, type BleedProps } from './Bleed.js'

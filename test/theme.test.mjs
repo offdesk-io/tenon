@@ -130,14 +130,14 @@ test('every export resolves from an app', async () => {
     'Rows', 'SearchField', 'SegmentedControl', 'SegmentedToggles', 'SeriesToggles',
     ...['', 'Close', 'Content', 'Description'].map((part) => `Sheet${part}`),
     'SheetField', 'SheetFieldRow', 'SheetFields', ...['Footer', 'Header', 'Panel', 'Section', 'Title', 'Trigger'].map((part) => `Sheet${part}`),
-    'Spinner', 'Stat', 'Table', 'TableBody', 'TableCaption', 'TableCell', 'TableFooter', 'TableHead', 'TableHeader', 'TableRow', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart',
+    'Spinner', 'Stat', 'Switch', 'Table', 'TableBody', 'TableCaption', 'TableCell', 'TableFooter', 'TableHead', 'TableHeader', 'TableRow', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart',
     'badgeVariant', 'badgeVariants', 'buttonVariants', 'lastTabbable', 'tabsListVariants', 'useCardDrag', 'useSheetTools'])
 })
 
 test('the tarball holds only what ships', () => {
   assert.deepEqual(packed, ['DESIGN.md', 'LICENSE', 'README.md', 'board.LICENSE', 'check.mjs', 'css/1984.css', 'css/base.css', 'css/offdesk.css', 'css/theme.css',
     ...['AccountMenu', 'Alert', 'AppHeader', 'Badge', 'Bleed', 'Board', 'Button', 'CalendarView', 'CardDrag', 'Checkbox', 'Dialog', 'DropdownMenu', 'FilterBar', 'FormField', 'HeaderSearch', 'Input', 'Item', 'ItemCard', 'Modal', 'Page', 'Panel', 'Rows', 'SegmentedControl',
-      'SeriesToggles', 'Sheet', 'SheetFields', 'SheetPanel', 'SheetSection', 'Spinner', 'Stat', 'StepSliderPhone', 'Table', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'sheet-resize', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
+      'SeriesToggles', 'Sheet', 'SheetFields', 'SheetPanel', 'SheetSection', 'Spinner', 'Stat', 'StepSliderPhone', 'Switch', 'Table', 'Tabs', 'Textarea', 'ToggleChip', 'ToneBadge', 'TrendChart', 'cn', 'index', 'sheet-resize', 'types'].flatMap((f) => [`dist/${f}.d.ts`, `dist/${f}.js`]),
     'docs/layout.md', 'docs/screenshots/board-desktop-dark.png', 'docs/screenshots/board-desktop-light.png', 'docs/screenshots/board-phone-light.png',
     'docs/screenshots/drawer-desktop-light.png', 'docs/screenshots/form-desktop-light.png', 'docs/screenshots/list-desktop-dark.png',
     'docs/screenshots/list-desktop-light.png', 'docs/screenshots/list-phone-light.png', 'docs/screenshots/overview-desktop-dark.png',
@@ -247,9 +247,9 @@ test('the rules reach only standard shadcn parts, Tenon\'s own and the documente
     'filterbar', 'filterbar-start', 'filterbar-end', 'filterbar-action', 'search-field',
     'rows', 'item', 'item-group', 'item-separator', 'item-media', 'item-content', 'item-title', 'item-description', 'item-actions', 'item-header', 'item-footer',
     'table', 'table-container', 'table-header', 'table-footer', 'table-caption', 'table-cell',
-    'step-slider-phone', 'step-slider-phone-rail', 'step-slider-phone-fill', 'step-slider-phone-tick', 'step-slider-phone-handle', 'step-slider-phone-stop']
+    'step-slider-phone', 'step-slider-phone-rail', 'step-slider-phone-fill', 'step-slider-phone-tick', 'step-slider-phone-handle', 'step-slider-phone-stop', 'switch', 'switch-thumb']
   const ATTRIBUTES = ['data-slot', 'data-state', 'data-variant', 'data-active', 'data-checked', 'data-indeterminate', 'data-mono', 'data-figure', 'data-own', 'data-drop-over', 'data-open',
-    'data-count-unit', 'data-folded', 'data-drop', 'data-held', 'data-outside', 'data-today', 'data-month-name', 'data-reached', 'data-chosen', 'data-pressed',
+    'data-count-unit', 'data-folded', 'data-drop', 'data-held', 'data-outside', 'data-today', 'data-month-name', 'data-reached', 'data-chosen', 'data-pressed', 'data-disabled',
     'data-layout']
   for (const file of FILES) {
     css[file].walkRules(({ selector }) => {
