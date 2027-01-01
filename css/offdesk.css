@@ -125,6 +125,30 @@
     --tag-10: #ec6f9f;
 }
 
+/* Layout, from docs/layout.md: the page margin, the gutter, the Contained cap and the two text measures. Only the page
+ * margin changes with the screen, at Tailwind's breakpoints, and the site's grows further: `data-layout="site"` on <body>
+ * or any element inside the theme, which `Page` sets for the site and `Bleed` always sets, takes the site's set for
+ * everything inside it, and `data-layout="app"` takes the apps' set back. A value holds until the next breakpoint
+ * changes it. `Page` and `Bleed` fall back to the apps' set in a theme without these. */
+.theme-offdesk {
+    --gutter: 1rem;
+    --container: 80rem;
+    --measure: 40rem;
+    --measure-wide: 48rem;
+}
+.theme-offdesk, .theme-offdesk [data-layout="app"] { --page-margin: 1rem; }
+.theme-offdesk [data-layout="site"] { --page-margin: 1rem; }
+@media (width >= 48rem) {
+    .theme-offdesk [data-layout="site"] { --page-margin: 1.5rem; }
+}
+@media (width >= 64rem) {
+    .theme-offdesk, .theme-offdesk [data-layout="app"] { --page-margin: 1.5rem; }
+    .theme-offdesk [data-layout="site"] { --page-margin: 2.5rem; }
+}
+@media (width >= 80rem) {
+    .theme-offdesk [data-layout="site"] { --page-margin: 4rem; }
+}
+
 /* Type: headings at 600, and the wide cut on the page title only. */
 .theme-offdesk :is(h1, h2, h3, h4, .font-heading, [data-slot="dialog-title"], [data-slot="sheet-title"]) {
     font-weight: 600;
