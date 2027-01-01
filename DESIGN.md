@@ -2,7 +2,7 @@
 
 The first file to open before building or changing a screen in an app on Tenon v1. The
 [README](README.md) is the reference for each part's props; [docs/ui-rules.md](docs/ui-rules.md)
-is the rules every screen follows. This file says what the OFFDESK theme looks like in words and
+is the rules every screen follows; [docs/layout.md](docs/layout.md) is how wide a page is and how it sits on the grid. This file says what the OFFDESK theme looks like in words and
 gives one recipe per kind of screen, each with a screenshot and the Binder file to copy. It
 covers the OFFDESK theme only, in light and dark.
 

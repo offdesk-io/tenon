@@ -43,7 +43,7 @@ they would act on.
 - Padding goes on the parent, not on each child. `PanelContent` already pads its children and spaces them with `gap-2`.
 - One alignment per section, and siblings the same size. A row of `Stat` tiles shares a height.
 - Main content sits above the fold on a 14-inch laptop. Put long secondary material in a second `Panel` below.
-- Use the project's page container. Add no extra `max-width` on text inside it.
+- Use the project's page container: one of the three widths in [layout.md](layout.md). Add no extra `max-width` on text inside it beyond the measure that file allows.
 - Hide a section that does not apply. An empty state says what the user gets and appears only when the user can add the data themselves.
 
 ## 4. Make it easy to use
